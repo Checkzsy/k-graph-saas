@@ -2,8 +2,8 @@
 branding:
   name: "k-graph-saas"        # 产品名称
   logo: "/favicon.svg"       # 产品 Logo（放在 frontend/public 目录下）
-  title: "把散落的文档，变成可查询的知识图谱。"  # 首页口号
-  login_bg: "/login-bg.jpg"  # 登录背景图片（放在 frontend/public 目录下）
+  title: "知识图谱，一步到位"  # 首页口号
+  login_bg: ""  # 空值使用动态图谱；可填 frontend/public 下的图片路径
 
 # 页脚信息
 footer:

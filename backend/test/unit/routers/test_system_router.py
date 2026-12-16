@@ -80,8 +80,8 @@ async def test_brand_info_uses_packaged_template_outside_project_directory(monke
     assert config["branding"] == {
         "name": "k-graph-saas",
         "logo": "/favicon.svg",
-        "title": "把散落的文档，变成可查询的知识图谱。",
-        "login_bg": "/login-bg.jpg",
+        "title": "知识图谱，一步到位",
+        "login_bg": "",
     }
     assert config["footer"]["copyright"] == "© 2026 kris · k-graph-saas v0.7.3"
 

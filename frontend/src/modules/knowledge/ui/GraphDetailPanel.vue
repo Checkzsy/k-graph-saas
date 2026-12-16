@@ -3,7 +3,9 @@
     <div class="detail-panel" v-if="visible" @click="handleLinkClick">
       <div class="panel-header">
         <span class="panel-title">{{ title }}</span>
-        <X :size="14" class="close-icon" @click="$emit('close')" />
+        <button type="button" class="close-icon" aria-label="关闭图谱详情" @click="$emit('close')">
+          <X :size="15" aria-hidden="true" />
+        </button>
       </div>
       <div class="panel-body">
         <template v-if="item">
@@ -172,14 +174,15 @@ const filteredEdgeProperties = computed(() => {
   top: 60px;
   left: 10px;
   width: 280px;
-  max-height: calc(100% - 60px);
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 128px);
   overflow-y: auto;
   z-index: 100;
-  background: var(--color-trans-light);
+  background: color-mix(in srgb, var(--gray-0) 94%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-radius: 8px;
-  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  border: 1px solid var(--border-surface);
   box-shadow: 0 0 4px 0px var(--shadow-2);
   font-size: 13px;
   user-select: auto;
@@ -197,13 +200,21 @@ const filteredEdgeProperties = computed(() => {
     }
 
     .close-icon {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
       margin-left: auto;
       cursor: pointer;
       color: var(--gray-500);
       transition: color 0.2s;
 
-      &:hover {
-        color: var(--gray-800);
+      &:hover, &:focus-visible {
+        color: var(--main-800);
+        background: var(--main-50);
       }
     }
   }
@@ -279,5 +290,8 @@ const filteredEdgeProperties = computed(() => {
 .slide-fade-left-leave-to {
   transform: translateX(-20px);
   opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-fade-left-enter-active, .slide-fade-left-leave-active { transition: none; }
 }
 </style>

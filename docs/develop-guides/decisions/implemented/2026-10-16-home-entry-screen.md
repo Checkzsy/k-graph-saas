@@ -4,6 +4,8 @@
 类型：feature
 Owner：frontend/src/pages/HomeView.vue
 
+当前入口和动效由[图谱入口、提问草稿与画布导航](2026-12-16-graph-entry-experience.md)说明。
+
 ## 问题
 
 应用首页承担进入工作区的入口职责。用户明确要求只保留一个首屏，通过排版和轻量背景改善质感；产品能力、截图与场景介绍由开源文档首页承担。

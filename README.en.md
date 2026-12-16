@@ -5,10 +5,26 @@ Maintained by [kris](https://github.com/KrisWuli006) · [中文](README.md)
 k-graph-saas is a self-hosted, multi-tenant knowledge graph SaaS. It turns documents into an entity/relation graph: upload files, let an LLM extract entities and relations, index them in Neo4j plus Milvus, and query the result through vector entry points with graph expansion — with per-tenant isolation for knowledge bases, graphs and permissions.
 
 [![License](https://img.shields.io/github/license/KrisWuli006/k-graph-saas.svg?logo=github)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/KrisWuli006/k-graph-saas?style=social)](https://github.com/KrisWuli006/k-graph-saas/stargazers)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=ffffff)](docker-compose.yml)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
 [![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white)](frontend/package.json)
+
+![k-graph-saas home](docs/public/showcase/home.png)
+
+<details>
+<summary><strong>Sign in, start a conversation and open a graph</strong></summary>
+
+![Sign in](docs/public/showcase/login.png)
+
+Choose an editable prompt. Nothing is sent until you confirm in the conversation. Outside an editor, press <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> to search conversations and workspace files.
+
+![New conversation and starter prompts](docs/public/showcase/start.png)
+
+Open the graph directly from a readable local knowledge base. Use the controls at the bottom left to zoom or fit the graph to the canvas.
+
+![Knowledge base graph shortcut](docs/public/showcase/catalog.png)
+
+</details>
 
 ## What k-graph-saas Can Do
 
@@ -335,5 +351,3 @@ k-graph-saas's implementation and documentation draw on the following excellent 
 ## License
 
 k-graph-saas itself is licensed under the MIT License. See [LICENSE](LICENSE) for details. Third-party components included through Docker Compose retain their own licenses. Before redistribution or commercial deployment, check the upstream licenses and source-code obligations for the actual image versions you use; see the [production deployment guide](docs/advanced/deployment.md) for the relevant boundaries.
-
-[Star k-graph-saas on GitHub](https://github.com/KrisWuli006/k-graph-saas)

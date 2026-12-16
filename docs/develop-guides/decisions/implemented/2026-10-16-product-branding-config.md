@@ -4,6 +4,8 @@
 类型：simplification
 Owner：backend/yuxi/modules/system/static/info.template.yaml
 
+当前入口和动效由[图谱入口、提问草稿与画布导航](2026-12-16-graph-entry-experience.md)说明。
+
 ## 问题
 
 站点配置同时定义 organization 与 branding，首页、登录页和侧栏分别读取组织名、产品名与头像，造成重复概念和不一致展示。用户要求只保留产品名称与 Logo，删除无价值的组织头像及全部副标题，并统一品牌文字与首页黑白主按钮。

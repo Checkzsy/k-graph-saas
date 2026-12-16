@@ -111,7 +111,7 @@ async (page) => {
   await member.getByText('后续队列已暂停。发送新消息将优先处理并继续队列。', { exact: true }).waitFor()
   queueTexts.push('第二条外部排队输入')
   await member.getByText('第二条外部排队输入', { exact: true }).waitFor()
-  check(await member.getByRole('textbox', { name: /问点什么/ }).isEditable(), '外部取消后旧等待仍然禁止普通输入')
+  check(await member.getByRole('textbox', { name: /输入问题/ }).isEditable(), '外部取消后旧等待仍然禁止普通输入')
   await page.locator('.agent-view').screenshot({ path: '/tmp/yuxi-cooperation-sync-cancelled.png', animations: 'disabled' })
   await page.getByRole('tab', { name: '文件', exact: true }).click()
   const beforeViewed = viewed.filter(id => id === childId).length

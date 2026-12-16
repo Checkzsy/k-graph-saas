@@ -14,35 +14,37 @@
       </div>
     </div>
 
-    <!-- 顶部导航：品牌名称 & 操作按钮 -->
-    <nav class="login-navbar">
-      <div class="navbar-content">
-        <div class="brand-container" @click="goHome" style="cursor: pointer">
-          <img v-if="brandLogo" :src="brandLogo" alt="logo" class="brand-logo" />
-          <h1 class="brand-text">
-            <span class="brand-main">{{ brandName }}</span>
-          </h1>
-        </div>
-      </div>
-    </nav>
-
-    <!-- 主要内容区：居中卡片 -->
     <main class="login-main">
       <div class="login-card">
-        <!-- 左侧图片 -->
         <div class="card-side is-image">
-          <img :src="loginBgImage" alt="登录背景" class="login-bg-image" />
+          <img v-if="loginBgImage" :src="loginBgImage" alt="登录背景" class="login-bg-image" />
+          <template v-else>
+            <div class="login-orbit">
+              <KnowledgeFlow night />
+            </div>
+            <div class="login-caption">
+              <p>{{ infoStore.branding.title || '知识图谱，一步到位' }}</p>
+              <span>从文档中提取实体和关系，沿着图谱追溯原文。</span>
+            </div>
+          </template>
         </div>
 
         <!-- 右侧表单 -->
         <div class="card-side is-form">
+          <div class="login-navbar">
+            <div class="brand-container">
+              <img :src="brandLogo" alt="" width="34" height="34" class="brand-logo" />
+              <h1 class="brand-main">{{ brandName }}</h1>
+            </div>
+            <ThemeSwitch />
+          </div>
           <div class="form-wrapper">
             <header class="form-header">
               <!-- 如果是在初始化，显示特定标题 -->
               <h2 v-if="isFirstRun" class="init-title">系统初始化，请创建超级管理员</h2>
               <template v-else>
-                <h2 class="welcome-title">欢迎登录</h2>
-                <p class="welcome-subtitle">{{ brandName }}</p>
+                <h2 class="welcome-title">欢迎回来</h2>
+                <p class="welcome-subtitle">登录后继续探索你的知识库</p>
               </template>
             </header>
 
@@ -74,6 +76,7 @@
                   >
                     <a-input
                       v-model:value="adminForm.uid"
+                      autocomplete="username"
                       placeholder="请输入UID（3-20个字符）"
                       :maxlength="20"
                     />
@@ -116,6 +119,7 @@
                   >
                     <a-input-password
                       v-model:value="adminForm.password"
+                      autocomplete="new-password"
                       prefix-icon="lock"
                       :minlength="MIN_PASSWORD_LENGTH"
                     />
@@ -131,6 +135,7 @@
                   >
                     <a-input-password
                       v-model:value="adminForm.confirmPassword"
+                      autocomplete="new-password"
                       prefix-icon="lock"
                     />
                   </a-form-item>
@@ -138,7 +143,7 @@
                   <a-form-item v-if="showAgreementConsent" class="agreement-form-item">
                     <div class="agreement-row">
                       <a-checkbox v-model:checked="agreementAccepted">
-                        登录即代表同意
+                        我已阅读并同意
                         <a
                           class="agreement-link"
                           :href="userAgreementUrl"
@@ -181,7 +186,7 @@
                     name="loginId"
                     :rules="[{ required: true, message: '请输入UID或手机号' }]"
                   >
-                    <a-input v-model:value="loginForm.loginId" placeholder="UID或手机号">
+                    <a-input v-model:value="loginForm.loginId" autocomplete="username" placeholder="UID 或手机号">
                       <template #prefix>
                         <user-icon size="18" />
                       </template>
@@ -193,7 +198,7 @@
                     name="password"
                     :rules="[{ required: true, message: '请输入密码' }]"
                   >
-                    <a-input-password v-model:value="loginForm.password">
+                    <a-input-password v-model:value="loginForm.password" autocomplete="current-password" placeholder="输入密码">
                       <template #prefix>
                         <lock-icon size="18" />
                       </template>
@@ -203,7 +208,7 @@
                   <a-form-item v-if="showAgreementConsent" class="agreement-form-item">
                     <div class="agreement-row">
                       <a-checkbox v-model:checked="agreementAccepted">
-                        登录即代表同意
+                        我已阅读并同意
                         <a
                           class="agreement-link"
                           :href="userAgreementUrl"
@@ -275,9 +280,9 @@
     <!-- 页面底部：版权信息等 -->
     <footer class="page-footer">
       <div class="footer-links">
-        <a href="https://github.com/KrisWuli006/k-graph-saas/issues" target="_blank">联系我们</a>
+        <a href="https://github.com/KrisWuli006/k-graph-saas/issues" target="_blank" rel="noopener noreferrer">联系我们</a>
         <span class="divider">|</span>
-        <a href="https://github.com/KrisWuli006/k-graph-saas" target="_blank">使用帮助</a>
+        <a href="https://github.com/KrisWuli006/k-graph-saas/blob/main/docs/intro/quick-start.md" target="_blank" rel="noopener noreferrer">使用帮助</a>
       </div>
       <div class="copyright">
         {{ infoStore.footer.copyright || ('© ' + new Date().getFullYear() + ' ' + brandName) }}
@@ -288,6 +293,8 @@
 
 <script setup>
 import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
+import ThemeSwitch from '@/shared/ui/ThemeSwitch.vue'
+import KnowledgeFlow from '@/modules/home/ui/KnowledgeFlow.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/modules/identity/model/user'
 import { useInfoStore } from '@/modules/settings/model/info'
@@ -312,10 +319,10 @@ const agentStore = useAgentStore()
 
 // 品牌展示数据
 const loginBgImage = computed(() => {
-  return infoStore.branding.login_bg || '/login-bg.jpg'
+  return infoStore.branding.login_bg?.trim() || ''
 })
 const brandLogo = computed(() => {
-  return infoStore.branding.logo || ''
+  return infoStore.branding.logo || '/favicon.svg'
 })
 const brandName = computed(() => infoStore.branding.name?.trim() || 'k-graph-saas')
 const userAgreementUrl = computed(() => {
@@ -360,10 +367,6 @@ const adminForm = reactive({
   confirmPassword: '',
   phone_number: '' // 手机号字段（可选）
 })
-
-const goHome = () => {
-  router.push('/')
-}
 
 // 清理倒计时器
 const clearLockCountdown = () => {
@@ -677,165 +680,140 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  background-color: var(--gray-10);
-  background-image: radial-gradient(var(--gray-200) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background: var(--gray-0);
+  color: var(--gray-1000);
 
   &.has-alert {
     padding-top: 60px;
   }
 }
 
-/* Unified Navbar */
-.login-navbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 32px 0;
-  z-index: 10;
-
-  .navbar-content {
-    max-width: 1500px; /* Constraint the width */
-    margin: 0 auto;
-    padding: 0 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    .brand-container {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-
-      /* 可点击返回首页：hover 仅加深品牌文字，不做位移 */
-      &:hover .brand-main {
-        color: var(--gray-900);
-      }
-    }
-  }
-}
-
-.brand-text {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  .brand-main {
-    color: var(--gray-700);
-    font-weight: 600;
-    transition: color 0.2s ease;
-  }
-}
-
-.brand-logo {
-  height: 32px;
-  width: auto;
-  object-fit: contain;
-}
-
-.top-logo {
-  height: 32px;
-  width: auto;
-  object-fit: contain;
-}
-
-.back-home-btn {
-  color: var(--gray-600);
-  font-size: 14px;
-  &:hover {
-    color: var(--main-color);
-    background-color: transparent;
-  }
-}
-
-/* Main Content: Card Layout */
+/* 图谱封面与登录操作分开，表单变高时允许页面自然滚动。 */
 .login-main {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  padding-top: 80px; /* Add space for navbar */
+  padding: 18px 18px 0;
 }
 
 .login-card {
-  width: 900px;
-  height: 560px;
-  flex: 0 0 auto;
-  background: var(--gray-0);
-  border-radius: 16px;
-  border: 1px solid var(--border-surface);
-  /* 独立悬浮卡片的极轻环境光，压暗主题下 token 自动减弱 */
-  box-shadow:
-    0 1px 2px var(--shadow-1),
-    0 12px 32px -16px var(--shadow-2);
-  display: flex;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  width: 100%;
+  max-width: 1840px;
+  margin: 0 auto;
 }
 
 .card-side {
-  position: relative;
+  min-width: 0;
 }
 
-/* Image Side */
 .card-side.is-image {
-  flex: 1.4;
-  background-color: var(--main-10);
-  border-right: 1px solid var(--border-surface);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: hidden;
+  min-height: 550px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 76% 14%, var(--graph-night-blue), transparent 56%),
+    radial-gradient(ellipse at 12% 82%, var(--graph-night-purple), transparent 56%),
+    var(--graph-night);
+}
 
-  .login-bg-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+.login-bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.login-orbit {
+  position: absolute;
+  inset: 0 0 15%;
+
+  :deep(.motion-control) {
+    right: 24px;
+    bottom: auto;
+    top: 24px;
   }
 }
 
-/* Form Side */
+.login-caption {
+  padding: 34px 8% 10%;
+  color: var(--graph-white);
+  pointer-events: none;
+
+  p {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 3.1vw, 54px);
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: 15px;
+    color: var(--graph-ice);
+  }
+}
+
 .card-side.is-form {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(32px, 5vw, 92px) 48px;
+  gap: 42px;
+}
+
+.login-navbar,
+.brand-container {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 40px;
+  gap: 12px;
+}
+
+.login-navbar {
+  justify-content: space-between;
+}
+
+.brand-container { min-width: 0; }
+.brand-logo { object-fit: contain; flex-shrink: 0; }
+.brand-main {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 720;
+  line-height: 1.15;
+  color: var(--gray-1000);
+  overflow-wrap: anywhere;
 }
 
 .form-wrapper {
   width: 100%;
-  max-width: 320px;
+  max-width: 386px;
+  margin: auto;
+  padding-bottom: 30px;
   display: flex;
   flex-direction: column;
   gap: 32px;
 }
 
 .form-header {
-  text-align: left;
-  .welcome-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--gray-900);
-    line-height: 1.4;
-  }
-  .welcome-subtitle {
-    margin: 6px 0 0;
-    font-size: 13px;
-    color: var(--gray-500);
-    line-height: 1.6;
-  }
+  .welcome-title,
   .init-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--main-color);
+    font-size: 30px;
+    font-weight: 680;
     margin: 0;
-    line-height: 1.4;
+    line-height: 1.35;
+    color: var(--gray-1000);
+  }
+  .init-title { font-size: 22px; }
+  .welcome-subtitle {
+    margin: 9px 0 0;
+    font-size: 14px;
+    color: var(--gray-600);
   }
 }
 
@@ -846,15 +824,32 @@ onUnmounted(() => {
   }
 
   :deep(.ant-input-affix-wrapper) {
-    padding: 10px 14px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--gray-10);
+    border-color: var(--gray-200);
   }
   :deep(.ant-btn) {
-    height: 44px;
+    height: 48px;
     font-size: 16px;
-    border-radius: 8px;
+    border-radius: 12px;
+
+    &.ant-btn-primary:not(:disabled) {
+      background: var(--graph-accent);
+      color: var(--color-on-primary);
+      border: none;
+      box-shadow: 0 6px 20px -8px var(--main-400);
+    }
+    &.ant-btn-primary:not(:disabled):hover {
+      filter: brightness(1.07);
+    }
+  }
+  :deep(.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-status-error):focus-within) {
+    border-color: var(--main-500);
+    box-shadow: 0 0 0 3px var(--main-50);
   }
   :deep(.ant-input) {
+    background: transparent;
     caret-color: var(--main-color);
   }
   :deep(.ant-input-prefix) {
@@ -973,7 +968,12 @@ onUnmounted(() => {
 
 /* Page Footer */
 .page-footer {
-  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 40px;
   text-align: center;
 }
 
@@ -982,10 +982,9 @@ onUnmounted(() => {
   justify-content: center;
   align-items: center;
   gap: 16px;
-  margin-bottom: 8px;
 
   a {
-    color: var(--gray-500);
+    color: var(--gray-600);
     font-size: 13px;
     text-underline-offset: 3px;
     transition: color 0.2s ease;
@@ -1009,7 +1008,7 @@ onUnmounted(() => {
 
 .copyright {
   font-size: 12px;
-  color: var(--gray-400);
+  color: var(--gray-600);
 }
 
 /* Server Status Alert */
@@ -1062,63 +1061,41 @@ onUnmounted(() => {
   }
 }
 
-/* Responsive */
-@media (max-width: 1280px) {
-  .login-navbar .navbar-content {
-    padding: 0 40px;
+@media (prefers-reduced-motion: no-preference) {
+  .login-caption,
+  .form-wrapper { animation: login-enter .52s var(--ease-out-graph) both; }
+  @keyframes login-enter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
   }
 }
 
-@media (max-width: 768px) {
-  .login-navbar .navbar-content {
-    padding: 0 20px;
-  }
-
-  .brand-text {
-    font-size: 20px;
-  }
-
-  .login-card {
-    flex-direction: column;
-    margin-top: 20px;
-  }
-
-  .card-side.is-image {
-    display: none;
-  }
-
-  .card-side.is-form {
-    padding: 40px 20px;
-  }
+@media (max-width: 1050px) {
+  .login-card { grid-template-columns: .92fr 1fr; }
+  .card-side.is-form { padding-inline: 30px; }
+  .login-caption span { font-size: 13px; }
 }
 
-@media (max-width: 480px) {
-  .login-view {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .login-navbar {
-    position: static;
-    padding: 16px 0 0;
-  }
-
-  .login-main {
-    padding: 12px 16px 24px;
-  }
-
-  .login-card {
-    width: 100%;
-    margin-top: 8px;
-  }
-
+@media (max-width: 800px) {
+  .login-main { padding: 0; }
+  .login-card { display: flex; flex-direction: column; }
+  .card-side.is-image { min-height: 0; height: 180px; border-radius: 0 0 26px 26px; }
+  .login-orbit { inset: 0; }
+  .login-caption { display: none; }
   .card-side.is-form {
-    padding: 24px 16px 20px;
+    flex: 1;
+    width: min(100%, 464px);
+    margin-inline: auto;
+    padding: 24px;
+    gap: 28px;
   }
+  .form-wrapper { padding-bottom: 0; }
+  .form-header .welcome-title { font-size: 25px; }
+  .page-footer { justify-content: center; padding: 12px 18px 24px; gap: 8px 20px; }
+  .login-form :deep(.ant-input) { font-size: 16px; }
+}
 
-  .login-form :deep(.ant-input),
-  .login-form :deep(input) {
-    font-size: 16px;
-  }
+@media (max-width: 800px) and (max-height: 720px) {
+  .card-side.is-image { display: none; }
 }
 </style>

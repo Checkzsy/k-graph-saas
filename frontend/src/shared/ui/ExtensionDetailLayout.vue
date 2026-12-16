@@ -162,11 +162,11 @@ const emit = defineEmits(['update:activeKey'])
 }
 
 :deep(.extension-detail-tabs > .ant-tabs-nav .ant-tabs-tab-active) {
-  background: var(--gray-100);
+  background: var(--main-50);
 }
 
 :deep(.extension-detail-tabs > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn) {
-  color: var(--gray-900);
+  color: var(--main-800);
 }
 
 :deep(.extension-detail-tabs > .ant-tabs-nav .ant-tabs-tab-btn:focus-visible) {

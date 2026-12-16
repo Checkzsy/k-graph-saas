@@ -5,10 +5,26 @@
 **上传文档 → 自动抽取实体与关系 → 生成可查询、可视化的知识图谱。** 面向团队的多租户知识图谱 SaaS：每个租户拥有独立的知识库、图谱与权限边界，支持私有化部署。
 
 [![License](https://img.shields.io/github/license/KrisWuli006/k-graph-saas.svg?logo=github)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/KrisWuli006/k-graph-saas?style=social)](https://github.com/KrisWuli006/k-graph-saas/stargazers)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=ffffff)](docker-compose.yml)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
 [![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white)](frontend/package.json)
+
+![k-graph-saas · 知识图谱，一步到位](docs/public/showcase/home.png)
+
+<details>
+<summary><strong>登录、新对话与图谱入口</strong></summary>
+
+![k-graph-saas 登录页](docs/public/showcase/login.png)
+
+选择提问模板后可以继续编辑，不会自动发出消息。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索对话与个人文件。
+
+![新对话与提问模板](docs/public/showcase/start.png)
+
+在可读取的本地知识库卡片上点击「查看图谱」，可以直接打开关系图。使用左下角的缩放按钮检查局部，点击「适配全图」回到全局视野。
+
+![知识库图谱直达](docs/public/showcase/catalog.png)
+
+</details>
 
 ## 它解决什么问题
 
@@ -338,7 +354,3 @@ k-graph-saas 的实现和文档参考了以下优秀的开源项目：
 - [RAGFlow](https://github.com/infiniflow/ragflow)：文档分块策略；
 - [LangGraph](https://github.com/langchain-ai/langgraph)：智能体编排基础；
 - [QwenPaw](https://github.com/agentscope-ai/QwenPaw)：模型配置和个人文件区域设计。
-
-## Star History
-
-[查看 k-graph-saas 的 Star 历史](https://www.star-history.com/?repos=KrisWuli006%2Fk-graph-saas&type=date) · [GitHub Stars](https://github.com/KrisWuli006/k-graph-saas/stargazers)

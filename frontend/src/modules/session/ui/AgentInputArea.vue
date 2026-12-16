@@ -135,7 +135,7 @@ const inputRef = ref(null)
 const currentImages = ref([])
 let localIdSeed = 0
 const nextLocalId = () => `image-${(localIdSeed += 1)}`
-const placeholder = '问点什么？使用 @ 可以引用对话、文件、知识库、技能或智能体。'
+const placeholder = '输入问题，或用 @ 引用文件、知识库和智能体…'
 
 const previewAttachments = computed(() => normalizeAttachmentPreviews(props.attachments))
 const updateValue = (val) => {
@@ -268,6 +268,7 @@ defineExpose({
   submit: handleSend,
   hasImages: computed(() => currentImages.value.length > 0),
   focus: () => inputRef.value?.focus(),
+  focusEnd: () => inputRef.value?.focusEnd(),
   closeOptions: () => inputRef.value?.closeOptions(),
   restoreImages
 })
@@ -283,6 +284,9 @@ defineExpose({
 
 .composer-extra-region {
   .composer-top-attachment();
+  background: color-mix(in srgb, var(--main-50) 72%, var(--gray-0));
+  border: 1px solid var(--main-100);
+  border-bottom: 0;
   display: flex;
   min-height: 36px;
   align-items: flex-start;

@@ -1390,7 +1390,8 @@ onMounted(() => {
     if (inputRef.value) {
       renderEditorContent(inputValue.value || '')
       adjustTextareaHeight()
-      inputRef.value.focus()
+      if (inputValue.value && !props.disabled) restoreEditorSelection(getEditorRawValue().length)
+      else inputRef.value.focus()
     }
   })
 })
@@ -1414,6 +1415,7 @@ onBeforeUnmount(() => {
 // 公开方法供父组件调用
 defineExpose({
   focus: () => inputRef.value?.focus(),
+  focusEnd: () => restoreEditorSelection(getEditorRawValue().length),
   insertMention: commitMention,
   closeOptions: () => {
     mentionPopupVisible.value = false
@@ -1427,10 +1429,16 @@ defineExpose({
   display: grid;
   width: 100%;
   margin: 0 auto;
-  border: 1px solid var(--gray-150);
-  border-radius: 1.4rem;
-  box-shadow: 0 2px 8px var(--shadow-1);
-  transition: all 0.3s ease;
+  border: 1px solid var(--gray-200);
+  border-radius: 20px;
+  box-shadow: 0 3px 5px var(--shadow-0), 0 16px 48px -18px color-mix(in srgb, var(--main-500) 25%, transparent);
+  transition: border-color .18s ease, box-shadow .18s ease;
+
+  &:focus-within {
+    border-color: var(--main-400);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--main-100) 65%, transparent),
+      0 12px 42px -16px color-mix(in srgb, var(--main-500) 26%, transparent);
+  }
   background: var(--gray-0);
   gap: 0px;
   position: relative;
@@ -1526,7 +1534,7 @@ defineExpose({
   }
 
   &::placeholder {
-    color: var(--gray-300);
+    color: var(--gray-600);
   }
 
   &.mention-editor {
@@ -1537,7 +1545,7 @@ defineExpose({
       position: absolute;
       left: 0;
       top: 0;
-      color: var(--gray-300);
+      color: var(--gray-600);
       pointer-events: none;
     }
   }
@@ -1558,7 +1566,7 @@ defineExpose({
   height: 32px;
   width: 32px;
   cursor: pointer;
-  background-color: var(--main-500);
+  background: var(--graph-accent);
   border-radius: 50%;
   border: none;
   transition: all 0.2s ease;

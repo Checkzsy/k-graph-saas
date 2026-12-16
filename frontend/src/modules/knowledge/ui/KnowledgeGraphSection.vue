@@ -1,5 +1,5 @@
 <template>
-  <div class="graph-section" v-if="isGraphSupported">
+  <div class="graph-section" v-if="isGraphSupported" @keydown.esc="dismissGraphPanel">
     <div class="graph-container-compact">
       <div v-if="!isGraphSupported" class="graph-disabled">
         <div class="disabled-content">
@@ -125,6 +125,19 @@
               <RefreshCw :size="16" />
               重试
             </a-button>
+          </template>
+        </ResourceEmptyState>
+        <ResourceEmptyState
+          v-else-if="showUploadFirst"
+          class="graph-empty-state"
+          title="先为图谱添加文档"
+          description="在文件管理中上传并入库，再配置抽取器、构建图谱。"
+          :icon="FileText"
+          full-height
+        >
+          <template #actions>
+            <a-button type="primary" @click="emit('open-files')">去文件管理</a-button>
+            <a-button v-if="showGraphConfigEmpty" @click="openGraphConfig">配置抽取器</a-button>
           </template>
         </ResourceEmptyState>
         <ResourceEmptyState
@@ -484,7 +497,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['file-change'])
+const emit = defineEmits(['file-change', 'open-files'])
 
 const store = useKnowledgeBaseStore()
 const jobsStore = useBackgroundJobsStore()
@@ -590,6 +603,14 @@ const graphIndexButtonTitle = computed(() => {
   return '全库索引管理'
 })
 
+/** Escape 只收起当前画布的非模态弹层，不触发重查或重建。 */
+function dismissGraphPanel(event) {
+  if (event.defaultPrevented || event.target.closest('input, textarea, [role="dialog"], [role="combobox"]')) return
+  if (showSettings.value) showSettings.value = false
+  else if (showBuildPanel.value) showBuildPanel.value = false
+  else if (graph.showDetailDrawer) graph.handleCanvasClick()
+}
+
 const toggleBuildPanel = () => {
   showBuildPanel.value = !showBuildPanel.value
   showSettings.value = false
@@ -687,6 +708,17 @@ const showGraphDataEmpty = computed(
     !graph.fetching &&
     !hasGraphNodes.value
 )
+// 未返回统计、只读、筛选及失败状态均沿用各自的提示，不把未知当成零。
+const showUploadFirst = computed(() => {
+  const status = graphBuildStatus.value
+  return !props.readonly && !props.fileId && !searchInput.value.trim() &&
+    store.knowledgeBase.kb_id === kbId.value && store.knowledgeBase.stats?.file_count === 0 &&
+    Boolean(kbId.value) && status?.kb_id === kbId.value && status.total_chunks === 0 &&
+    status.entity_count === 0 && status.relationship_count === 0 &&
+    !hasGraphNodes.value && !graphError.value && !graphBuildLoading.value &&
+    !graphBuildStatusError.value && !isBuildActive.value
+})
+
 const graphDataEmptyTitle = computed(() =>
   searchInput.value.trim() ? '未找到匹配实体' : props.fileId ? '该文件暂无知识图谱' : '暂无知识图谱'
 )
@@ -978,7 +1010,9 @@ const scheduleGraphLoad = (delay = 200) => {
   pendingLoadTimer = setTimeout(async () => {
     pendingLoadTimer = null
     await nextTick()
-    if (props.active && isGraphSupported.value && kbId.value) {
+    // 只有当前库的文件与索引统计同时确认全空时，才跳过初次空查询。
+    // 手动搜索仍按原路径调用 API，接口失败必须保留重试状态。
+    if (props.active && isGraphSupported.value && kbId.value && !showUploadFirst.value) {
       await loadGraph()
     }
   }, delay)

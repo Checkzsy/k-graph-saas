@@ -161,7 +161,7 @@
             :readonly="!canManageKnowledgeBase"
             :file-id="graphFileId"
             @file-change="handleGraphFileChange"
-            @toggle-visible="() => {}"
+            @open-files="handleActiveTabChange('filetable')"
           />
         </div>
       </template>

@@ -12,6 +12,7 @@
             :to="item.path"
             class="tab-item"
             :class="{ active: activeKey === item.key }"
+            :aria-current="activeKey === item.key ? 'page' : undefined"
             @click="emitChange(item)"
           >
             {{ item.label }}
@@ -21,6 +22,7 @@
             type="button"
             class="tab-item"
             :class="{ active: activeKey === item.key }"
+            :aria-current="activeKey === item.key ? 'page' : undefined"
             @click="emitChange(item)"
           >
             {{ item.label }}
@@ -95,7 +97,7 @@ function emitChange(item) {
 .page-header-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding-left: 12px;
   margin-left: 2px;
   border-left: 1px solid var(--gray-200);
@@ -108,10 +110,10 @@ function emitChange(item) {
 .tab-item {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
   color: var(--gray-600);
   font-size: 14px;
@@ -129,8 +131,14 @@ function emitChange(item) {
   }
 
   &.active {
-    color: var(--gray-2000);
-    background-color: color-mix(in srgb, var(--gray-800) 6%, var(--gray-0));
+    color: var(--main-800);
+    background-color: var(--main-50);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--graph-focus);
+    outline-offset: 1px;
   }
 }
 

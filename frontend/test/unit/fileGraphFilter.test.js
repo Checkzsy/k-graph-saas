@@ -487,3 +487,33 @@ for (const outcome of ['success', 'failure']) {
     assert.equal(poll, null)
   })
 }
+
+test('仅管理者在文件和索引均明确为空时看到添加文档入口', async (t) => {
+  const { state, store, props, unmount } = setupGraph(async () => result(null))
+  t.after(unmount)
+  store.knowledgeBase.kb_id = 'kb'
+  state.graphBuildStatus.value = { kb_id: 'kb', total_chunks: 0, entity_count: 0, relationship_count: 0 }
+  assert.equal(state.showUploadFirst.value, false, '未知文件统计不能当作全空')
+  store.knowledgeBase.stats = { file_count: 0 }
+  assert.equal(state.showUploadFirst.value, true)
+  state.graphBuildStatus.value.kb_id = 'previous-kb'
+  assert.equal(state.showUploadFirst.value, false)
+  state.graphBuildStatus.value.kb_id = 'kb'
+  for (const field of ['total_chunks', 'entity_count', 'relationship_count']) {
+    state.graphBuildStatus.value[field] = 1
+    assert.equal(state.showUploadFirst.value, false, field)
+    state.graphBuildStatus.value[field] = 0
+  }
+  props.readonly = true
+  assert.equal(state.showUploadFirst.value, false)
+  props.readonly = false
+  state.graphError.value = true
+  assert.equal(state.showUploadFirst.value, false)
+  state.graphError.value = false
+  state.searchInput.value = '关键词'
+  assert.equal(state.showUploadFirst.value, false)
+  state.searchInput.value = ''
+  assert.equal(state.showUploadFirst.value, true)
+  props.fileId = 'file'
+  assert.equal(state.showUploadFirst.value, false)
+})

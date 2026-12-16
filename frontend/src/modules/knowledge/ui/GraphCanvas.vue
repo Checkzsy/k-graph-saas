@@ -8,6 +8,24 @@
       <div class="canvas-content">
         <slot name="content" />
       </div>
+      <div
+        v-if="graphData.nodes.length && zoomPercent !== null"
+        class="floating-panel graph-zoom"
+        role="group"
+        aria-label="图谱视图"
+      >
+        <button type="button" title="缩小" aria-label="缩小图谱" @click="zoomBy(0.8)">
+          <Minus :size="16" />
+        </button>
+        <span class="zoom-value">{{ zoomPercent }}%</span>
+        <button type="button" title="放大" aria-label="放大图谱" @click="zoomBy(1.25)">
+          <Plus :size="16" />
+        </button>
+        <span class="zoom-separator" aria-hidden="true"></span>
+        <button type="button" title="适配全图" aria-label="适配全图" @click="fitView">
+          <Maximize :size="15" />
+        </button>
+      </div>
       <div class="graph-stats-wrapper" v-if="graphData.nodes.length > 0">
         <transition name="stats-panel">
           <div v-if="activeStatsPanel" class="floating-panel type-stats-card">
@@ -61,7 +79,9 @@
 </template>
 
 <script setup>
-import { Graph } from '@antv/g6'
+import { Graph, GraphEvent } from '@antv/g6'
+import { Maximize, Minus, Plus } from '@lucide/vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useThemeStore } from '@/shared/model/theme'
 
@@ -92,6 +112,9 @@ const container = ref(null)
 const rootEl = ref(null)
 const themeStore = useThemeStore()
 const activeStatsPanel = ref('')
+const zoomPercent = ref(null)
+const motion = usePreferredReducedMotion()
+const viewportMotion = computed(() => motion.value === 'reduce' ? false : { duration: 240 })
 let graphInstance = null
 let resizeObserver = null
 let renderTimeout = null
@@ -121,15 +144,15 @@ const CHUNK_NODE_LABEL = 'Chunk'
 const CHUNK_NODE_COLOR = '#6b7280'
 const CHUNK_MENTION_EDGE_LABEL = 'MENTIONS'
 const NODE_LABEL_COLORS = [
-  '#1aa3c4',
-  '#22d39a',
-  '#ffc107',
-  '#ff5c5c',
-  '#a78bfa',
-  '#38bdf8',
-  '#ff8a3d',
-  '#84cc16',
-  '#f472b6'
+  '#1c96ca',
+  '#1bb69f',
+  '#eda536',
+  '#5b58ed',
+  '#9674e9',
+  '#4b92f4',
+  '#ef7857',
+  '#69b64f',
+  '#df629e'
 ]
 const EDGE_LABEL_COLORS = [
   '#7dd3fc',
@@ -302,15 +325,20 @@ function initGraph() {
     width,
     height,
     autoFit: props.autoFit,
+    animation: motion.value === 'reduce' ? false : { duration: 280 },
     autoResize: props.autoResize,
     layout: { ...defaultLayout, ...props.layoutOptions },
     node: {
       type: 'circle',
       style: {
         labelText: (d) => d.data.label,
-        labelFill: getCSSVariable('--gray-700'),
+        labelFill: getCSSVariable('--gray-800'),
+        labelBackground: true,
+        labelBackgroundFill: getCSSVariable('--gray-10'),
+        labelBackgroundOpacity: 0.85,
+        labelBackgroundRadius: 4,
         labelWordWrap: true, // enable label ellipsis
-        labelMaxWidth: '300%',
+        labelMaxWidth: '430%',
         size: (d) => {
           if (!props.sizeByDegree) return 24
           const deg = d.data.degree || 0
@@ -321,7 +349,7 @@ function initGraph() {
         stroke: getCSSVariable('--color-bg-container'),
         lineWidth: 1.5,
         shadowColor: getCSSVariable('--gray-400'),
-        shadowBlur: 4,
+        shadowBlur: 3,
         ...(props.nodeStyleOptions.style || {})
       },
       palette: props.nodeStyleOptions.palette
@@ -330,12 +358,13 @@ function initGraph() {
       type: 'quadratic',
       style: {
         labelText: (d) => d.data.label,
-        labelFill: getCSSVariable('--gray-800'),
+        labelFill: getCSSVariable('--gray-600'),
+        labelFontSize: 11,
         labelBackground: true,
-        labelBackgroundFill: getCSSVariable('--gray-100'),
+        labelBackgroundFill: getCSSVariable('--gray-0'),
         stroke: (d) => d.data.color,
-        opacity: 0.8,
-        lineWidth: 1.2,
+        opacity: 0.77,
+        lineWidth: 1.15,
         endArrow: true,
         ...(props.edgeStyleOptions.style || {})
       },
@@ -346,6 +375,7 @@ function initGraph() {
       'zoom-canvas',
       'drag-canvas',
       'hover-activate',
+      { type: 'auto-adapt-label', padding: 3 },
       {
         type: 'click-select',
         degree: 1,
@@ -359,6 +389,16 @@ function initGraph() {
       }
     ]
   })
+
+  // 用画布自身的比例回显滚轮、手势、按钮和适配变化，避免维护第二套视口状态。
+  const instance = graphInstance
+  const syncZoom = () => {
+    if (instance === graphInstance && isMounted) {
+      zoomPercent.value = Math.round(instance.getZoom() * 100)
+    }
+  }
+  instance.on(GraphEvent.AFTER_RENDER, syncZoom)
+  instance.on(GraphEvent.AFTER_TRANSFORM, syncZoom)
 
   // 绑定事件
   graphInstance.on('node:click', (evt) => {
@@ -378,12 +418,9 @@ function initGraph() {
     emit('edge-click', edgeData)
   })
 
-  graphInstance.on('canvas:click', (evt) => {
+  graphInstance.on('canvas:click', () => {
     activeStatsPanel.value = ''
-    // 只有点击画布空白处才触发
-    if (!evt.target) {
-      emit('canvas-click')
-    }
+    emit('canvas-click')
   })
 
   emit('ready', graphInstance)
@@ -474,6 +511,7 @@ function renderGraph() {
 
 function refreshGraph() {
   if (!isMounted) return
+  zoomPercent.value = null
   if (graphInstance) {
     try {
       graphInstance.destroy()
@@ -490,13 +528,14 @@ function refreshGraph() {
   }, 300)
 }
 
+/** 缩放围绕画布中心，兼容快捷按钮与触控板混合操作。 */
+function zoomBy(factor) {
+  return graphInstance?.zoomBy(factor, viewportMotion.value)
+}
+
+/** 仅恢复画面范围，不清空搜索与当前文件筛选。 */
 function fitView() {
-  if (graphInstance)
-    try {
-      graphInstance.fitView()
-    } catch {
-      // ignore
-    }
+  return graphInstance?.fitView({}, viewportMotion.value)
 }
 function fitCenter() {
   if (graphInstance)
@@ -591,16 +630,18 @@ onMounted(() => {
       if (!container.value || !graphInstance || !isMounted) return
       const width = container.value.offsetWidth
       const height = container.value.offsetHeight
-      if (width === 0 && height === 0) return
+      if (width === 0 || height === 0) return
       graphInstance.setSize(width, height)
       clearTimeout(resizeTimer)
       resizeTimer = setTimeout(() => {
         if (graphInstance && isMounted) {
-          graphInstance.fitView()
+          fitView()
         }
       }, 150)
     })
     if (container.value) resizeObserver.observe(container.value)
+  } else {
+    window.addEventListener('resize', refreshGraph)
   }
 
   clearTimeout(renderTimeout)
@@ -608,14 +649,13 @@ onMounted(() => {
     if (isMounted) renderGraph()
   }, 300)
 
-  window.addEventListener('resize', refreshGraph)
 })
 
 onUnmounted(() => {
   isMounted = false
   document.removeEventListener('click', handleStatsOutsideClick)
   window.removeEventListener('resize', refreshGraph)
-  if (resizeObserver && container.value) resizeObserver.unobserve(container.value)
+  resizeObserver?.disconnect()
   clearTimeout(renderTimeout)
   clearTimeout(resizeTimer)
   clearTimeout(layoutTimeout)
@@ -647,17 +687,75 @@ defineExpose({
   position: relative;
   width: 100%;
   height: 100%;
-  // background-color: var(--gray-0);
+  background-color: var(--gray-10);
+  background-image: radial-gradient(color-mix(in srgb, var(--main-300) 20%, transparent) .75px, transparent 1px);
+  background-size: 22px 22px;
+  container-type: inline-size;
+  border-radius: 14px;
+  overflow: hidden;
+
+  @media (prefers-reduced-motion: no-preference) {
+    .graph-canvas, .graph-zoom { animation: reveal-graph .42s var(--ease-out-graph) both; }
+  }
+  @keyframes reveal-graph {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 
   .graph-canvas {
     width: 100%;
     height: 100%;
   }
 
+  .graph-zoom {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    pointer-events: auto;
+    z-index: 10;
+    color: var(--gray-800);
+
+    button {
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 7px;
+      color: inherit;
+      background: transparent;
+      &:hover, &:focus-visible {
+        color: var(--main-800);
+        background: var(--main-50);
+      }
+      &:focus-visible { outline: 2px solid var(--main-500); }
+    }
+
+    .zoom-value {
+      min-width: 48px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-separator { width: 1px; height: 17px; margin-inline: 3px; background: var(--gray-200); }
+  }
+
+  @container (max-width: 375px) {
+    .graph-zoom { left: 6px; bottom: 8px; }
+    .graph-zoom .zoom-value, .graph-zoom .zoom-separator { display: none; }
+    .graph-zoom button { width: 28px; height: 28px; }
+  }
+
   .graph-stats-wrapper {
     position: absolute;
-    bottom: 10px;
-    right: 10px;
+    bottom: 12px;
+    right: 12px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -667,12 +765,12 @@ defineExpose({
   }
 
   .floating-panel {
-    background: var(--color-trans-light);
+    background: color-mix(in srgb, var(--gray-0) 93%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--gray-100);
-    border-radius: 8px;
-    box-shadow: 0 0 4px 0px var(--shadow-2);
+    border: 1px solid var(--border-surface);
+    border-radius: 12px;
+    box-shadow: 0 3px 14px -4px var(--shadow-3);
     font-size: 13px;
     user-select: auto;
 
@@ -855,5 +953,8 @@ defineExpose({
 
 .highlight-animation {
   animation: highlightPulse 2s infinite ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats-panel-enter-active, .stats-panel-leave-active { transition: none; }
 }
 </style>

@@ -96,6 +96,17 @@ const getRemoteKnowledgeBase = async () => {
 }
 
 const handleGlobalKeydown = (e) => {
+  // 搜索复用侧栏入口；不覆盖输入法、已有对话框或可编辑区域的快捷键。
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key?.toLowerCase() === 'k') {
+    if (
+      e.defaultPrevented || e.repeat || e.isComposing || !normalNavigationRef.value ||
+      e.target?.closest?.('input, textarea, select, [contenteditable="true"]') ||
+      document.querySelector('[role="dialog"][aria-modal="true"], .global-search-overlay')
+    ) return
+    e.preventDefault()
+    normalNavigationRef.value.openSessionSearch()
+    return
+  }
   // Ctrl+Shift+D or Cmd+Shift+D: Toggle Debug Modal for SuperAdmin
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
     if (userStore.isSuperAdmin) {
@@ -274,7 +285,7 @@ provide('settingsModal', {
     <div class="header">
       <div class="sidebar-brand" @click.stop>
         <router-link v-if="!sidebarCollapsed" to="/" class="brand-link">
-          <img :src="infoStore.branding.logo" alt="" class="brand-logo" />
+          <img :src="infoStore.branding.logo || '/favicon.svg'" alt="" class="brand-logo" />
           <span class="brand-name">{{ productName }}</span>
         </router-link>
         <button
@@ -284,7 +295,7 @@ provide('settingsModal', {
           aria-label="展开侧边栏"
           @click="setSidebarCollapsed(false)"
         >
-          <img :src="infoStore.branding.logo" alt="" class="brand-logo brand-logo-image" />
+          <img :src="infoStore.branding.logo || '/favicon.svg'" alt="" class="brand-logo brand-logo-image" />
           <PanelLeftOpen class="brand-expand-icon" size="20" />
         </button>
         <div v-if="!sidebarCollapsed" class="sidebar-header-actions" aria-label="侧边栏操作">
@@ -293,6 +304,8 @@ provide('settingsModal', {
             class="sidebar-header-action"
             :class="{ active: normalNavigationRef?.sessionSearchOpen }"
             aria-label="搜索"
+            aria-keyshortcuts="Meta+K Control+K"
+            title="搜索对话与文件（⌘ / Ctrl + K）"
             @click="normalNavigationRef?.openSessionSearch()"
           >
             <Search size="17" />
@@ -405,7 +418,10 @@ provide('settingsModal', {
         <button type="button" class="phone-topbar-btn" aria-label="打开导航" @click="setSidebarCollapsed(false)">
           <PanelLeft :size="20" />
         </button>
-        <span class="phone-topbar-title">{{ productName }}</span>
+        <span class="phone-topbar-title">
+          <img :src="infoStore.branding.logo || '/favicon.svg'" alt="" width="22" height="22" />
+          {{ productName }}
+        </span>
         <RouterLink class="phone-topbar-btn" :to="{ name: 'AgentComp' }" aria-label="新建对话">
           <SquarePen :size="18" />
         </RouterLink>
@@ -439,10 +455,10 @@ provide('settingsModal', {
 @sidebar-padding-y: 6px;
 @sidebar-padding-x: 8px;
 @sidebar-border-width: 1px;
-@sidebar-item-height: 32px;
+@sidebar-item-height: 36px;
 @sidebar-item-padding-x: 6px;
 @sidebar-icon-size: 16px;
-@brand-logo-size: 24px;
+@brand-logo-size: 27px;
 @sidebar-collapsed-content-width: @sidebar-collapsed-width - @sidebar-border-width;
 @sidebar-collapsed-icon-padding-x: (
   (@sidebar-collapsed-content-width - @sidebar-icon-size - (2 * @sidebar-border-width)) / 2
@@ -459,7 +475,7 @@ provide('settingsModal', {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  min-width: var(--min-width);
+  min-width: min(100%, var(--min-width));
 }
 
 div.header,
@@ -552,7 +568,7 @@ div.header,
     align-items: center;
     justify-content: space-between;
     height: @sidebar-item-height;
-    margin-top: @sidebar-padding-y;
+    margin-top: 10px;
     padding: 0 @sidebar-padding-x;
     gap: 8px;
   }
@@ -575,17 +591,16 @@ div.header,
     flex: 0 0 @brand-logo-size;
     width: @brand-logo-size;
     height: @brand-logo-size;
-    border-radius: 6px;
     object-fit: contain;
   }
 
   .brand-name {
     min-width: 0;
-    margin-left: 10px;
+    margin-left: 8px;
     overflow: hidden;
     color: var(--gray-1000);
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 720;
     line-height: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -746,9 +761,20 @@ div.header,
 
     &.active {
       border-color: transparent;
-      background-color: color-mix(in srgb, var(--gray-100) 6%, var(--gray-100));
-      font-weight: 600;
-      color: var(--gray-1000);
+      background: var(--main-100);
+      color: var(--main-800);
+
+      .nav-text { font-weight: 650; }
+      .icon { color: var(--main-700); }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--graph-focus);
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &.active .icon { animation: nav-enter .32s var(--ease-out-graph); }
     }
 
     &.api-docs {
@@ -1039,6 +1065,9 @@ div.header,
   }
 
   .phone-topbar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -1060,5 +1089,13 @@ div.header,
     background: transparent;
     text-decoration: none;
   }
+}
+@keyframes nav-enter {
+  from { transform: scale(.76); }
+  62% { transform: scale(1.1); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header, .header .nav-item, .header .nav-text { transition: none; }
 }
 </style>

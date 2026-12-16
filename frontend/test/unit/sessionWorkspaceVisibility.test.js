@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { createSSRApp, h } from 'vue'
+import { createSSRApp, h, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { mountSessionWorkspace } from '../helpers/sessionWorkspace.js'
 
@@ -115,7 +115,7 @@ test('新建路由且没有线程才显示欢迎布局，加载和空消息不�
           runtime.threadRuns['created-thread'] = runs
           const html = await renderWorkspace(component, state)
           assert.equal(html.includes('start-screen'), isNewSession && !threadId)
-          assert.equal(html.includes(state.randomGreeting), isNewSession && !threadId)
+          assert.equal(html.includes('知识图谱，一步到位'), isNewSession && !threadId)
           assert.equal(html.includes('正在加载消息'), false, '编辑器上方不再单独加载消息')
         }
       }
@@ -232,4 +232,26 @@ test('状态警告逐条渲染安全文本，空列表不显示警告区域', as
   assert.ok(html.includes('考勤未连接'))
   assert.ok(html.includes('GitHub &lt;连接失败&gt;'))
   assert.ok(!(await renderState([])).includes('state-warning'))
+})
+
+test('模板只补充新会话草稿，连续选择不重复、不触发发送且光标回到末尾', async (t) => {
+  const { state, props } = await mountSessionWorkspace(t, undefined, { stubChildren: true })
+  const text = '提取文档关系'
+  let focusCount = 0
+  state.agentInputAreaRef.value = { focusEnd: () => { focusCount++ } }
+  state.userInput.value = '手写内容'
+  state.chooseStarter(text)
+  await nextTick()
+  assert.equal(state.userInput.value, '手写内容\n\n提取文档关系')
+  state.chooseStarter(text)
+  await nextTick()
+  assert.equal(focusCount, 2)
+  assert.equal(state.currentThreadId.value, null)
+  assert.equal(state.userInput.value, '手写内容\n\n提取文档关系')
+  props.sendDisabled = true
+  state.chooseStarter('不可写入')
+  props.sendDisabled = false
+  state.currentThreadId.value = 'existing'
+  state.chooseStarter('历史对话不可写入')
+  assert.equal(state.userInput.value, '手写内容\n\n提取文档关系')
 })

@@ -197,7 +197,7 @@ const normalizedTags = computed(() => {
   flex-direction: column;
   gap: 10px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 14px;
   border: 1px solid var(--border-surface);
   background: var(--gray-0);
   cursor: pointer;
@@ -207,8 +207,20 @@ const normalizedTags = computed(() => {
   overflow: hidden;
 
   &:hover {
-    border-color: var(--border-surface-hover);
-    background: var(--gray-25);
+    border-color: var(--main-200);
+    background: var(--main-10);
+  }
+
+  &:focus-within {
+    border-color: var(--main-400);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color .2s, background-color .2s, box-shadow .22s, translate .24s var(--ease-out-graph);
+    &:not(.info-card-disabled):hover {
+      translate: 0 -2px;
+      box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--main-600) 36%, transparent);
+    }
   }
 
   &-disabled {

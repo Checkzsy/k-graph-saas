@@ -66,6 +66,10 @@ export const isReadOnlyKnowledgeBase = (knowledgeBase, kbTypes = {}) => {
 export const supportsKnowledgeBaseDetail = (knowledgeBase) =>
   knowledgeBase?.supports_document_read === true
 
+/** 仅可打开详情的本地知识库提供图谱入口；不代替详情路由和后端权限检查。 */
+export const supportsGraphShortcut = (knowledgeBase) =>
+  supportsKnowledgeBaseDetail(knowledgeBase) && knowledgeBase.kb_type?.toLowerCase() === 'milvus'
+
 /** 本地向量库缺少模型时提示，外部连接器不依赖此配置。 */
 export const isEmbeddingModelMissing = (knowledgeBase) =>
   knowledgeBase?.kb_type?.toLowerCase() === 'milvus' &&
@@ -77,5 +81,6 @@ export const kbUtils = {
   getKbTypeColor,
   isReadOnlyKnowledgeBase,
   supportsKnowledgeBaseDetail,
+  supportsGraphShortcut,
   isEmbeddingModelMissing
 }

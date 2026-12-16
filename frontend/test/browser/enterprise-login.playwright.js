@@ -17,7 +17,7 @@ async function verifyEnterpriseLoginAndWorkspace(page) {
       return respond({
         success: true,
         data: {
-          branding: { name: 'Yuxi', logo: '/favicon.svg' },
+          branding: { name: 'k-graph-saas', logo: '/favicon.svg' },
           footer: {
             user_agreement_url: 'https://example.com/agreement',
             privacy_policy_url: 'https://example.com/privacy'
@@ -74,13 +74,12 @@ async function verifyEnterpriseLoginAndWorkspace(page) {
       const card = document.querySelector('.login-card').getBoundingClientRect()
       const form = document.querySelector('.form-wrapper').getBoundingClientRect()
       return {
-        width: Math.round(card.width),
-        height: Math.round(card.height),
+        fits: card.left >= -1 && card.right <= innerWidth + 1 && form.width > 260 && document.documentElement.scrollWidth <= innerWidth + 1,
+        visible: form.left >= card.left - 1 && form.right <= card.right + 1,
         clipped: form.top < card.top - 1 || form.bottom > card.bottom + 1
       }
     })
-    if (layout.width !== 900 || layout.height !== 560)
-      throw new Error(`登录卡片尺寸不是 900×560：${layout.width}×${layout.height}`)
+    if (!layout.fits || !layout.visible) throw new Error('登录表单没有随可用宽度缩放')
     if (layout.clipped) throw new Error('登录表单被固定尺寸的登录卡片裁切')
     await page.screenshot({
       path: initializing ? '/tmp/yuxi-initialize-validation.png' : '/tmp/yuxi-login-error.png',
@@ -91,8 +90,8 @@ async function verifyEnterpriseLoginAndWorkspace(page) {
     passed: [
       'OIDC and password entries',
       'optional SSO hidden',
-      'OIDC error uses message at fixed 900×560 card',
-      'initialization validation uses message at fixed 900×560 card'
+      'OIDC error uses message in responsive layout',
+      'initialization validation uses message in responsive layout'
     ]
   }
 }

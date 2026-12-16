@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { isReadOnlyKnowledgeBase, supportsKnowledgeBaseDetail, isEmbeddingModelMissing } from '../../src/modules/knowledge/model/kb_utils.js'
+import { isReadOnlyKnowledgeBase, supportsKnowledgeBaseDetail, isEmbeddingModelMissing, supportsGraphShortcut } from '../../src/modules/knowledge/model/kb_utils.js'
 
 function readSource(relativePath) {
   return readFileSync(new URL(relativePath, import.meta.url), 'utf8')
@@ -57,4 +57,15 @@ test('检索面板强制挂载以保留上传后的示例问题生成', () => {
 
   assert.match(detailSource, /key: 'query', label: '检索测试', icon: Search, forceRender: true/)
   assert.match(detailSource, /<SearchConfigPanel\b[^>]*:key="kbId"/, '配置草稿实例必须归属当前知识库')
+})
+
+test('图谱直达只面向可读的本地知识库', () => {
+  for (const kb_type of ['milvus', 'Milvus']) {
+    assert.equal(supportsGraphShortcut({ kb_type, supports_document_read: true }), true)
+    assert.equal(supportsGraphShortcut({ kb_type, supports_document_read: false }), false)
+  }
+  for (const kb_type of ['feishu', 'dify', 'notion', undefined]) {
+    assert.equal(supportsGraphShortcut({ kb_type, supports_document_read: true }), false)
+  }
+  assert.equal(supportsGraphShortcut(null), false)
 })

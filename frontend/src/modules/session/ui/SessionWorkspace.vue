@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-container" :class="{ 'embedded-session': embedded }">
+  <div class="chat-container" :class="{ 'embedded-session': embedded, 'entry-view': showStartScreen && !embedded }">
     <div
       class="chat"
       ref="workspaceChatRef"
@@ -26,6 +26,7 @@
           </div>
         </div>
         <div class="header__right">
+          <ThemeSwitch v-if="showStartScreen && !embedded" />
           <button
             v-if="messageDebugEnabled"
             type="button"
@@ -224,9 +225,12 @@
                     重试发送
                   </button>
                 </div>
-                <!-- 打招呼区域 - 在输入框上方 -->
                 <div v-if="showStartScreen" class="chat-greeting-input">
-                  <h1>{{ randomGreeting }}</h1>
+                  <div v-if="!embedded" class="greeting-orbit">
+                    <KnowledgeFlow :engaged="Boolean(userInput.trim())" />
+                  </div>
+                  <h1>知识图谱，一步到位</h1>
+                  <p v-if="!embedded">用 <kbd>@</kbd> 引用资料，或从下方选择一个提问模板。</p>
                 </div>
 
                 <section
@@ -420,6 +424,11 @@
                   :initial-files="attachmentInitialFiles"
                   :initial-files-key="attachmentInitialFilesKey"
                   @added="handleTmpAttachmentsAdded"
+                />
+
+                <PromptStarters
+                  v-if="showStartScreen && !embedded && !sendDisabled && !currentToolApprovalVisible"
+                  @choose="chooseStarter"
                 />
 
                 <div class="bottom-actions" v-if="!showStartScreen">
@@ -765,6 +774,9 @@ import { useChatThreadsStore } from '@/modules/session/model/chatThreads'
 import { normalizeAgentConfigurableItems } from '@/modules/agents'
 import { useConfigStore } from '@/modules/settings'
 import { useInfoStore } from '@/modules/settings'
+import KnowledgeFlow from '@/modules/home/ui/KnowledgeFlow.vue'
+import PromptStarters from '@/shared/ui/PromptStarters.vue'
+import ThemeSwitch from '@/shared/ui/ThemeSwitch.vue'
 import { useUserStore } from '@/modules/identity'
 import { storeToRefs } from 'pinia'
 import { getMessageRunId } from '@/modules/session/model/messageDebug'
@@ -863,7 +875,7 @@ const agentInputAreaRef = ref(null)
 /** 组件动作追加到当前草稿，保留用户已输入内容并等待显式发送。 */
 function composeWidgetDraft(text) {
   userInput.value = [userInput.value, text].filter(Boolean).join('\n\n')
-  nextTick(() => agentInputAreaRef.value?.focus())
+  nextTick(() => agentInputAreaRef.value?.focusEnd?.())
 }
 
 /** 表单和按钮独立发送用户回答，旧列表动作继续填写草稿。 */
@@ -895,17 +907,12 @@ const sendCooldownActive = ref(false)
 const cancellingInputIds = reactive(new Set())
 const promotingInputIds = reactive(new Set())
 let sendCooldownTimer = null
-// 预设的打招呼文本
-const greetingMessages = [
-  'k-graph-saas，知识图谱与语义检索',
-  'k-graph-saas，与知识对话',
-  '答案藏在知识里，我来找',
-  '与知识对话，与答案相遇',
-  '你负责提问，我负责寻找'
-]
-
-// 随机选择一个打招呼文本
-const randomGreeting = greetingMessages[Math.floor(Math.random() * greetingMessages.length)]
+/** 模板只追加草稿；连续点同一项不会重复插入，发送仍由用户操作。 */
+function chooseStarter(text) {
+  if (!showStartScreen.value || props.embedded || props.sendDisabled) return
+  if (!userInput.value.trimEnd().endsWith(text)) composeWidgetDraft(text)
+  else agentInputAreaRef.value?.focusEnd?.()
+}
 
 const sessionRuntime = useSessionRuntimeStore()
 const {
@@ -3399,7 +3406,7 @@ watch(currentChatId, (threadId, oldThreadId) => {
     .session-title {
       font-size: 14px;
       line-height: 20px;
-      font-weight: 400;
+      font-weight: 600;
       color: var(--gray-900);
       max-width: 200px;
       overflow: hidden;
@@ -3554,15 +3561,109 @@ watch(currentChatId, (threadId, oldThreadId) => {
 }
 
 .chat-greeting-input {
-  padding: 10px 0;
   text-align: center;
-  margin-bottom: 7vh;
+  margin-bottom: 28px;
 
   h1 {
-    font-size: 1.4rem;
     color: var(--gray-1000);
     margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    font-weight: 670;
   }
+
+  p {
+    color: var(--gray-600);
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 0 5px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    border: 1px solid var(--main-100);
+    border-radius: 6px;
+    background: var(--main-50);
+    color: var(--main-700);
+  }
+}
+
+.entry-view {
+  background:
+    radial-gradient(ellipse 56% 58% at 50% 31%, color-mix(in srgb, var(--graph-glow) 78%, transparent) 0%, transparent 86%),
+    var(--gray-0);
+
+  .chat-box {
+    flex-grow: 0;
+    padding-block: 0;
+  }
+
+  .chat-header {
+    --header-height: 56px;
+    padding-inline: 18px;
+    background: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .greeting-orbit {
+    width: min(430px, 100%);
+    height: clamp(138px, 23vh, 228px);
+    margin: 0 auto 10px;
+  }
+
+  .chat-greeting-input h1 {
+    font-size: clamp(28px, 3vw, 40px);
+    width: fit-content;
+    margin-inline: auto;
+    background: linear-gradient(112deg, var(--gray-1000) 34%, var(--graph-indigo) 64%, var(--graph-blue));
+    background-clip: text;
+    color: transparent;
+    @media (forced-colors: active) { background: none; color: CanvasText; }
+  }
+
+  .bottom.start-screen {
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin: auto;
+    flex: 0 0 auto;
+    padding-block: 15px clamp(35px, 10vh, 108px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chat-greeting-input,
+    .message-input-stage,
+    :deep(.prompt-starters) {
+      animation: reveal-draft 460ms var(--ease-out-graph) backwards;
+    }
+    .message-input-stage { animation-delay: 65ms; }
+    :deep(.prompt-starters) { animation-delay: 110ms; }
+  }
+
+  @media (max-height: 690px) {
+    .greeting-orbit { height: 126px; margin-bottom: 0; }
+    .chat-greeting-input { margin-bottom: 16px; }
+    .bottom.start-screen { padding-block: 8px 32px; }
+  }
+
+  @media (max-height: 490px) {
+    .greeting-orbit { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .chat-greeting-input p { font-size: 13px; }
+    .chat-greeting-input h1 { font-size: 26px; }
+    .bottom.start-screen { width: 94%; padding-bottom: 28px; }
+  }
+}
+
+@keyframes reveal-draft {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
 }
 
 .agent-segment-wrapper {

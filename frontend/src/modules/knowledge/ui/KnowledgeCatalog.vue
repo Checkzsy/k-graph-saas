@@ -70,6 +70,17 @@
       </template>
     </ResourceEmptyState>
 
+    <ResourceEmptyState
+      v-else-if="!filteredKnowledgeBases.length"
+      title="没有匹配的知识库"
+      description="试试别的关键词，或清除当前筛选。"
+      :icon="Search"
+    >
+      <template #actions>
+        <a-button @click="clearFilters">清除筛选</a-button>
+      </template>
+    </ResourceEmptyState>
+
     <!-- 知识库列表 -->
     <ExtensionCardGrid v-else>
       <InfoCard
@@ -85,6 +96,19 @@
       >
         <template #icon>
           <component :is="getKbTypeIcon(knowledgeBase.kb_type || 'milvus')" :size="20" />
+        </template>
+        <template
+          v-if="kbUtils.supportsGraphShortcut(knowledgeBase)"
+          #tag-actions
+        >
+          <RouterLink
+            class="graph-shortcut"
+            :aria-label="'查看' + knowledgeBase.name + '的知识图谱'"
+            :to="{ name: 'ExtensionKnowledgeBaseDetail', params: { kbId: knowledgeBase.kb_id }, query: { section: 'graph' } }"
+            @click.stop
+          >
+            <Network :size="14" aria-hidden="true" />查看图谱
+          </RouterLink>
         </template>
         <template #card-more-action-corner>
           <a-menu
@@ -122,7 +146,7 @@ import { ref, onMounted, reactive, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useKnowledgeBaseStore } from '@/modules/knowledge/model/knowledgeBase'
-import { Copy, Pencil, Plus, Trash2 } from '@lucide/vue'
+import { Copy, Network, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
 import { message, Modal } from 'ant-design-vue'
 import { knowledgeBaseApi, typeApi } from '@/apis/knowledge_api'
 import PageHeader from '@/shared/ui/PageHeader.vue'
@@ -158,10 +182,16 @@ const kbTypes = computed(() => Object.keys(supportedKbTypes.value))
 const searchQuery = ref('')
 const typeFilter = ref(null)
 
+/** 重置关键词和类型，不重新加载已获取的目录。 */
+function clearFilters() {
+  searchQuery.value = ''
+  typeFilter.value = null
+}
+
 const filteredKnowledgeBases = computed(() => {
   let list = knowledgeBases.value
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
+  const q = searchQuery.value.trim().toLowerCase()
+  if (q) {
     list = list.filter(
       (kb) =>
         kb.name.toLowerCase().includes(q) ||
@@ -333,6 +363,20 @@ defineExpose({
 <style lang="less" scoped>
 .knowledge-base-container {
   padding: 0;
+}
+
+.graph-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--main-700);
+  text-decoration: none;
+
+  &:hover, &:focus-visible { color: var(--main-800); background: var(--main-50); }
 }
 
 .loading-container {
