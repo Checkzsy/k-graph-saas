@@ -1,8 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from yuxi.api.routers.identity.departments import DepartmentCreate
-from yuxi.api.routers.identity.auth import InitializeAdmin, UserCreate, UserUpdate
+from k_graph_saas.api.routers.identity.departments import DepartmentCreate
+from k_graph_saas.api.routers.identity.auth import InitializeAdmin, UserCreate, UserUpdate
 
 
 @pytest.mark.parametrize(

@@ -24,8 +24,8 @@ from test.e2e.e2e_helpers import (
 )
 from test.support.openai_replay_server import send_openai_sse_response, serve_replay_handler
 from test.support.public_api import delete_agent
-from yuxi.modules.extensions.mcp.oauth_config import config_revision
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.modules.extensions.mcp.oauth_config import config_revision
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.self_managed_resources]
 

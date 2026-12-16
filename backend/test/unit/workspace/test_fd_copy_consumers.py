@@ -4,9 +4,9 @@ import os
 
 import pytest
 
-from yuxi.modules.workspace import filesystem
-from yuxi.modules.workspace import runtime_files
-from yuxi.modules.workspace.errors import FileTransferLimitError
+from k_graph_saas.modules.workspace import filesystem
+from k_graph_saas.modules.workspace import runtime_files
+from k_graph_saas.modules.workspace.errors import FileTransferLimitError
 
 
 @pytest.fixture(params=["workspace", "skill"])

@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/models/chat.py
+Owner：backend/k_graph_saas/modules/models/chat.py
 
 ## 问题
 

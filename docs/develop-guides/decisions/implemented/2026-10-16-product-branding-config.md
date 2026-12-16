@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/modules/system/static/info.template.yaml
+Owner：backend/k_graph_saas/modules/system/static/info.template.yaml
 
 当前入口和动效由[图谱入口、提问草稿与画布导航](2026-12-16-graph-entry-experience.md)说明。
 

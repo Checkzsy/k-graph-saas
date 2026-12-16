@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：packages/yuxi-cli/src/cli.ts
+Owner：packages/k-graph-saas-cli/src/cli.ts
 
 ## 问题
 

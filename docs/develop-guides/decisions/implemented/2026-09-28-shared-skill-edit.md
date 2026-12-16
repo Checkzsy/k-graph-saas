@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/extensions/skills/edit.py
+Owner：backend/k_graph_saas/modules/extensions/skills/edit.py
 
 ## 问题
 

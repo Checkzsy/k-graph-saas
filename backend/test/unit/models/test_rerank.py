@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from yuxi.modules.models.rerank import DashscopeReranker, OpenAIReranker
+from k_graph_saas.modules.models.rerank import DashscopeReranker, OpenAIReranker
 
 
 @pytest.fixture(params=[OpenAIReranker, DashscopeReranker])

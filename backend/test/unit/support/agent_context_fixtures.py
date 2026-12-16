@@ -1,7 +1,7 @@
 """流服务测试使用已由 worker 准备的运行输入。"""
 
-from yuxi.modules.agents.runtime.context import BaseContext
-from yuxi.modules.agents.services.preparation import PreparedRunExecution
+from k_graph_saas.modules.agents.runtime.context import BaseContext
+from k_graph_saas.modules.agents.services.preparation import PreparedRunExecution
 
 
 def prepared_execution(*, backend_id="ChatbotAgent", **config):

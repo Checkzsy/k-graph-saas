@@ -62,8 +62,8 @@ Web 图谱接口以 `kb_id` 指定知识库：`GET /api/graph/evidence` 用返�
 
 ## 源码和测试
 
-- [知识库路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/api/routers/knowledge/management.py)
-- [图谱服务](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/graphs/service.py)
-- [后台作业执行与故障收敛](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/workers/background_jobs.py)
+- [知识库路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/api/routers/knowledge/management.py)
+- [图谱服务](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/modules/knowledge/graphs/service.py)
+- [后台作业执行与故障收敛](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/workers/background_jobs.py)
 - [知识库 unit tests](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/test/unit/knowledge)
 - [图谱和知识库 integration](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/test/integration/api)

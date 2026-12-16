@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from yuxi.infrastructure.minio.client import StorageError, UploadResult
-from yuxi.modules.knowledge.services import uploads
-from yuxi.shared.errors import InvalidInputError
+from k_graph_saas.infrastructure.minio.client import StorageError, UploadResult
+from k_graph_saas.modules.knowledge.services import uploads
+from k_graph_saas.shared.errors import InvalidInputError
 
 pytestmark = pytest.mark.asyncio
 

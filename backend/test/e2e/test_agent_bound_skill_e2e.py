@@ -26,8 +26,8 @@ from e2e_helpers import (
 )
 
 from test.live_api_cleanup import make_test_session_title
-from yuxi.infrastructure.runtime_settings import get_skill_data_dir
-from yuxi.modules.extensions.skills.projection import get_user_skills_root_dir
+from k_graph_saas.infrastructure.runtime_settings import get_skill_data_dir
+from k_graph_saas.modules.extensions.skills.projection import get_user_skills_root_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(360)]
 

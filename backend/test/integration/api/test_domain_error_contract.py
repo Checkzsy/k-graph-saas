@@ -8,16 +8,16 @@ import pytest_asyncio
 from sqlalchemy import func, select
 
 from test.integration.support.module_audit import serve_http
-from yuxi.api.dependencies.auth import get_required_user
-from yuxi.api.dependencies.knowledge import require_knowledge_base_manage, require_knowledge_base_read
-from yuxi.api.main import app
-from yuxi.api.routers.knowledge import management as knowledge_routes
-from yuxi.api.routers.public_v1.agents import turns as query_routes
-from yuxi.api.routers.public_v1.agents.auth import require_public_context
-from yuxi.modules.agents.models.inputs import AgentInput, AgentInputReceipt
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.shared.errors import (
+from k_graph_saas.api.dependencies.auth import get_required_user
+from k_graph_saas.api.dependencies.knowledge import require_knowledge_base_manage, require_knowledge_base_read
+from k_graph_saas.api.main import app
+from k_graph_saas.api.routers.knowledge import management as knowledge_routes
+from k_graph_saas.api.routers.public_v1.agents import turns as query_routes
+from k_graph_saas.api.routers.public_v1.agents.auth import require_public_context
+from k_graph_saas.modules.agents.models.inputs import AgentInput, AgentInputReceipt
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.shared.errors import (
     ContentTooLargeError,
     InvalidInputError,
     InvalidOperationError,

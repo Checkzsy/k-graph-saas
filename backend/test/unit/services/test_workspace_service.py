@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.workspace.preview as file_preview
-import yuxi.modules.workspace.services.files as svc
-from yuxi.modules.workspace import filesystem
-from yuxi.modules.workspace import paths as workspace_paths
-from yuxi.modules.workspace.filesystem import Workspace
-from yuxi.modules.workspace.services.files import _write_workspace_upload
-from yuxi.shared.errors import DomainError, InvalidInputError, InvalidOperationError, PermissionDeniedError, ResourceNotFoundError
-from yuxi.shared.files import FileInput
+import k_graph_saas.modules.workspace.preview as file_preview
+import k_graph_saas.modules.workspace.services.files as svc
+from k_graph_saas.modules.workspace import filesystem
+from k_graph_saas.modules.workspace import paths as workspace_paths
+from k_graph_saas.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.workspace.services.files import _write_workspace_upload
+from k_graph_saas.shared.errors import DomainError, InvalidInputError, InvalidOperationError, PermissionDeniedError, ResourceNotFoundError
+from k_graph_saas.shared.files import FileInput
 
 
 def _user() -> SimpleNamespace:

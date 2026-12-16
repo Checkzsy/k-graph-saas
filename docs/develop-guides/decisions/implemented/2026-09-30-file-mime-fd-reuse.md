@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/shared/files.py
+Owner：backend/k_graph_saas/shared/files.py
 
 ## 问题
 

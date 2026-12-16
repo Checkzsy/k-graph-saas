@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/identity/repositories/departments.py
+Owner：backend/k_graph_saas/modules/identity/repositories/departments.py
 
 ## 问题
 

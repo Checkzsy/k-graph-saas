@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/modules/workspace/runtime_paths.py
+Owner：backend/k_graph_saas/modules/workspace/runtime_paths.py
 
 ## 问题
 

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
 
-from yuxi.api.main import build_cors_options, parse_cors_origins
+from k_graph_saas.api.main import build_cors_options, parse_cors_origins
 
 
 def _client_for_origins(origins: list[str]) -> TestClient:

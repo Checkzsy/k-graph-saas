@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/infrastructure/document_parsing/text_encoding.py
+Owner：backend/k_graph_saas/infrastructure/document_parsing/text_encoding.py
 
 ## 问题
 

@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/agents/services/cooperation.py
+Owner：backend/k_graph_saas/modules/agents/services/cooperation.py
 
 ## 问题
 

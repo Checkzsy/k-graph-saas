@@ -235,7 +235,7 @@ async def test_cleanup_reads_persisted_threads_and_only_archives_active(monkeypa
 
 async def test_remove_test_workdir_rejects_real_workspace_symlink(tmp_path, monkeypatch):
     """当前 Project Workdir 不能通过符号链接删除工作区外文件。"""
-    from yuxi.modules.workspace.paths import ensure_user_workspace, user_workspace_dir
+    from k_graph_saas.modules.workspace.paths import ensure_user_workspace, user_workspace_dir
 
     monkeypatch.setenv("YUXI_USER_DATA_DIR", str(tmp_path / "user-data"))
     ensure_user_workspace("test-user")

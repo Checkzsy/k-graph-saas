@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-import yuxi.modules.workspace.services.projects as project_service
+import k_graph_saas.modules.workspace.services.projects as project_service
 from test import live_api_cleanup as cleanup_module
 from test.live_api_cleanup import (
     delete_test_session_resources,
@@ -22,21 +22,21 @@ from test.live_api_cleanup import (
     validate_test_runs_terminal,
     validate_test_workdirs_exclusive,
 )
-from yuxi.modules.agents.models.inputs import AgentInput, AgentInputReceipt
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.agents.models.runs import AgentRun, AgentRunAttempt
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
-from yuxi.modules.agents.repositories.runs import AgentRunRepository
-from yuxi.modules.agents.repositories.turn import AgentTurnRepository
-from yuxi.modules.agents.input_messages import build_chat_input_message, serialize_input_message
-from yuxi.modules.identity.models import User
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.workspace.paths import ensure_bound_user_workdir, user_workdir_host_dir
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import ResourceNotFoundError
+from k_graph_saas.modules.agents.models.inputs import AgentInput, AgentInputReceipt
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.agents.models.runs import AgentRun, AgentRunAttempt
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
+from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+from k_graph_saas.modules.agents.repositories.turn import AgentTurnRepository
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message, serialize_input_message
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.workspace.paths import ensure_bound_user_workdir, user_workdir_host_dir
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import ResourceNotFoundError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

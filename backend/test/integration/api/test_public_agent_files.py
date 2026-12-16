@@ -21,7 +21,7 @@ from test.e2e.e2e_helpers import (
     wait_for_terminal_turn,
 )
 from test.live_api_cleanup import make_test_session_title, validate_test_runs_terminal
-from yuxi.infrastructure.minio import get_minio_client
+from k_graph_saas.infrastructure.minio import get_minio_client
 from test.integration.api.helpers import delete_created_threads
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
@@ -247,7 +247,7 @@ async def test_public_preprocessing_and_confirm_routes_are_removed(test_client, 
 
 async def test_expired_draft_cleanup_is_bounded_and_keeps_live_drafts(test_client, admin_headers, api_key_factory):
     """行状态决定清理范围，32 行之后的过期草稿下一次继续清理。"""
-    from yuxi.modules.agents.services.attachments import _tmp_attachment_owner
+    from k_graph_saas.modules.agents.services.attachments import _tmp_attachment_owner
 
     app_id = f"cleanup-{uuid.uuid4().hex}"
     issued = await api_key_factory(

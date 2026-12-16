@@ -2,7 +2,7 @@
 
 import pytest
 
-from yuxi.modules.agents.runtime.base import BaseAgent
+from k_graph_saas.modules.agents.runtime.base import BaseAgent
 
 
 def test_incomplete_agent_backend_cannot_be_instantiated():

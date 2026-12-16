@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.modules.agents.runtime.sandbox import backend as backend_module
-from yuxi.modules.agents.runtime.sandbox.backend import UserSandboxBackend, create_agent_composite_backend
-from yuxi.modules.extensions.skills.projection import get_user_skills_root_dir
-from yuxi.modules.workspace.paths import ensure_user_workspace, user_workspace_dir
-from yuxi.modules.workspace.runtime_paths import SHARED_SKILLS_PATH, WORKSPACE_PATH
+from k_graph_saas.modules.agents.runtime.sandbox import backend as backend_module
+from k_graph_saas.modules.agents.runtime.sandbox.backend import UserSandboxBackend, create_agent_composite_backend
+from k_graph_saas.modules.extensions.skills.projection import get_user_skills_root_dir
+from k_graph_saas.modules.workspace.paths import ensure_user_workspace, user_workspace_dir
+from k_graph_saas.modules.workspace.runtime_paths import SHARED_SKILLS_PATH, WORKSPACE_PATH
 
 
 @pytest.fixture
@@ -239,7 +239,7 @@ async def test_async_file_tools_delegate_to_native_sync_implementations(backend)
 
 def test_agent_filesystem_tools_do_not_expose_delete(backend):
     """检查真实注册的模型工具，恢复删除暴露时必须失败。"""
-    from yuxi.modules.agents.runtime.middlewares.filesystem import create_agent_filesystem_middleware
+    from k_graph_saas.modules.agents.runtime.middlewares.filesystem import create_agent_filesystem_middleware
 
     middleware = create_agent_filesystem_middleware(backend=backend)
     names = {tool.name for tool in middleware.tools}

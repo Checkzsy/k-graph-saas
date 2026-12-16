@@ -8,14 +8,14 @@ import pytest
 import pytest_asyncio
 
 from test.integration.support.module_audit import serve_http
-from yuxi.api.dependencies.auth import get_admin_user, get_db, get_required_user, get_superadmin_user
-from yuxi.api.dependencies.knowledge import require_knowledge_base_manage, require_knowledge_base_read
-from yuxi.api.main import app
-from yuxi.api.routers import models as model_routes
-from yuxi.api.routers.knowledge import management as knowledge_routes
-from yuxi.modules.documents import service as document_service
-from yuxi.modules.models.providers.cache import model_cache
-from yuxi.shared.errors import StateConflictError
+from k_graph_saas.api.dependencies.auth import get_admin_user, get_db, get_required_user, get_superadmin_user
+from k_graph_saas.api.dependencies.knowledge import require_knowledge_base_manage, require_knowledge_base_read
+from k_graph_saas.api.main import app
+from k_graph_saas.api.routers import models as model_routes
+from k_graph_saas.api.routers.knowledge import management as knowledge_routes
+from k_graph_saas.modules.documents import service as document_service
+from k_graph_saas.modules.models.providers.cache import model_cache
+from k_graph_saas.shared.errors import StateConflictError
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio, pytest.mark.self_managed_resources]
 PRIVATE_DETAIL = "AUDIT_ONLY internal.example.test/config api_key=fixture-private-value"
@@ -148,7 +148,7 @@ async def test_logged_in_ocr_health_hides_provider_details(error_http, monkeypat
 
 async def test_model_diagnostic_hides_unexpected_provider_error(error_http, monkeypatch):
     """模型诊断保留身份和失败状态，不把上游异常发送给客户端。"""
-    import yuxi.modules.models.chat as chat
+    import k_graph_saas.modules.models.chat as chat
 
     monkeypatch.setattr(model_cache, "get_model_info", lambda _spec: SimpleNamespace(model_type="chat"))
     monkeypatch.setattr(chat, "select_model", lambda **kwargs: SimpleNamespace(call=AsyncMock(side_effect=RuntimeError(PRIVATE_DETAIL))))
@@ -167,8 +167,8 @@ async def test_model_diagnostic_hides_unexpected_provider_error(error_http, monk
 @pytest.mark.parametrize("success", [False, True])
 async def test_model_connection_result_hides_provider_text(error_http, monkeypatch, model_type, success):
     """连接探针的返回文本也可能含凭据，成功和失败状态保持独立。"""
-    import yuxi.modules.models.embed as embed
-    import yuxi.modules.models.rerank as rerank
+    import k_graph_saas.modules.models.embed as embed
+    import k_graph_saas.modules.models.rerank as rerank
 
     monkeypatch.setattr(model_cache, "get_model_info", lambda _spec: SimpleNamespace(model_type=model_type))
     model = SimpleNamespace(test_connection=AsyncMock(return_value=(success, PRIVATE_DETAIL)))
@@ -198,7 +198,7 @@ async def test_model_status_route_hides_lookup_failure(error_http, monkeypatch):
 @pytest.mark.parametrize("error_type", [RuntimeError, ValueError, httpx.ConnectError])
 async def test_real_url_fetch_helper_hides_transport_failure(error_http, monkeypatch, error_type):
     """经过实际抓取 helper，第三方异常包装成 ValueError 也不能泄露。"""
-    from yuxi.modules.knowledge.utils import url_fetcher
+    from k_graph_saas.modules.knowledge.utils import url_fetcher
 
     monkeypatch.setenv("YUXI_URL_WHITELIST", "example.test")
 

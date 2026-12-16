@@ -3,7 +3,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock
 
 
-import yuxi.modules.agents.services.event_writer as event_writer
+import k_graph_saas.modules.agents.services.event_writer as event_writer
 
 
 async def test_public_writer_flushes_function_call_boundary(monkeypatch):

@@ -4,8 +4,8 @@ import json
 from contextlib import contextmanager
 
 import pytest
-import yuxi.modules.models.providers.cache as cache_module
-from yuxi.modules.models.providers.cache import REDIS_CACHE_KEY, ModelCache, ModelInfo
+import k_graph_saas.modules.models.providers.cache as cache_module
+from k_graph_saas.modules.models.providers.cache import REDIS_CACHE_KEY, ModelCache, ModelInfo
 
 pytestmark = pytest.mark.unit
 

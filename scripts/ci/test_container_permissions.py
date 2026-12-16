@@ -40,7 +40,7 @@ class ContainerPermissionTests(unittest.TestCase):
                 "uv.lock",
                 "README.md",
                 "MANIFEST.in",
-                "yuxi/sub/module.py",
+                "k_graph_saas/sub/module.py",
             ):
                 path = context / "backend" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,9 +72,9 @@ class ContainerPermissionTests(unittest.TestCase):
                         self.assertEqual(result.returncode, 0, result.stderr)
                         result = container_shell(
                             image,
-                            "cat /app/pyproject.toml /app/yuxi/sub/module.py; test ! -w /app/pyproject.toml; "
+                            "cat /app/pyproject.toml /app/k_graph_saas/sub/module.py; test ! -w /app/pyproject.toml; "
                             "test -x /usr/local/bin/yuxi-entrypoint; "
-                            'stat -c "%u:%g %a" /app/pyproject.toml /app/yuxi/sub /app/yuxi/sub/module.py',
+                            'stat -c "%u:%g %a" /app/pyproject.toml /app/k_graph_saas/sub /app/k_graph_saas/sub/module.py',
                             user="1000:1000",
                         )
                         if broken:

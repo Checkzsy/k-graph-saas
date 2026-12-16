@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/knowledge/implementations/milvus.py
+Owner：backend/k_graph_saas/modules/knowledge/implementations/milvus.py
 
 ## 问题
 

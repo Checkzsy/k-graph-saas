@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/knowledge/chunking/ragflow_like/nlp.py
+Owner：backend/k_graph_saas/modules/knowledge/chunking/ragflow_like/nlp.py
 
 ## 问题
 

@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-LOGURU_LOGGER_MODULES = frozenset({"yuxi.infrastructure.observability.logging", "loguru"})
+LOGURU_LOGGER_MODULES = frozenset({"k_graph_saas.infrastructure.observability.logging", "loguru"})
 LOG_LEVELS = frozenset({"debug", "info", "warning", "error", "exception", "critical"})
 PERCENT_PLACEHOLDER = re.compile(r"%[sdifr]")
-YUXI_ROOT = Path(__file__).resolve().parents[3] / "yuxi"
+YUXI_ROOT = Path(__file__).resolve().parents[3] / "k_graph_saas"
 
 
 def _imports_loguru_logger(tree: ast.Module) -> bool:
@@ -76,7 +76,7 @@ def test_backend_loguru_calls_follow_loguru_formatting() -> None:
     [
         ('from loguru import logger\nlogger.warning("run=%s", 1)\n', 1),
         ('from loguru import logger\nlogger.error("failed", exc_info=True)\n', 1),
-        ('from yuxi.infrastructure.observability.logging import logger\nlogger.opt(exception=True).error("run={}", 1)\n', 0),
+        ('from k_graph_saas.infrastructure.observability.logging import logger\nlogger.opt(exception=True).error("run={}", 1)\n', 0),
         ('import logging\nlogger = logging.getLogger(__name__)\nlogger.warning("run=%s", 1)\n', 0),
     ],
 )

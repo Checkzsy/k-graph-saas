@@ -5,10 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-import yuxi.modules.documents.service as ocr_service
-from yuxi.modules.extensions.tools.builtin.ocr_parse_file import ocr_parse_file
+import k_graph_saas.modules.documents.service as ocr_service
+from k_graph_saas.modules.extensions.tools.builtin.ocr_parse_file import ocr_parse_file
 
-builtin_tools = importlib.import_module("yuxi.modules.extensions.tools.builtin.ocr_parse_file")
+builtin_tools = importlib.import_module("k_graph_saas.modules.extensions.tools.builtin.ocr_parse_file")
 
 pytestmark = pytest.mark.unit
 
@@ -18,7 +18,7 @@ def workspace_root(tmp_path, monkeypatch):
     """工具输出使用真实且隔离的 UserWorkspace 文件边界。"""
     root = tmp_path / "workspace"
     root.mkdir()
-    monkeypatch.setattr("yuxi.modules.workspace.filesystem.user_workspace_dir", lambda _uid: root)
+    monkeypatch.setattr("k_graph_saas.modules.workspace.filesystem.user_workspace_dir", lambda _uid: root)
     return root
 
 
@@ -124,7 +124,7 @@ async def test_ocr_parse_file_downloads_and_parses_real_docx(workspace_root, mon
 
     _mock_system_options(monkeypatch)
     # 该用例只触达 Workspace 挂载，执行后端不应被唤醒或要求其部署配置。
-    import yuxi.modules.agents.runtime.sandbox.backend as backend_module
+    import k_graph_saas.modules.agents.runtime.sandbox.backend as backend_module
 
     class NoProvider:
         def __getattr__(self, key):
@@ -168,7 +168,7 @@ async def test_ocr_parse_file_writes_markdown_to_outputs(tmp_path, workspace_roo
         del db
         captured["source"] = source
         captured["params"] = params
-        from yuxi.infrastructure.document_parsing import ParseResult
+        from k_graph_saas.infrastructure.document_parsing import ParseResult
 
         result = _write_parse_result(output_dir, "![图](images/chart.png)\n识别结果\n" + ("长文本" * 500))
         (output_dir / "images").mkdir()
@@ -294,8 +294,8 @@ async def test_ocr_parse_file_rejects_directory(tmp_path, monkeypatch: pytest.Mo
 
 
 def _mock_system_options(monkeypatch: pytest.MonkeyPatch) -> None:
-    from yuxi.modules.system.options import system_options
-    from yuxi.modules.system.services.options import Option
+    from k_graph_saas.modules.system.options import system_options
+    from k_graph_saas.modules.system.services.options import Option
 
     async def get_options(option, _db=None):
         assert option is system_options
@@ -306,7 +306,7 @@ def _mock_system_options(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _write_parse_result(output_dir, markdown):
     """构造解析产物，让工具断言真实文件写入。"""
-    from yuxi.infrastructure.document_parsing import ParseResult
+    from k_graph_saas.infrastructure.document_parsing import ParseResult
 
     output_dir.mkdir()
     path = output_dir / "document.md"
@@ -333,7 +333,7 @@ async def test_ocr_directory_copy_failure_leaves_no_partial_output(workspace_roo
         return _write_parse_result(output_dir, "text")
 
     monkeypatch.setattr(ocr_service, "parse", parse)
-    monkeypatch.setattr("yuxi.modules.workspace.filesystem.copy_directory_fd", copy)
+    monkeypatch.setattr("k_graph_saas.modules.workspace.filesystem.copy_directory_fd", copy)
     with pytest.raises(OSError, match="copy rejected"):
         await ocr_parse_file.coroutine(file_path=source, runtime=_runtime())
     assert list(workspace_root.rglob("document.md")) == []

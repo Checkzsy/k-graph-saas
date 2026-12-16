@@ -7,7 +7,7 @@ on:
     branches: [main, 'develop/**']
     paths:
       - '.env.template'
-      - 'backend/yuxi/**'
+      - 'backend/k_graph_saas/**'
       - 'backend/pyproject.toml'
       - 'backend/uv.lock'
       - 'backend/test/integration/**'
@@ -418,7 +418,7 @@ jobs:
           done
           exit 1
       - name: Verify worker shipping health
-        run: docker compose exec -T worker uv run --no-sync --no-dev arq --check yuxi.workers.main.WorkerSettings
+        run: docker compose exec -T worker uv run --no-sync --no-dev arq --check k_graph_saas.workers.main.WorkerSettings
       - name: Verify worker can write personal Skill UserWorkspace
         run: |
           docker compose exec -T -e E2E_USERNAME worker uv run --no-sync --no-dev python - <<'PY'

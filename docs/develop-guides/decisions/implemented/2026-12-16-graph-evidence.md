@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/knowledge/services/graph_evidence.py
+Owner：backend/k_graph_saas/modules/knowledge/services/graph_evidence.py
 
 ## 问题
 

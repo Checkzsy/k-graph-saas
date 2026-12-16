@@ -7,9 +7,9 @@ import httpx
 import pytest
 
 from test.unit.sandbox.test_cube_health import http_server
-from yuxi.modules.agents.runtime.sandbox.cube import CubeAdapter
-from yuxi.modules.agents.services import sandbox
-from yuxi.shared.errors import UpstreamError
+from k_graph_saas.modules.agents.runtime.sandbox.cube import CubeAdapter
+from k_graph_saas.modules.agents.services import sandbox
+from k_graph_saas.shared.errors import UpstreamError
 
 
 @pytest.mark.parametrize(

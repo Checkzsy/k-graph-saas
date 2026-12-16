@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.agents.services.tracing as svc
-import yuxi.infrastructure.observability.langfuse as langfuse
+import k_graph_saas.modules.agents.services.tracing as svc
+import k_graph_saas.infrastructure.observability.langfuse as langfuse
 
 
 class _FakeLangfuseClient:

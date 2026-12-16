@@ -22,9 +22,9 @@ export TEST_USERNAME= TEST_PASSWORD=
 uv run --locked --group test python - <<'PY'
 import asyncio
 
-from yuxi.bootstrap.app import main
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.identity.services.administration import initialize_system_admin
+from k_graph_saas.bootstrap.app import main
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.identity.services.administration import initialize_system_admin
 
 
 async def prepare():

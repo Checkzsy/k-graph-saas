@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.agents.services.message_audits as messages
-from yuxi.modules.agents.scope import ActorScope
+import k_graph_saas.modules.agents.services.message_audits as messages
+from k_graph_saas.modules.agents.scope import ActorScope
 
 
 @pytest.mark.asyncio

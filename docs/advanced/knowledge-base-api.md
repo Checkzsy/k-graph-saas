@@ -87,7 +87,7 @@ URL 导入需要管理员身份和目标知识库的管理权限。先调用 `PO
 
 ## 外部查询接口
 
-普通登录用户 JWT、`full` Key 或 `knowledge` 级 API Key 通过 `/api/v1/knowledge/tools` 查询绑定用户有读取权限的知识库。Agent 工具、CLI 与这些 HTTP 入口共用 `yuxi.modules.knowledge.services.tools`；API 根据 JWT 或 Key 绑定的用户重新解析知识库读取权限，调用方不能指定别人的用户身份。管理、上传等接口使用 `/api/knowledge/*`。
+普通登录用户 JWT、`full` Key 或 `knowledge` 级 API Key 通过 `/api/v1/knowledge/tools` 查询绑定用户有读取权限的知识库。Agent 工具、CLI 与这些 HTTP 入口共用 `k_graph_saas.modules.knowledge.services.tools`；API 根据 JWT 或 Key 绑定的用户重新解析知识库读取权限，调用方不能指定别人的用户身份。管理、上传等接口使用 `/api/knowledge/*`。
 
 | 方法 | 路径 | 请求体或结果 |
 | --- | --- | --- |
@@ -130,20 +130,20 @@ Milvus 片段的 `metadata` 包含 `chunk_index`、`start_line` 和 `end_line`�
 先按[命令行工具](../intro/cli.md)完成登录：
 
 ```bash
-yuxi kb list
-yuxi kb files --kb-id <kb-id> --query handbook
-yuxi kb query --kb-id <kb-id> "如何申请年假？"
-yuxi kb open --kb-id <kb-id> --file-id <file-id>
-yuxi kb find --kb-id <kb-id> --file-id <file-id> --pattern "年假"
+k-graph-saas kb list
+k-graph-saas kb files --kb-id <kb-id> --query handbook
+k-graph-saas kb query --kb-id <kb-id> "如何申请年假？"
+k-graph-saas kb open --kb-id <kb-id> --file-id <file-id>
+k-graph-saas kb find --kb-id <kb-id> --file-id <file-id> --pattern "年假"
 ```
 
 npm CLI 的 `kb` 命令使用 Public 工具接口读取知识库，不提供文件上传、解析或向量入库。管理端上传和处理流程见[知识库入门](../intro/knowledge-base.md)。
 
 ## 验证入口
 
-- [知识库路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/api/routers/knowledge/management.py)
-- [Public 工具路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/api/routers/public_v1/knowledge.py)
-- [知识库权限解析](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/identity/permissions/resource_permission.py)
+- [知识库路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/api/routers/knowledge/management.py)
+- [Public 工具路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/api/routers/public_v1/knowledge.py)
+- [知识库权限解析](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/k_graph_saas/modules/identity/permissions/resource_permission.py)
 - [知识库 HTTP integration](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/api/test_knowledge_router.py)
 - [Public 工具 integration](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/api/test_public_knowledge_tools.py)
 

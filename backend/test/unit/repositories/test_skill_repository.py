@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from yuxi.modules.extensions.skills.repository import SkillRepository
+from k_graph_saas.modules.extensions.skills.repository import SkillRepository
 
 
 @pytest.mark.asyncio

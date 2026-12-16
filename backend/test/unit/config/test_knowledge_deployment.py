@@ -9,7 +9,7 @@ from copy import deepcopy
 import pytest
 
 from test.unit.config._shared import load_compose, project_root
-from yuxi.bootstrap.capabilities import knowledge_enabled
+from k_graph_saas.bootstrap.capabilities import knowledge_enabled
 
 
 def test_knowledge_is_enabled_by_default(monkeypatch):
@@ -20,13 +20,13 @@ def test_knowledge_is_enabled_by_default(monkeypatch):
 
 def test_builtin_knowledge_server_uses_generic_delegation_auth():
     """内置 knowledge server 走通用平台委托模式，slug 与签发器、Skill 依赖一致。"""
-    from yuxi.modules.extensions.mcp.builtin import BUILTIN_MCP_DEFAULTS, BUILTIN_MCP_MANIFEST, KNOWLEDGE_MCP_SLUG
+    from k_graph_saas.modules.extensions.mcp.builtin import BUILTIN_MCP_DEFAULTS, BUILTIN_MCP_MANIFEST, KNOWLEDGE_MCP_SLUG
 
     entry = BUILTIN_MCP_MANIFEST["mcpServers"][KNOWLEDGE_MCP_SLUG]
     assert "auth_mode" not in entry and "enabled" not in entry
     assert BUILTIN_MCP_DEFAULTS[KNOWLEDGE_MCP_SLUG] == {"auth_mode": "delegation", "enabled": True}
 
-    frontmatter = (project_root() / "backend/yuxi/modules/extensions/skills/builtin/knowledge-base/SKILL.md").read_text(encoding="utf-8")
+    frontmatter = (project_root() / "backend/k_graph_saas/modules/extensions/skills/builtin/knowledge-base/SKILL.md").read_text(encoding="utf-8")
     assert f'mcp_dependencies: ["{KNOWLEDGE_MCP_SLUG}"]' in frontmatter
 
 
@@ -37,7 +37,7 @@ def test_builtin_manifest_preserves_identity_when_deployment_disabled(tmp_path):
         "PYTHONPATH": str(project_root() / "backend"),
     }
     script = """
-from yuxi.modules.extensions.mcp.builtin import BUILTIN_MCP_MANIFEST, KNOWLEDGE_MCP_SLUG, builtin_mcp_available
+from k_graph_saas.modules.extensions.mcp.builtin import BUILTIN_MCP_MANIFEST, KNOWLEDGE_MCP_SLUG, builtin_mcp_available
 print(KNOWLEDGE_MCP_SLUG in BUILTIN_MCP_MANIFEST["mcpServers"], builtin_mcp_available(KNOWLEDGE_MCP_SLUG))
 """
     result = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, check=True)
@@ -107,8 +107,8 @@ def test_disabled_api_and_worker_expose_no_knowledge_runtime(tmp_path):
 import asyncio
 import json
 import httpx
-from yuxi.api.main import app
-from yuxi.workers.settings import WorkerSettings
+from k_graph_saas.api.main import app
+from k_graph_saas.workers.settings import WorkerSettings
 
 async def main():
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:

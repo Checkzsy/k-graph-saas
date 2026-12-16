@@ -24,12 +24,12 @@ from test.e2e.e2e_helpers import (
 )
 from test.live_api_cleanup import make_test_session_title
 from test.support.openai_replay_server import send_openai_sse_response, serve_replay_handler
-from yuxi.bootstrap.capabilities import knowledge_enabled
-from yuxi.infrastructure.minio import get_minio_client
-from yuxi.infrastructure.minio.client import MinIOClient
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.infrastructure.postgres.models import load_models
-from yuxi.modules.knowledge.models import KnowledgeFile
+from k_graph_saas.bootstrap.capabilities import knowledge_enabled
+from k_graph_saas.infrastructure.minio import get_minio_client
+from k_graph_saas.infrastructure.minio.client import MinIOClient
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.infrastructure.postgres.models import load_models
+from k_graph_saas.modules.knowledge.models import KnowledgeFile
 
 pytestmark = [pytest.mark.e2e, pytest.mark.asyncio, pytest.mark.self_managed_resources, pytest.mark.timeout(300)]
 CONTENT = b"MCP transport proof.\nThe persistent needle belongs to this document.\n"

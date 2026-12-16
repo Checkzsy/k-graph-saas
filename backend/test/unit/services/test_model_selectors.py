@@ -10,10 +10,10 @@ import httpx
 import pytest
 import requests
 from langchain_core.messages import HumanMessage
-from yuxi.modules.models.chat import LangChainChatAdapter, load_chat_model, resolve_chat_model_spec, select_model
-from yuxi.modules.models.embed import OtherEmbedding, select_embedding_model
-from yuxi.modules.models.providers.cache import ModelInfo, model_cache
-from yuxi.modules.models.rerank import OpenAIReranker, get_reranker
+from k_graph_saas.modules.models.chat import LangChainChatAdapter, load_chat_model, resolve_chat_model_spec, select_model
+from k_graph_saas.modules.models.embed import OtherEmbedding, select_embedding_model
+from k_graph_saas.modules.models.providers.cache import ModelInfo, model_cache
+from k_graph_saas.modules.models.rerank import OpenAIReranker, get_reranker
 
 
 def _model_info(model_type: str) -> ModelInfo:
@@ -52,7 +52,7 @@ def _chat_model_info(
 def _capture_embed_warnings(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     warnings = []
     monkeypatch.setattr(
-        "yuxi.modules.models.embed.logger",
+        "k_graph_saas.modules.models.embed.logger",
         SimpleNamespace(
             warning=warnings.append,
             error=lambda *_args, **_kwargs: None,
@@ -149,7 +149,7 @@ def test_select_model_wraps_langchain_model_and_expands_model_params(monkeypatch
         captured["kwargs"] = kwargs
         return fake_model
 
-    monkeypatch.setattr("yuxi.modules.models.chat.load_chat_model", fake_load_chat_model)
+    monkeypatch.setattr("k_graph_saas.modules.models.chat.load_chat_model", fake_load_chat_model)
 
     model = select_model(
         "test-provider:namespace/chat-model",
@@ -175,7 +175,7 @@ def test_select_model_maps_anthropic_max_completion_tokens(monkeypatch):
         lambda spec: _chat_model_info("anthropic", "mimo-v2.5", provider_type="anthropic") if spec == "anthropic:mimo-v2.5" else None,
     )
     monkeypatch.setattr(
-        "yuxi.modules.models.chat.load_chat_model",
+        "k_graph_saas.modules.models.chat.load_chat_model",
         lambda spec, **kwargs: captured.update({"spec": spec, "kwargs": kwargs}) or SimpleNamespace(),
     )
 
@@ -185,7 +185,7 @@ def test_select_model_maps_anthropic_max_completion_tokens(monkeypatch):
 
 
 def test_load_chat_model_uses_toolcall_chunk_fix_for_openai_compatible(monkeypatch):
-    from yuxi.modules.models.chat import ChatCompletionsAdapter
+    from k_graph_saas.modules.models.chat import ChatCompletionsAdapter
 
     monkeypatch.setattr(
         model_cache,
@@ -497,7 +497,7 @@ async def test_user_uid_signature_refreshed_after_window_expiry(monkeypatch):
         lambda _spec: _chat_model_info("uid-provider", "test-model", include_user_uid=True),
     )
     clock = {"now": 1_700_000_000}
-    monkeypatch.setattr("yuxi.modules.models.chat.time", SimpleNamespace(time=lambda: clock["now"]))
+    monkeypatch.setattr("k_graph_saas.modules.models.chat.time", SimpleNamespace(time=lambda: clock["now"]))
     requests_seen = []
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(_deterministic_chat_responder(requests_seen))) as client:
@@ -522,7 +522,7 @@ def test_anthropic_model_signs_user_uid_at_every_send_boundary(monkeypatch):
         lambda _spec: _chat_model_info("uid-provider", "test-model", provider_type="anthropic", include_user_uid=True),
     )
     clock = {"now": 1_700_000_000}
-    monkeypatch.setattr("yuxi.modules.models.chat.time", SimpleNamespace(time=lambda: clock["now"]))
+    monkeypatch.setattr("k_graph_saas.modules.models.chat.time", SimpleNamespace(time=lambda: clock["now"]))
 
     model = load_chat_model("uid-provider:test-model", uid="user-42")
 
@@ -674,7 +674,7 @@ async def test_embedding_400_logs_warning(monkeypatch, async_mode):
 
     if async_mode:
         client = _FakeAsyncEmbeddingClient([_httpx_embedding_response(400, response_text)])
-        monkeypatch.setattr("yuxi.modules.models.embed.httpx.AsyncClient", lambda: client)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.httpx.AsyncClient", lambda: client)
         with pytest.raises(httpx.HTTPStatusError, match="400 Bad Request"):
             await model.aencode(["hello", "test"])
         attempts = client.calls
@@ -685,7 +685,7 @@ async def test_embedding_400_logs_warning(monkeypatch, async_mode):
             calls.append(1)
             return _requests_embedding_response(400, response_text.encode())
 
-        monkeypatch.setattr("yuxi.modules.models.embed.requests.post", fake_post)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.requests.post", fake_post)
         with pytest.raises(ValueError, match="400 Client Error"):
             model.encode(["hello", "test"])
         attempts = len(calls)
@@ -715,15 +715,15 @@ async def test_embedding_429_retries_ten_times_before_success(monkeypatch, async
         async def fake_sleep(delay):
             sleeps.append(delay)
 
-        monkeypatch.setattr("yuxi.modules.models.embed.asyncio.sleep", fake_sleep)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.asyncio.sleep", fake_sleep)
         responses = [_httpx_embedding_response(429) for _ in range(10)]
         responses.append(_httpx_embedding_response(200, '{"data":[{"embedding":[0.1,0.2]}]}'))
         client = _FakeAsyncEmbeddingClient(responses)
-        monkeypatch.setattr("yuxi.modules.models.embed.httpx.AsyncClient", lambda: client)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.httpx.AsyncClient", lambda: client)
         result = await model.aencode(["hello"])
         attempts = client.calls
     else:
-        monkeypatch.setattr("yuxi.modules.models.embed.time.sleep", sleeps.append)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.time.sleep", sleeps.append)
         responses = [_requests_embedding_response(429) for _ in range(10)]
         responses.append(_requests_embedding_response(200, b'{"data":[{"embedding":[0.1,0.2]}]}'))
         calls = []
@@ -732,7 +732,7 @@ async def test_embedding_429_retries_ten_times_before_success(monkeypatch, async
             calls.append(1)
             return responses.pop(0)
 
-        monkeypatch.setattr("yuxi.modules.models.embed.requests.post", fake_post)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.requests.post", fake_post)
         result = model.encode(["hello"])
         attempts = len(calls)
 
@@ -759,21 +759,21 @@ async def test_embedding_5xx_uses_short_retry_budget(monkeypatch, async_mode):
         async def fake_sleep(delay):
             sleeps.append(delay)
 
-        monkeypatch.setattr("yuxi.modules.models.embed.asyncio.sleep", fake_sleep)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.asyncio.sleep", fake_sleep)
         client = _FakeAsyncEmbeddingClient([_httpx_embedding_response(503) for _ in range(3)])
-        monkeypatch.setattr("yuxi.modules.models.embed.httpx.AsyncClient", lambda: client)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.httpx.AsyncClient", lambda: client)
         with pytest.raises(httpx.HTTPStatusError, match="503 Service Unavailable"):
             await model.aencode(["hello"])
         attempts = client.calls
     else:
-        monkeypatch.setattr("yuxi.modules.models.embed.time.sleep", sleeps.append)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.time.sleep", sleeps.append)
         calls = []
 
         def fake_post(*_args, **_kwargs):
             calls.append(1)
             return _requests_embedding_response(503)
 
-        monkeypatch.setattr("yuxi.modules.models.embed.requests.post", fake_post)
+        monkeypatch.setattr("k_graph_saas.modules.models.embed.requests.post", fake_post)
         with pytest.raises(ValueError, match="503 Server Error"):
             model.encode(["hello"])
         attempts = len(calls)

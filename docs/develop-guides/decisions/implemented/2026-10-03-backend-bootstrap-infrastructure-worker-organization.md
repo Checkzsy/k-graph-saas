@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/bootstrap/api.py
+Owner：backend/k_graph_saas/bootstrap/api.py
 
 ## 问题
 

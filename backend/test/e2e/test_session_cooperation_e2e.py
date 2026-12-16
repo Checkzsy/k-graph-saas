@@ -36,10 +36,10 @@ from test.live_api_cleanup import (
     make_test_session_title,
     validate_test_runs_terminal,
 )
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.infrastructure.postgres.models import load_models
-from yuxi.modules.agents.runtime.sandbox import UserSandboxBackend, get_sandbox_provider
-from yuxi.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.infrastructure.postgres.models import load_models
+from k_graph_saas.modules.agents.runtime.sandbox import UserSandboxBackend, get_sandbox_provider
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(240)]
 OUTPUT = "DETERMINISTIC_AGENT_E2E_OK"
@@ -453,7 +453,7 @@ async def test_parallel_wait_inputs_keep_both_interrupts_and_resume_exact_result
 @pytest.mark.parametrize("stop_tree", [False, True])
 async def test_full_tree_capacity_control_and_sibling_tools(e2e_client, e2e_headers, stop_tree, actors):
     """真实 worker 满槽等待推进；兄弟工具与持久整树控制不串轮次。"""
-    from yuxi.modules.agents.services.cooperation import reconcile_stopped_trees
+    from k_graph_saas.modules.agents.services.cooperation import reconcile_stopped_trees
 
     await _provider(e2e_client, e2e_headers, base_url=os.environ["COOPERATION_REPLAY_URL"], provider_id="cooperation-replay")
     # list_sessions 按账户列出历史记录；独立身份把本例列表固定在当前六名成员内。

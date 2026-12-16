@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/knowledge/repositories/files.py
+Owner：backend/k_graph_saas/modules/knowledge/repositories/files.py
 
 ## 问题
 

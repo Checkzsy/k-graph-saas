@@ -8,15 +8,15 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.modules.agents.repositories.public_items import PublicItemRepository
-from yuxi.modules.agents.services.public_items import serialize_public_items
-from yuxi.modules.agents.input_messages import build_chat_input_message
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.workspace.models import Project
+from k_graph_saas.modules.agents.repositories.public_items import PublicItemRepository
+from k_graph_saas.modules.agents.services.public_items import serialize_public_items
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.workspace.models import Project
 
 pytestmark = [pytest.mark.unit, pytest.mark.asyncio]
 

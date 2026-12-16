@@ -12,9 +12,9 @@ from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
 from test.support.agent_stream_fixtures import native
-from yuxi.modules.agents.services.openai_events import OpenAIEventAdapter
-from yuxi.modules.agents.services.message_recorder import tool_event_output
-from yuxi.modules.agents.tool_results import normalize_tool_result
+from k_graph_saas.modules.agents.services.openai_events import OpenAIEventAdapter
+from k_graph_saas.modules.agents.services.message_recorder import tool_event_output
+from k_graph_saas.modules.agents.tool_results import normalize_tool_result
 
 SCHEMA = json.loads((Path(__file__).parents[2] / "support/openai_agents_events.schema.json").read_text())
 
@@ -236,7 +236,7 @@ async def test_rejected_message_finish_keeps_displayed_text_available_for_cancel
 )
 def test_turn_lifecycle_events_keep_required_protocol_fields(name, status):
     """普通 Session 的标准 Turn 事件保留官方 nullable 字段。"""
-    from yuxi.modules.agents.services import subscriptions as events
+    from k_graph_saas.modules.agents.services import subscriptions as events
 
     now = datetime(2026, 10, 7, tzinfo=UTC)
     run = SimpleNamespace(

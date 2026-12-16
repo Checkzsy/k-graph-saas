@@ -4,7 +4,7 @@
 
 ## 边界与所有权
 
-- `yuxi/api/routers` 只处理 HTTP 模型、认证依赖、状态码和响应装配；跨 repository 的用例进入 对应 `yuxi/modules/<业务域>/services`。
+- `k_graph_saas/api/routers` 只处理 HTTP 模型、认证依赖、状态码和响应装配；跨 repository 用例进入对应 `modules/<业务域>/services`。
 - Public API（`api/routers/public_v1`）只承接用户明确要求的对外能力；未经明确要求，不得新增 Public 路由或扩展其协议。Web 产品功能放在对应业务路由，不能因已有 Public Session 链路就默认加入 Public。
 - PostgreSQL 是 Thread、Turn、Input、Receipt、Run、Message、权限和业务终态的 Owner；Redis/ARQ 是投递与短期事件平面。
 - 写入事实、提交事务、发布队列/事件的顺序必须显式；通知不能早于 owning transaction 的 commit point。
@@ -32,9 +32,9 @@
 
 ```bash
 docker compose exec api uv run --no-sync --group test pytest test/unit -m "not slow"
-(cd backend && uv run ruff check yuxi)
-(cd backend && uv run ruff format yuxi --check)
-(cd backend && uv run ruff check --select I yuxi)
+(cd backend && uv run ruff check k_graph_saas)
+(cd backend && uv run ruff format k_graph_saas --check)
+(cd backend && uv run ruff check --select I k_graph_saas)
 ```
 
 以上三条 ruff 命令各自在 `backend` 工作目录执行，可从仓库根目录连续运行，检查范围与 `ruff.yml` 一致；后端 ruff 属于 `dev` 依赖组，不在只安装 `test` 组的 API 镜像内运行。完整分批、integration/E2E 命令与容器跳过边界见[测试规范](../docs/develop-guides/testing-guidelines.md#常用命令)。

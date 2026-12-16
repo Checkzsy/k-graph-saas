@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/infrastructure/document_parsing/parser.py
+Owner：backend/k_graph_saas/infrastructure/document_parsing/parser.py
 
 ## 问题
 

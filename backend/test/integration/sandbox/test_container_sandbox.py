@@ -17,13 +17,13 @@ from datetime import timedelta
 
 import pytest
 
-from yuxi.modules.agents.repositories.sandbox import SandboxRepository
-from yuxi.modules.agents.runtime.sandbox.container import ContainerSandboxProvider
-from yuxi.sandbox_runner import engine as engine_module
-from yuxi.sandbox_runner.engine import EngineError
-from yuxi.sandbox_runner.manager import ContainerManager, SandboxConflictError, SandboxError
-from yuxi.sandbox_runner.settings import RunnerSettings
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.modules.agents.repositories.sandbox import SandboxRepository
+from k_graph_saas.modules.agents.runtime.sandbox.container import ContainerSandboxProvider
+from k_graph_saas.sandbox_runner import engine as engine_module
+from k_graph_saas.sandbox_runner.engine import EngineError
+from k_graph_saas.sandbox_runner.manager import ContainerManager, SandboxConflictError, SandboxError
+from k_graph_saas.sandbox_runner.settings import RunnerSettings
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [
     pytest.mark.integration,
@@ -573,7 +573,7 @@ def test_runner_http_contract_auth_lazy_exec_and_remove(tmp_path, monkeypatch, r
     run_owner["worker_id"] = "http-owner"
     from fastapi.testclient import TestClient
 
-    from yuxi.sandbox_runner import main as runner_main
+    from k_graph_saas.sandbox_runner import main as runner_main
 
     (tmp_path / "shared" / "one" / "workspace" / "projects" / "demo").mkdir(parents=True)
     (tmp_path / "skills" / "one").mkdir(parents=True)

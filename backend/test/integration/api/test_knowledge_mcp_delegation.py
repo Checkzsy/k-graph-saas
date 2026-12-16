@@ -10,15 +10,15 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete, select
 
-from yuxi.infrastructure.minio import get_minio_client
-from yuxi.infrastructure.minio.client import MinIOClient
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.identity.models import User
-from yuxi.modules.identity.repositories.users import UserRepository
-from yuxi.modules.knowledge.mcp.auth import create_knowledge_token
-from yuxi.modules.knowledge.mcp.client import call_knowledge_mcp
-from yuxi.modules.knowledge.models import KnowledgeFile
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.infrastructure.minio import get_minio_client
+from k_graph_saas.infrastructure.minio.client import MinIOClient
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.identity.repositories.users import UserRepository
+from k_graph_saas.modules.knowledge.mcp.auth import create_knowledge_token
+from k_graph_saas.modules.knowledge.mcp.client import call_knowledge_mcp
+from k_graph_saas.modules.knowledge.models import KnowledgeFile
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 DOCUMENT_BYTES = b"First line\nDelegated MCP needle\nLast line\n"

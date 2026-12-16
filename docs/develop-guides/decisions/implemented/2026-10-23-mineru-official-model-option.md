@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/documents/options.py
+Owner：backend/k_graph_saas/modules/documents/options.py
 
 ## 问题
 

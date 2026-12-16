@@ -11,12 +11,12 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.api.main import app
-import yuxi.api.routers.models as model_provider_router
-from yuxi.api.dependencies.auth import get_superadmin_user, get_db
-from yuxi.infrastructure.postgres.manager import PostgresManager
-from yuxi.migrations.schema import create_business_tables
-from yuxi.modules.models.tables import ModelProvider
+from k_graph_saas.api.main import app
+import k_graph_saas.api.routers.models as model_provider_router
+from k_graph_saas.api.dependencies.auth import get_superadmin_user, get_db
+from k_graph_saas.infrastructure.postgres.manager import PostgresManager
+from k_graph_saas.migrations.schema import create_business_tables
+from k_graph_saas.modules.models.tables import ModelProvider
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

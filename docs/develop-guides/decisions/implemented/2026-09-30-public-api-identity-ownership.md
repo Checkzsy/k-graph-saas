@@ -2,9 +2,9 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/modules/identity/services/public_auth.py
+Owner：backend/k_graph_saas/modules/identity/services/public_auth.py
 
-实现位置更新：模型注册现由 `backend/yuxi/infrastructure/postgres/models.py` 拥有，见 [2026-10-21 后端边界收敛](./2026-10-21-backend-boundary-and-provider-catalog.md)。本记录保留当次命令与证据。
+实现位置更新：模型注册现由 `backend/k_graph_saas/infrastructure/postgres/models.py` 拥有，见 [2026-10-21 后端边界收敛](./2026-10-21-backend-boundary-and-provider-catalog.md)。本记录保留当次命令与证据。
 
 ## 问题
 

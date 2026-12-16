@@ -1,4 +1,4 @@
-recursive-include yuxi/modules/system/static *.txt *.yaml
-recursive-include yuxi/modules/extensions/skills *.md
-graft yuxi/modules/extensions/skills/builtin
+recursive-include k_graph_saas/modules/system/static *.txt *.yaml
+recursive-include k_graph_saas/modules/extensions/skills *.md
+graft k_graph_saas/modules/extensions/skills/builtin
 global-exclude *.py[cod]

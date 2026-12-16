@@ -55,6 +55,6 @@ jobs:
 
       - name: Check lint, formatting and imports
         run: |
-          ruff check yuxi
-          ruff format yuxi --check
-          ruff check --select I yuxi
+          ruff check k_graph_saas
+          ruff format k_graph_saas --check
+          ruff check --select I k_graph_saas

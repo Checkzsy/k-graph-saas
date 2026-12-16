@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/agents/services/leases.py
+Owner：backend/k_graph_saas/modules/agents/services/leases.py
 
 ## 问题
 

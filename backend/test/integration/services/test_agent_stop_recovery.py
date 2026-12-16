@@ -9,19 +9,19 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
 from test.integration.services.agent_input_fixtures import SCOPE, queue_inputs, start_input_run
-import yuxi.modules.agents.services.run_lifecycle as lifecycle
-from yuxi.modules.agents.services.run_lifecycle import settle_run
+import k_graph_saas.modules.agents.services.run_lifecycle as lifecycle
+from k_graph_saas.modules.agents.services.run_lifecycle import settle_run
 from test.integration.services.test_arq_worker_dispatch import isolated_queue as isolated_queue
-from yuxi.modules.agents.input_messages import build_chat_input_message
-from yuxi.modules.agents.models.inputs import AgentInput
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.runs import AgentRunRepository
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.agents.services import inputs, leases, runner, runs, scheduler, threads, turns
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message
+from k_graph_saas.modules.agents.models.inputs import AgentInput
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.agents.services import inputs, leases, runner, runs, scheduler, threads, turns
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 pytest_plugins = ["test.integration.services.agent_input_fixtures"]
@@ -152,9 +152,9 @@ async def test_waiting_cancellation_http_snapshot_keeps_stopping_fact(sessions, 
     import httpx
     from fastapi import FastAPI
 
-    from yuxi.api.dependencies.auth import get_db
-    from yuxi.api.routers.public_v1.agents.auth import require_public_context
-    from yuxi.api.routers.public_v1.agents.turns import router
+    from k_graph_saas.api.dependencies.auth import get_db
+    from k_graph_saas.api.routers.public_v1.agents.auth import require_public_context
+    from k_graph_saas.api.routers.public_v1.agents.turns import router
 
     run = await start_input_run(sessions)
     async with sessions() as db:
@@ -346,8 +346,8 @@ async def test_replaying_accepted_message_does_not_resume_a_later_pause(sessions
 
 async def test_resuming_input_waits_for_its_attachments_before_old_queue(sessions):
     """持久优先目标的附件未就绪时，重建调度也不能跳过它。"""
-    from yuxi.modules.agents.models.attachments import AgentAttachment
-    from yuxi.shared.datetime import utc_now
+    from k_graph_saas.modules.agents.models.attachments import AgentAttachment
+    from k_graph_saas.shared.datetime import utc_now
 
     await queue_inputs(sessions, count=2)
     async with sessions() as db:
@@ -387,7 +387,7 @@ async def test_arq_execution_timeout_persists_failed_turn_and_releases_cleanup(s
     """真实 ARQ 与 PostgreSQL 证明超时不会留下 pending 或被再次领取。"""
     from arq.worker import func
 
-    from yuxi.workers.arq import YuxiWorker
+    from k_graph_saas.workers.arq import YuxiWorker
 
     run = await start_input_run(sessions, running=False)
     entered, closed = asyncio.Event(), asyncio.Event()

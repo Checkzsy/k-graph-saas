@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.workspace.paths import ensure_bound_user_workdir
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.workspace.paths import ensure_bound_user_workdir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

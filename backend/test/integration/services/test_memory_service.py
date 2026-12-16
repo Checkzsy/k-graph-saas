@@ -15,18 +15,18 @@ import pytest_asyncio
 from sqlalchemy import delete, event, select, text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.modules.agents.services.memory_history import MemoryHistoryService
-import yuxi.modules.agents.services.memory as memory_service
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.identity.models import User, UserConfig
-from yuxi.shared.datetime import utc_now
-from yuxi.modules.workspace import paths as workspace_paths
-from yuxi.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.agents.services.memory_history import MemoryHistoryService
+import k_graph_saas.modules.agents.services.memory as memory_service
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.identity.models import User, UserConfig
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.modules.workspace import paths as workspace_paths
+from k_graph_saas.modules.workspace.filesystem import Workspace
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

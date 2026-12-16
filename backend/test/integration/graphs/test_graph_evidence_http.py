@@ -12,19 +12,19 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.integration.support.module_audit import serve_http
 from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema
-from yuxi.api.errors import domain_error_handler
-from yuxi.api.routers.knowledge.graphs import graph
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.migrations.schema import create_business_tables, create_knowledge_tables
-from yuxi.modules import models
-from yuxi.modules.identity.models import Department, User
-from yuxi.modules.identity.repositories.login_sessions import LoginSessionRepository
-from yuxi.modules.identity.security import AuthUtils
-from yuxi.modules.knowledge.models import KnowledgeBase, KnowledgeChunk, KnowledgeFile, KnowledgeGraphEntityMention
-from yuxi.modules.knowledge.repositories.graphs import KnowledgeGraphRepository
-from yuxi.modules.knowledge.services import graph_evidence
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import DomainError
+from k_graph_saas.api.errors import domain_error_handler
+from k_graph_saas.api.routers.knowledge.graphs import graph
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.migrations.schema import create_business_tables, create_knowledge_tables
+from k_graph_saas.modules import models
+from k_graph_saas.modules.identity.models import Department, User
+from k_graph_saas.modules.identity.repositories.login_sessions import LoginSessionRepository
+from k_graph_saas.modules.identity.security import AuthUtils
+from k_graph_saas.modules.knowledge.models import KnowledgeBase, KnowledgeChunk, KnowledgeFile, KnowledgeGraphEntityMention
+from k_graph_saas.modules.knowledge.repositories.graphs import KnowledgeGraphRepository
+from k_graph_saas.modules.knowledge.services import graph_evidence
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import DomainError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

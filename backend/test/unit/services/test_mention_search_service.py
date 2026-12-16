@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.agents.services.mentions as mention_service
+import k_graph_saas.modules.agents.services.mentions as mention_service
 
 
 @pytest.fixture

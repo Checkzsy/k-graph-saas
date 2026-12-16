@@ -2,9 +2,9 @@
 
 import pytest
 
-from yuxi.infrastructure.minio.client import MinIOClient
-from yuxi.modules.knowledge.services import documents
-from yuxi.shared import files
+from k_graph_saas.infrastructure.minio.client import MinIOClient
+from k_graph_saas.modules.knowledge.services import documents
+from k_graph_saas.shared import files
 
 
 @pytest.mark.parametrize(("explicit_type", "expected"), [(None, "text/markdown"), ("text/custom", "text/custom")])

@@ -8,17 +8,17 @@ from fastapi import FastAPI
 from sqlalchemy import func, select
 
 from test.integration.services.agent_input_fixtures import SCOPE, send_input
-from yuxi.api.dependencies.auth import get_db
-from yuxi.api.errors import domain_error_handler
-from yuxi.api.routers.public_v1.agents.auth import require_public_context
-from yuxi.api.routers.public_v1.agents.events import router
-from yuxi.modules.agents.models.inputs import AgentInput, AgentInputReceipt
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.services import scheduler, threads
-from yuxi.modules.agents.services.scheduler import deliver
-from yuxi.shared.errors import DomainError
+from k_graph_saas.api.dependencies.auth import get_db
+from k_graph_saas.api.errors import domain_error_handler
+from k_graph_saas.api.routers.public_v1.agents.auth import require_public_context
+from k_graph_saas.api.routers.public_v1.agents.events import router
+from k_graph_saas.modules.agents.models.inputs import AgentInput, AgentInputReceipt
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.services import scheduler, threads
+from k_graph_saas.modules.agents.services.scheduler import deliver
+from k_graph_saas.shared.errors import DomainError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 pytest_plugins = ["test.integration.services.agent_input_fixtures"]
@@ -42,7 +42,7 @@ def publication(sessions, monkeypatch):
     monkeypatch.setattr(scheduler, "deliver", deliver)
     monkeypatch.setattr(threads, "deliver", deliver)
     monkeypatch.setattr(scheduler, "ensure_bound_user_workdir", lambda *_args: None)
-    monkeypatch.setattr("yuxi.modules.agents.services.transport.enqueue_agent_run", enqueue)
+    monkeypatch.setattr("k_graph_saas.modules.agents.services.transport.enqueue_agent_run", enqueue)
     return state
 
 

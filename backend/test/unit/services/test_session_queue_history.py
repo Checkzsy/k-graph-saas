@@ -9,21 +9,21 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.agents.models.inputs import AgentInput
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.public_items import PublicItemRepository
-from yuxi.modules.agents.input_messages import build_chat_input_message, serialize_input_message
-from yuxi.modules.agents.services.public_items import serialize_public_items
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services.threads import get_queue_snapshot
-from yuxi.modules.agents.services.thread_access import require_thread
-from yuxi.modules.workspace.models import Project
-from yuxi.shared.errors import DomainError, ResourceNotFoundError
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.agents.models.inputs import AgentInput
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.public_items import PublicItemRepository
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message, serialize_input_message
+from k_graph_saas.modules.agents.services.public_items import serialize_public_items
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services.threads import get_queue_snapshot
+from k_graph_saas.modules.agents.services.thread_access import require_thread
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.shared.errors import DomainError, ResourceNotFoundError
 
 pytestmark = [pytest.mark.unit, pytest.mark.asyncio]
 SCOPE = ActorScope(uid="user-1", app_id=None)

@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, Mock
 import httpx
 import pytest
 
-from yuxi.modules.knowledge.mcp import client
-from yuxi.modules.extensions.mcp import runtime
+from k_graph_saas.modules.knowledge.mcp import client
+from k_graph_saas.modules.extensions.mcp import runtime
 
 pytestmark = pytest.mark.asyncio
 

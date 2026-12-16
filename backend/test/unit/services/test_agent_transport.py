@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-import yuxi.modules.agents.services.transport as transport
+import k_graph_saas.modules.agents.services.transport as transport
 
 
 class _FakeStreamRedis:

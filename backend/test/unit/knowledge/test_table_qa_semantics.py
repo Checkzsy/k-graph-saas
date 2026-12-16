@@ -3,8 +3,8 @@
 import pytest
 from openpyxl import Workbook
 
-from yuxi.infrastructure.document_parsing.parser import parse
-from yuxi.modules.knowledge.chunking.dispatcher import chunk_markdown
+from k_graph_saas.infrastructure.document_parsing.parser import parse
+from k_graph_saas.modules.knowledge.chunking.dispatcher import chunk_markdown
 
 
 @pytest.mark.parametrize("rows", [[("Q1?", "A1")], [("Q1?", "A1"), ("Q2?", "A2")]])

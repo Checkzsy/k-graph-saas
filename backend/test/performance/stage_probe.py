@@ -141,27 +141,27 @@ def install(probe, app=None):
         return
     _installed = True
     modules = (
-        "yuxi.modules.agents.services.inputs",
-        "yuxi.modules.agents.services.scheduler",
-        "yuxi.modules.agents.services.turns",
-        "yuxi.modules.agents.services.runs",
-        "yuxi.modules.agents.services.preparation",
-        "yuxi.modules.workspace.services.bindings",
-        "yuxi.modules.agents.services.memory",
-        "yuxi.modules.agents.services.transport",
-        "yuxi.modules.agents.runtime.context",
-        "yuxi.modules.extensions.skills.runtime",
-        "yuxi.modules.extensions.skills.shared",
-        "yuxi.modules.agents.runtime.sandbox.backend",
-        "yuxi.modules.agents.runtime.agent_backends.chatbot.graph",
-        "yuxi.api.dependencies.auth",
+        "k_graph_saas.modules.agents.services.inputs",
+        "k_graph_saas.modules.agents.services.scheduler",
+        "k_graph_saas.modules.agents.services.turns",
+        "k_graph_saas.modules.agents.services.runs",
+        "k_graph_saas.modules.agents.services.preparation",
+        "k_graph_saas.modules.workspace.services.bindings",
+        "k_graph_saas.modules.agents.services.memory",
+        "k_graph_saas.modules.agents.services.transport",
+        "k_graph_saas.modules.agents.runtime.context",
+        "k_graph_saas.modules.extensions.skills.runtime",
+        "k_graph_saas.modules.extensions.skills.shared",
+        "k_graph_saas.modules.agents.runtime.sandbox.backend",
+        "k_graph_saas.modules.agents.runtime.agent_backends.chatbot.graph",
+        "k_graph_saas.api.dependencies.auth",
     )
     for name in modules:
         importlib.import_module(name)
 
     replacements = {}
     for module_name, module in list(sys.modules.items()):
-        if module is None or not (module_name in modules or ".repositories." in module_name and module_name.startswith("yuxi.modules.")):
+        if module is None or not (module_name in modules or ".repositories." in module_name and module_name.startswith("k_graph_saas.modules.")):
             continue
         for value in vars(module).copy().values():
             if inspect.isfunction(value) and value.__module__ == module_name:

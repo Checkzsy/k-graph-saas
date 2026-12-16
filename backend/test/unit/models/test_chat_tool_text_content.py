@@ -7,7 +7,7 @@ import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from yuxi.modules.models.chat import ChatCompletionsAdapter
+from k_graph_saas.modules.models.chat import ChatCompletionsAdapter
 
 
 @pytest.mark.asyncio

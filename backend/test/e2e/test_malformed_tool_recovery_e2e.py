@@ -122,8 +122,8 @@ async def test_malformed_tool_fails_and_same_session_can_continue(e2e_client, e2
             assert len(observed) == 2
             assert "工具调用失败" in json.dumps(observed[1], ensure_ascii=False)
             assert not any(m.get("role") == "tool" for m in observed[1])
-            from yuxi.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
-            from yuxi.infrastructure.postgres.manager import pg_manager
+            from k_graph_saas.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
+            from k_graph_saas.infrastructure.postgres.manager import pg_manager
 
             pg_manager.initialize()
             saved = await get_langgraph_checkpointer(pg_manager).aget_tuple({"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}})

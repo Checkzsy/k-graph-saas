@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/agents/repositories/sessions.py
+Owner：backend/k_graph_saas/modules/agents/repositories/sessions.py
 
 ## 问题
 

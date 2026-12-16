@@ -14,9 +14,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
-from yuxi.modules.agents.runtime.sandbox.cube_provider import CubeSandboxProvider
-from yuxi.modules.identity.security import AuthUtils
-from yuxi.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.modules.agents.runtime.sandbox.cube_provider import CubeSandboxProvider
+from k_graph_saas.modules.identity.security import AuthUtils
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
 from test.e2e.e2e_helpers import wait_for_consumed_input, wait_model_provider_cache
 
 pytestmark = [pytest.mark.self_managed_resources, pytest.mark.e2e, pytest.mark.asyncio, pytest.mark.timeout(240)]
@@ -110,8 +110,8 @@ def start_test_worker(workers):
     owner_file = Path("/app/runtime/api") / ("cube-worker-" + uuid.uuid4().hex)
     code = (
         "from pathlib import Path; "
-        "from yuxi.workers.main import main; "
-        "from yuxi.modules.agents.services.leases import WORKER_ID; "
+        "from k_graph_saas.workers.main import main; "
+        "from k_graph_saas.modules.agents.services.leases import WORKER_ID; "
         f"Path({str(owner_file)!r}).write_text(WORKER_ID); main()"
     )
     process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -380,7 +380,7 @@ async def test_agent_shared_vm_cancellation_preserves_other_run(execution_resour
                 assert retired.status_code == 403, retired.text
         finally:
             if own_workers:
-                from yuxi.modules.agents.services.leases import reconcile_expired_run_leases, reconcile_pending_runtime_cleanups
+                from k_graph_saas.modules.agents.services.leases import reconcile_expired_run_leases, reconcile_pending_runtime_cleanups
 
                 with repo.connect() as conn:
                     conn.execute(

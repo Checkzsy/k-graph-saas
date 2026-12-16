@@ -39,10 +39,10 @@ from test.e2e.e2e_helpers import (
 )
 from test.live_api_cleanup import make_test_session_title
 from test.support.public_events import read_events
-from yuxi.modules.agents.runtime.sandbox import UserSandboxBackend
-from yuxi.modules.agents.services.tracing import get_langfuse_client
-from yuxi.modules.agents.services.transport import get_redis_client
-from yuxi.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.modules.agents.runtime.sandbox import UserSandboxBackend
+from k_graph_saas.modules.agents.services.tracing import get_langfuse_client
+from k_graph_saas.modules.agents.services.transport import get_redis_client
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(240)]
 

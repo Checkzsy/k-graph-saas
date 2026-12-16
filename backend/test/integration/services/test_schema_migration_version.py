@@ -12,19 +12,19 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.infrastructure.postgres.connection import postgres_conninfo
-from yuxi.modules.agents.models.sandbox import UserSandbox
-from yuxi.infrastructure.postgres.schema import BUSINESS_SCHEMA_VERSION, KNOWLEDGE_SCHEMA_VERSION
-from yuxi.migrations import main as schema_bootstrap
-from yuxi.migrations.schema import (
+from k_graph_saas.infrastructure.postgres.connection import postgres_conninfo
+from k_graph_saas.modules.agents.models.sandbox import UserSandbox
+from k_graph_saas.infrastructure.postgres.schema import BUSINESS_SCHEMA_VERSION, KNOWLEDGE_SCHEMA_VERSION
+from k_graph_saas.migrations import main as schema_bootstrap
+from k_graph_saas.migrations.schema import (
     create_business_tables,
     create_knowledge_tables,
     create_schema_version_table,
     ensure_business_schema,
     record_schema_version,
 )
-from yuxi.infrastructure.postgres.schema import get_schema_versions, require_current_schema
-from yuxi.modules.knowledge.models import KnowledgeBase
+from k_graph_saas.infrastructure.postgres.schema import get_schema_versions, require_current_schema
+from k_graph_saas.modules.knowledge.models import KnowledgeBase
 from test.integration.support.postgres_schema import (
     create_isolated_manager as _create_isolated_manager,
     drop_isolated_schema as _drop_isolated_schema,
@@ -544,7 +544,7 @@ async def test_fresh_initializer_creates_complete_baseline_and_restarts_without_
 @pytest.mark.parametrize("version", [1, 99])
 async def test_mcp_credential_upgrade_is_explicit_and_preserves_existing_data(version):
     """真实 PostgreSQL 证明重复升级保留旧值，未知版本在 DDL 前拒绝。"""
-    from yuxi.migrations.mcp_personal_credentials import upgrade_mcp_personal_credentials
+    from k_graph_saas.migrations.mcp_personal_credentials import upgrade_mcp_personal_credentials
 
     schema, admin, engine, manager = await _create_isolated_manager("pytest_mcp_upgrade")
     try:

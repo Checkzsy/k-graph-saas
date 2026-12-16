@@ -11,15 +11,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.modules.agents.runtime.sandbox import container as container_module
-from yuxi.modules.agents.runtime.sandbox import provider as provider_module
-from yuxi.modules.agents.runtime.sandbox.container import ContainerSandboxProvider, SandboxRunnerClient
-from yuxi.modules.agents.runtime.sandbox.context import sandbox_run_env, sandbox_run_owner
-from yuxi.modules.agents.runtime.sandbox.cube_provider import CubeSandboxProvider
-from yuxi.modules.agents.runtime.sandbox import validate_sandbox_configuration
-from yuxi.modules.workspace.paths import workspace_uid_dirname
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import StateConflictError, UpstreamError
+from k_graph_saas.modules.agents.runtime.sandbox import container as container_module
+from k_graph_saas.modules.agents.runtime.sandbox import provider as provider_module
+from k_graph_saas.modules.agents.runtime.sandbox.container import ContainerSandboxProvider, SandboxRunnerClient
+from k_graph_saas.modules.agents.runtime.sandbox.context import sandbox_run_env, sandbox_run_owner
+from k_graph_saas.modules.agents.runtime.sandbox.cube_provider import CubeSandboxProvider
+from k_graph_saas.modules.agents.runtime.sandbox import validate_sandbox_configuration
+from k_graph_saas.modules.workspace.paths import workspace_uid_dirname
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import StateConflictError, UpstreamError
 
 
 class FakeRepository:

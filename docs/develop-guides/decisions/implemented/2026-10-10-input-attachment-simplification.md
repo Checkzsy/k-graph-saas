@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/modules/agents/services/inputs.py
+Owner：backend/k_graph_saas/modules/agents/services/inputs.py
 
 ## 问题
 

@@ -7,10 +7,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema
-from yuxi.migrations.knowledge_directories import audit, convert
-from yuxi.modules.background_jobs.models import BackgroundJobRecord
-from yuxi.modules.knowledge.models import KnowledgeBase, KnowledgeFile
-from yuxi.shared.errors import StateConflictError
+from k_graph_saas.migrations.knowledge_directories import audit, convert
+from k_graph_saas.modules.background_jobs.models import BackgroundJobRecord
+from k_graph_saas.modules.knowledge.models import KnowledgeBase, KnowledgeFile
+from k_graph_saas.shared.errors import StateConflictError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

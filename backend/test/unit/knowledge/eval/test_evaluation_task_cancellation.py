@@ -3,8 +3,8 @@ from copy import deepcopy
 
 import pytest
 
-from yuxi.modules.knowledge.evaluation import service as evaluation_module
-from yuxi.modules.knowledge.evaluation.service import EvaluationService
+from k_graph_saas.modules.knowledge.evaluation import service as evaluation_module
+from k_graph_saas.modules.knowledge.evaluation.service import EvaluationService
 
 
 class FakeContext:

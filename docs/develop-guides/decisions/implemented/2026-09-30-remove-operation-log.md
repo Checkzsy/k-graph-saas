@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/modules/identity/services/administration.py
+Owner：backend/k_graph_saas/modules/identity/services/administration.py
 
 ## 问题
 

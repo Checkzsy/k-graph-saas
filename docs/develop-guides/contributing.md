@@ -62,7 +62,7 @@ docker compose restart api worker
 ## 3. 实现原则
 
 - 用满足验收标准的最小实现，保持主路径线性可读。
-- HTTP 路由只做请求解析、认证上下文和响应装配；用例流程放在各模块的 `services/`，持久化查询放在各模块的 `repositories/`（如 `yuxi/modules/agents/services`、`yuxi/modules/agents/repositories`）。
+- HTTP 路由只做请求解析、认证上下文和响应装配；用例流程放在各模块的 `services/`，持久化查询放在各模块的 `repositories/`（如 `k_graph_saas/modules/agents/services`、`k_graph_saas/modules/agents/repositories`）。
 - 预设条件不成立时明确失败，不用静默回退或吞异常掩盖问题。
 - 权限在后端依赖和 repository 可见性查询处执行；前端守卫、prompt、schema omission 和隐藏按钮不是授权边界。
 - PostgreSQL 保存业务事实；Redis 只负责投递、短期事件、取消和缓存。LangGraph checkpoint 只使用 PostgreSQL。
@@ -203,17 +203,17 @@ PR 正文按创建方式选择模板：
 3. 修复产生新提交时创建下一个候选 tag；已推送的候选 tag 保留原指向。
 4. 最终候选通过后，在同一提交新增正式 tag，并发布正式 Release。Release 正文保留相对上一正式版本的完整功能更新及升级注意事项。应用 tag 触发检查，文档站只在 main 分支推送时部署。
 
-CLI 使用 `packages/yuxi-cli/package.json` 中的独立 npm 版本。修改 CLI 后至少运行：
+CLI 使用 `packages/k-graph-saas-cli/package.json` 中的独立 npm 版本。修改 CLI 后至少运行：
 
 ```bash
-cd packages/yuxi-cli
+cd packages/k-graph-saas-cli
 npm ci
 npm run typecheck
 npm test
 npm run pack:check
 ```
 
-需要发布 CLI 时先提交包版本和 `package-lock.json`，再对明确的提交手动运行 [Publish yuxi-cli](https://github.com/KrisWuli006/k-graph-saas/actions/workflows/publish-yuxi-cli.yml)。工作流使用 npm Trusted Publishing，应用 Release 不触发 npm 上传。CLI 版本未变时无需重复发布；上传失败须检查 npm 包版本和发布工作流身份。
+需要发布 CLI 时先提交包版本和 `package-lock.json`，再对明确的提交手动运行 [Publish k-graph-saas CLI](https://github.com/KrisWuli006/k-graph-saas/actions/workflows/publish-k-graph-saas-cli.yml)。工作流使用 npm Trusted Publishing，应用 Release 不触发 npm 上传。CLI 版本未变时无需重复发布；上传失败须检查 npm 包版本和发布工作流身份。
 
 ## 7. 文档维护
 

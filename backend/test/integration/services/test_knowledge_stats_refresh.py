@@ -14,14 +14,14 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.modules.knowledge.manager import KnowledgeBaseManager
-import yuxi.modules.knowledge.repositories.bases as knowledge_base_repository
-import yuxi.modules.knowledge.repositories.files as knowledge_file_repository
-from yuxi.modules.knowledge.repositories.bases import KnowledgeBaseRepository
-from yuxi.modules.knowledge.repositories.files import KnowledgeFileRepository
-from yuxi.modules.knowledge.models import KnowledgeBase, KnowledgeChunk, KnowledgeFile
-from yuxi.infrastructure.redis import close_async_redis_client, get_async_redis_client
-import yuxi.api.routers.knowledge.management as knowledge_router
+from k_graph_saas.modules.knowledge.manager import KnowledgeBaseManager
+import k_graph_saas.modules.knowledge.repositories.bases as knowledge_base_repository
+import k_graph_saas.modules.knowledge.repositories.files as knowledge_file_repository
+from k_graph_saas.modules.knowledge.repositories.bases import KnowledgeBaseRepository
+from k_graph_saas.modules.knowledge.repositories.files import KnowledgeFileRepository
+from k_graph_saas.modules.knowledge.models import KnowledgeBase, KnowledgeChunk, KnowledgeFile
+from k_graph_saas.infrastructure.redis import close_async_redis_client, get_async_redis_client
+import k_graph_saas.api.routers.knowledge.management as knowledge_router
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

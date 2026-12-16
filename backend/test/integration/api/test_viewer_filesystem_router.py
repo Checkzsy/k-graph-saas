@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 
 import pytest
-from yuxi.modules.workspace.paths import user_workdir_host_dir
+from k_graph_saas.modules.workspace.paths import user_workdir_host_dir
 
 from test.integration.api.helpers import create_default_agent_thread, get_thread_workdir_path
 

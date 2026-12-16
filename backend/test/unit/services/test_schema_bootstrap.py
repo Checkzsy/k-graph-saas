@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from yuxi.migrations import main as schema_bootstrap
+from k_graph_saas.migrations import main as schema_bootstrap
 
 
 @pytest.mark.asyncio

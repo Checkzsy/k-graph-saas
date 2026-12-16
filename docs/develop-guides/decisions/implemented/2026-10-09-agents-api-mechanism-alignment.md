@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/api/routers/public_v1/agents/threads.py
+Owner：backend/k_graph_saas/api/routers/public_v1/agents/threads.py
 
 ## 问题
 

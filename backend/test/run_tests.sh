@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-echo "Yuxi 测试运行器"
+echo "k-graph-saas 测试运行器"
 echo "========================"
 
 PYTEST_CMD=(
@@ -37,8 +37,11 @@ run_pytest() {
     local report_args=()
     if [[ -n "${CI_TEST_REPORT_DIR:-}" ]]; then
         report_args=("--junitxml=${CI_TEST_REPORT_DIR}/${suite}.xml" --durations=20 --durations-min=1.0)
+        "${PYTEST_CMD[@]}" "$@" "${report_args[@]}"
+    else
+        # macOS 自带 Bash 在 nounset 模式下不能展开空数组。
+        "${PYTEST_CMD[@]}" "$@"
     fi
-    "${PYTEST_CMD[@]}" "$@" "${report_args[@]}"
 }
 
 check_server() {

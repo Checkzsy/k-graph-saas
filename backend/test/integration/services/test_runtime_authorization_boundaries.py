@@ -17,22 +17,22 @@ from pydantic import Field
 from sqlalchemy import event, select, text
 
 from test.integration.support.module_audit import isolated_audit_store
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.runtime.agent_backends.chatbot import graph as chatbot_graph
-from yuxi.modules.agents.runtime.agent_backends.chatbot.context import ChatBotContext
-from yuxi.modules.agents.runtime.context import prepare_agent_runtime_context
-from yuxi.modules.agents.runtime.middlewares.authorization import (
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.runtime.agent_backends.chatbot import graph as chatbot_graph
+from k_graph_saas.modules.agents.runtime.agent_backends.chatbot.context import ChatBotContext
+from k_graph_saas.modules.agents.runtime.context import prepare_agent_runtime_context
+from k_graph_saas.modules.agents.runtime.middlewares.authorization import (
     AgentExecutionRevoked,
     RuntimeAuthorizationMiddleware,
     refresh_execution_authorization,
 )
-from yuxi.modules.extensions.skills import projection
-from yuxi.modules.extensions.skills.edit import edit_shared_skill_file
-from yuxi.modules.extensions.skills.models import Skill
-from yuxi.modules.extensions.tools.runtime import resolve_configured_runtime_tools
-from yuxi.modules.identity.models import User
-from yuxi.modules.workspace.models import Project
+from k_graph_saas.modules.extensions.skills import projection
+from k_graph_saas.modules.extensions.skills.edit import edit_shared_skill_file
+from k_graph_saas.modules.extensions.skills.models import Skill
+from k_graph_saas.modules.extensions.tools.runtime import resolve_configured_runtime_tools
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.workspace.models import Project
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 
@@ -275,7 +275,7 @@ async def test_refresh_preserves_prepared_bound_root_but_reads_current_shared_ro
 
 async def test_skill_runtime_skips_locked_invisible_row(authorized_context):
     """其他用户持有私有行写锁时，候选筛选不得阻塞运行时。"""
-    from yuxi.modules.extensions.skills.access import lock_accessible_shared_skills_for_runtime
+    from k_graph_saas.modules.extensions.skills.access import lock_accessible_shared_skills_for_runtime
 
     fixture = authorized_context
     async with fixture.sessions() as db:
@@ -300,7 +300,7 @@ async def test_skill_runtime_skips_locked_invisible_row(authorized_context):
 
 async def test_skill_runtime_rechecks_revocation_after_waiting_for_lock(authorized_context):
     """初始可见的候选在等待行锁期间被撤权，锁后必须拒绝。"""
-    from yuxi.modules.extensions.skills.access import lock_accessible_shared_skills_for_runtime
+    from k_graph_saas.modules.extensions.skills.access import lock_accessible_shared_skills_for_runtime
 
     fixture = authorized_context
     async with fixture.sessions() as editor, fixture.sessions() as runtime:
@@ -343,8 +343,8 @@ async def test_skill_prompt_is_built_after_current_request_authorization(authori
 @pytest.mark.parametrize("change", ["revoked", "personal_replacement"])
 async def test_model_retry_rejects_changed_injected_skill_with_real_sources(authorized_context, change):
     """实际数据库撤权或个人同名替换后，网络重试不能发送旧提示。"""
-    from yuxi.modules.agents.runtime.middlewares.network_retry import NetworkRetryMiddleware
-    from yuxi.modules.workspace.paths import user_workspace_dir
+    from k_graph_saas.modules.agents.runtime.middlewares.network_retry import NetworkRetryMiddleware
+    from k_graph_saas.modules.workspace.paths import user_workspace_dir
 
     fixture = authorized_context
 
@@ -507,7 +507,7 @@ class CapturingModel(BaseChatModel):
 @pytest.mark.parametrize("enabled", [False, True])
 async def test_shipping_graph_checks_nested_mcp_without_discovering_inactive_tools(authorized_context, enabled):
     """生产装配只查嵌套连接，未激活 MCP 的不可达地址不能阻止普通聊天。"""
-    from yuxi.modules.extensions.mcp.models import MCPServer
+    from k_graph_saas.modules.extensions.mcp.models import MCPServer
 
     fixture = authorized_context
     child_source = fixture.source.parent / "nested-skill"

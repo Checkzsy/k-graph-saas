@@ -11,11 +11,11 @@ import asyncpg
 import pytest
 from PIL import Image
 
-from yuxi.api.routers.public_v1.agents.schemas import InputMessage, input_messages_to_domain
-from yuxi.infrastructure.postgres.models import load_models
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services.inputs import accept_message
+from k_graph_saas.api.routers.public_v1.agents.schemas import InputMessage, input_messages_to_domain
+from k_graph_saas.infrastructure.postgres.models import load_models
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services.inputs import accept_message
 from test.e2e.e2e_helpers import archive_public_thread, delete_agent, postgres_dsn
 from test.e2e.e2e_helpers import (
     DETERMINISTIC_OUTPUT as OUTPUT,
@@ -32,11 +32,11 @@ pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mar
 
 def _consume_and_exit(thread_id, claim_lease):
     """在独立进程提交真实消费事务后退出，故意不投递或释放执行租约。"""
-    from yuxi.infrastructure.postgres.models import load_models
-    from yuxi.infrastructure.postgres.manager import pg_manager
-    from yuxi.modules.agents.repositories.runs import AgentRunRepository
-    from yuxi.modules.agents.repositories.sessions import SessionRepository
-    from yuxi.modules.agents.services.scheduler import claim_next_input
+    from k_graph_saas.infrastructure.postgres.models import load_models
+    from k_graph_saas.infrastructure.postgres.manager import pg_manager
+    from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+    from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+    from k_graph_saas.modules.agents.services.scheduler import claim_next_input
 
     async def consume():
         """使进程丢失发生在事务提交之后，而非模拟数据库回滚。"""

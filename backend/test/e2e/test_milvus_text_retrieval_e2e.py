@@ -21,25 +21,25 @@ from pymilvus import Collection, connections, utility
 from sqlalchemy import select
 
 from test.e2e.e2e_helpers import wait_model_provider_cache
-from yuxi.infrastructure.minio import get_minio_client
-from yuxi.infrastructure.minio.object_urls import parse_minio_url
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.infrastructure.postgres.models import load_models
-from yuxi.modules.background_jobs.models import BackgroundJobRecord
-from yuxi.modules.knowledge.graphs.extractors import normalize_extraction_result
-from yuxi.modules.knowledge.graphs.graph_utils import graph_entity_collection_name, graph_triple_collection_name
-from yuxi.modules.knowledge.graphs.milvus_graph_vector_store import MilvusGraphVectorStore
-from yuxi.modules.knowledge.graphs.service import KnowledgeGraphService
-from yuxi.modules.knowledge.models import (
+from k_graph_saas.infrastructure.minio import get_minio_client
+from k_graph_saas.infrastructure.minio.object_urls import parse_minio_url
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.infrastructure.postgres.models import load_models
+from k_graph_saas.modules.background_jobs.models import BackgroundJobRecord
+from k_graph_saas.modules.knowledge.graphs.extractors import normalize_extraction_result
+from k_graph_saas.modules.knowledge.graphs.graph_utils import graph_entity_collection_name, graph_triple_collection_name
+from k_graph_saas.modules.knowledge.graphs.milvus_graph_vector_store import MilvusGraphVectorStore
+from k_graph_saas.modules.knowledge.graphs.service import KnowledgeGraphService
+from k_graph_saas.modules.knowledge.models import (
     KnowledgeChunk,
     KnowledgeGraphEntityMention,
     KnowledgeGraphTripleMention,
     KnowledgeProjectionOutbox,
 )
-from yuxi.modules.knowledge.repositories.chunks import KnowledgeChunkRepository
-from yuxi.modules.knowledge.repositories.files import KnowledgeFileRepository
-from yuxi.modules.knowledge.repositories.graphs import KnowledgeGraphRepository
-from yuxi.modules.knowledge.repositories.projections import knowledge_projection_lock
+from k_graph_saas.modules.knowledge.repositories.chunks import KnowledgeChunkRepository
+from k_graph_saas.modules.knowledge.repositories.files import KnowledgeFileRepository
+from k_graph_saas.modules.knowledge.repositories.graphs import KnowledgeGraphRepository
+from k_graph_saas.modules.knowledge.repositories.projections import knowledge_projection_lock
 
 load_models()
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e]

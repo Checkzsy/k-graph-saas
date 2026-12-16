@@ -26,8 +26,8 @@ from test.live_api_cleanup import (
     make_test_session_title,
 )
 from test.support.openai_replay_server import send_json_response, send_openai_sse_response, serve_replay_handler
-from yuxi.modules.extensions.skills.projection import get_user_skills_root_dir
-from yuxi.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.modules.extensions.skills.projection import get_user_skills_root_dir
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow]
 

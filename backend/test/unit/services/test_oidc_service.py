@@ -2,7 +2,7 @@
 
 import pytest
 
-from yuxi.modules.identity.oidc import OIDCConfig
+from k_graph_saas.modules.identity.oidc import OIDCConfig
 
 
 @pytest.mark.parametrize(
@@ -67,7 +67,7 @@ def test_automatic_username_binding_is_not_a_configuration_bypass(monkeypatch):
 
 def test_oidc_configuration_is_read_at_consumer_boundary(monkeypatch):
     """模块导入后的配置读取仍校验当前环境，不沿用旧单例。"""
-    from yuxi.modules.identity.oidc import get_oidc_config
+    from k_graph_saas.modules.identity.oidc import get_oidc_config
 
     monkeypatch.setenv("OIDC_ENABLED", "false")
     assert get_oidc_config().enabled is False

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from yuxi.modules.workspace import filesystem as workspace_filesystem_module
-from yuxi.modules.workspace.filesystem import Workspace
-from yuxi.modules.workspace.errors import FileTransferLimitError
+from k_graph_saas.modules.workspace import filesystem as workspace_filesystem_module
+from k_graph_saas.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.workspace.errors import FileTransferLimitError
 
 
 @pytest.mark.parametrize("failure", ["oversize", "read_error"])

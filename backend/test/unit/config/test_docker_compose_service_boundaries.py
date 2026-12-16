@@ -39,10 +39,10 @@ SANDBOX_CLEANUP_OWNER_PATHS = (
     "backend/test/live_api_cleanup.py",
 )
 WORKSPACE_PERMISSION_OWNER_PATHS = (
-    "backend/yuxi/infrastructure/filesystem.py",
-    "backend/yuxi/modules/workspace/paths.py",
-    "backend/yuxi/modules/workspace/filesystem.py",
-    "backend/yuxi/modules/workspace/services/files.py",
+    "backend/k_graph_saas/infrastructure/filesystem.py",
+    "backend/k_graph_saas/modules/workspace/paths.py",
+    "backend/k_graph_saas/modules/workspace/filesystem.py",
+    "backend/k_graph_saas/modules/workspace/services/files.py",
 )
 LEGACY_WORKSPACE_PERMISSION_MARKERS = frozenset({"0o777", "0o666", "chmod a+rwx", "_ensure_user_data_writable", "_chmod_writable"})
 
@@ -131,15 +131,15 @@ def test_minio_consumers_share_server_credential_interpolation(consumer):
 @pytest.mark.parametrize(
     ("service_name", "command"),
     [
-        ("api", "uvicorn yuxi.api.main:app --reload --reload-dir /app/yuxi"),
-        ("worker", 'watchfiles --filter python "python -m yuxi.workers.main" /app/yuxi'),
+        ("api", "uvicorn k_graph_saas.api.main:app --reload --reload-dir /app/k_graph_saas"),
+        ("worker", 'watchfiles --filter python "python -m k_graph_saas.workers.main" /app/k_graph_saas'),
     ],
 )
 def test_reload_guard_detects_reintroduced_backend_watchers(service_name: str, command: str) -> None:
     """恢复旧启动命令时，guard 必须报告被重载的服务。"""
     compose = deepcopy(load_compose())
     for name in ("api", "worker"):
-        compose["services"][name]["command"] = "python -m yuxi.workers.main" if name == "worker" else "uvicorn yuxi.api.main:app"
+        compose["services"][name]["command"] = "python -m k_graph_saas.workers.main" if name == "worker" else "uvicorn k_graph_saas.api.main:app"
     compose["services"][service_name]["command"] = command
 
     assert _backend_reload_services(compose) == {service_name}
@@ -249,7 +249,7 @@ def test_app_initializer_gates_every_shipping_file_consumer(filename: str) -> No
     compose = load_compose(filename)
     assert _app_dependency_violations(compose) == set()
     initializer = compose["services"]["app-init"]
-    assert "python -m yuxi.bootstrap.app" in initializer["command"]
+    assert "python -m k_graph_saas.bootstrap.app" in initializer["command"]
     initializer_targets = {_volume_target(volume) for volume in initializer.get("volumes") or []}
     assert "/app/legacy-saves" not in initializer_targets
     assert not any(target.startswith("/app/legacy-") for target in initializer_targets)
@@ -316,10 +316,10 @@ def test_runtime_guard_rejects_reintroduced_shared_initialization(function_name)
 def test_runtime_processes_only_validate_schema_version() -> None:
     """API 与 worker 不得重新取得建表、DDL 收敛或 checkpoint setup ownership。"""
     root = project_root()
-    migration_source = (root / "backend/yuxi/migrations/main.py").read_text()
+    migration_source = (root / "backend/k_graph_saas/migrations/main.py").read_text()
     runtime_sources = {
-        "api": (root / "backend/yuxi/bootstrap/api.py").read_text(),
-        "worker": (root / "backend/yuxi/bootstrap/worker.py").read_text(),
+        "api": (root / "backend/k_graph_saas/bootstrap/api.py").read_text(),
+        "worker": (root / "backend/k_graph_saas/bootstrap/worker.py").read_text(),
     }
     ddl_markers = (
         "create_business_tables(",

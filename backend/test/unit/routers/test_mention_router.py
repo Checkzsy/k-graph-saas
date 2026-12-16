@@ -7,9 +7,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from yuxi.api.dependencies.auth import get_db, get_required_user
-from yuxi.api.routers.agents import mentions
-from yuxi.modules.agents.services.mentions import InvalidMentionThreadError, MentionThreadNotFoundError
+from k_graph_saas.api.dependencies.auth import get_db, get_required_user
+from k_graph_saas.api.routers.agents import mentions
+from k_graph_saas.modules.agents.services.mentions import InvalidMentionThreadError, MentionThreadNotFoundError
 
 
 @pytest.mark.parametrize(

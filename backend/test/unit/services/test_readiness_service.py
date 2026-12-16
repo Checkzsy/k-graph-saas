@@ -3,8 +3,8 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-import yuxi.infrastructure.worker_health as job_health
-import yuxi.modules.system.readiness as readiness_service
+import k_graph_saas.infrastructure.worker_health as job_health
+import k_graph_saas.modules.system.readiness as readiness_service
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.unit]
 

@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from pydantic import ValidationError
 
-from yuxi.modules import models
-from yuxi.modules.knowledge.services import graph_evidence as evidence
-from yuxi.shared.errors import InvalidInputError, OperationTimeoutError, StateConflictError, UpstreamError
+from k_graph_saas.modules import models
+from k_graph_saas.modules.knowledge.services import graph_evidence as evidence
+from k_graph_saas.shared.errors import InvalidInputError, OperationTimeoutError, StateConflictError, UpstreamError
 
 STEPS = [{"triple_id": "ab", "chunk_id": "c1"}, {"triple_id": "cb", "chunk_id": "c2", "reverse": True}]
 VALID = {"summary": "两条关系在乙处相交。", "steps": [{"index": 1, "text": "甲到乙。"}, {"index": 2, "text": "丙到乙，逆向查看。"}]}

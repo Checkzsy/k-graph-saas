@@ -12,22 +12,22 @@ import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-import yuxi.modules.agents.services.run_lifecycle as lifecycle
-from yuxi.infrastructure.postgres.manager import PostgresManager
-from yuxi.migrations.schema import create_business_tables
-from yuxi.modules.agents.input_messages import build_chat_input_message, serialize_input_message
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.repositories.definitions import DEFAULT_SHARE_CONFIG
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
-from yuxi.modules.agents.repositories.runs import AgentRunRepository
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services import input_config, inputs, scheduler, threads, turns
-from yuxi.modules.system.models import ConfigOption
-from yuxi.modules.system.options import system_options
-from yuxi.modules.workspace.services.bindings import WorkdirBinding
+import k_graph_saas.modules.agents.services.run_lifecycle as lifecycle
+from k_graph_saas.infrastructure.postgres.manager import PostgresManager
+from k_graph_saas.migrations.schema import create_business_tables
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message, serialize_input_message
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.repositories.definitions import DEFAULT_SHARE_CONFIG
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
+from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services import input_config, inputs, scheduler, threads, turns
+from k_graph_saas.modules.system.models import ConfigOption
+from k_graph_saas.modules.system.options import system_options
+from k_graph_saas.modules.workspace.services.bindings import WorkdirBinding
 
 SCOPE = ActorScope(uid="input-user", app_id=None)
 

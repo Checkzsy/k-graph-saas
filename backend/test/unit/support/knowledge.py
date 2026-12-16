@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from yuxi.modules.knowledge.base import KnowledgeExecutor
+from k_graph_saas.modules.knowledge.base import KnowledgeExecutor
 
 
 class FakeKnowledgeBase(KnowledgeExecutor):

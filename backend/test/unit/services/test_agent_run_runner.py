@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 import pytest
 from arq.worker import RetryJob
 
-import yuxi.modules.agents.services.run_lifecycle as lifecycle
-import yuxi.bootstrap.worker as worker_bootstrap
-import yuxi.modules.agents.services.event_writer as event_writer
-import yuxi.modules.agents.services.leases as leases
-import yuxi.modules.agents.services.runner as runner
-from yuxi.modules.agents.services.execution import RunExecutionResult
+import k_graph_saas.modules.agents.services.run_lifecycle as lifecycle
+import k_graph_saas.bootstrap.worker as worker_bootstrap
+import k_graph_saas.modules.agents.services.event_writer as event_writer
+import k_graph_saas.modules.agents.services.leases as leases
+import k_graph_saas.modules.agents.services.runner as runner
+from k_graph_saas.modules.agents.services.execution import RunExecutionResult
 
 
 @pytest.fixture(autouse=True)
@@ -419,7 +419,7 @@ async def test_process_agent_run_rejects_corrupted_runtime_scope_before_executio
 @pytest.mark.parametrize("fails", [False, True])
 async def test_run_environment_snapshot_survives_updates_and_is_released(monkeypatch, fails):
     """线程与异步子任务复用启动快照，成功或失败退出均释放密钥。"""
-    from yuxi.modules.agents.runtime.sandbox import sandbox_run_env
+    from k_graph_saas.modules.agents.runtime.sandbox import sandbox_run_env
 
     run = _build_run()
     _patch_common(monkeypatch, run)

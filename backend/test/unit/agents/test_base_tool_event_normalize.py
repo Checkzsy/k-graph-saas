@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from yuxi.modules.agents.runtime.context import BaseContext
+from k_graph_saas.modules.agents.runtime.context import BaseContext
 
 import asyncio
 from contextlib import aclosing
@@ -9,8 +9,8 @@ import pytest
 from langchain_core.messages import AIMessageChunk, ToolMessage
 from langgraph.types import Command
 
-from yuxi.modules.agents.runtime.base import BaseAgent, GraphExecutionResult
-from yuxi.modules.agents.services.message_recorder import tool_event_output
+from k_graph_saas.modules.agents.runtime.base import BaseAgent, GraphExecutionResult
+from k_graph_saas.modules.agents.services.message_recorder import tool_event_output
 
 
 @pytest.mark.asyncio

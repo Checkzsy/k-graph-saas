@@ -7,12 +7,12 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.bootstrap.options import ensure_options_in_db
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.documents.options import mineru_official_api_opts
-from yuxi.modules.models.providers.builtin import BUILTIN_PROVIDERS
-from yuxi.modules.system.options import system_options
-from yuxi.modules.system.services import options
+from k_graph_saas.bootstrap.options import ensure_options_in_db
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.documents.options import mineru_official_api_opts
+from k_graph_saas.modules.models.providers.builtin import BUILTIN_PROVIDERS
+from k_graph_saas.modules.system.options import system_options
+from k_graph_saas.modules.system.services import options
 
 
 @pytest.mark.parametrize("key", ["default_model", "fast_model"])

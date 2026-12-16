@@ -7,13 +7,13 @@ import pytest
 from sqlalchemy import delete, select
 
 from test.integration.services.agent_input_fixtures import SCOPE, start_input_run
-from yuxi.modules.agents.repositories.runs import AgentRunRepository
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.agents.models.runs import AgentRun, AgentRunAttempt
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.agents.services import preparation, run_lifecycle, runner
-from yuxi.modules.identity.models import User
+from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.agents.models.runs import AgentRun, AgentRunAttempt
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.agents.services import preparation, run_lifecycle, runner
+from k_graph_saas.modules.identity.models import User
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 pytest_plugins = ["test.integration.services.agent_input_fixtures"]

@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from cubesandbox import Config
 import pytest
 
-from yuxi.modules.agents.runtime.sandbox.cube import CubeAdapter
+from k_graph_saas.modules.agents.runtime.sandbox.cube import CubeAdapter
 
 
 @contextmanager

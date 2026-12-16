@@ -5,10 +5,10 @@ import uuid
 
 import pytest
 import pytest_asyncio
-import yuxi.workers.health as worker_health
+import k_graph_saas.workers.health as worker_health
 from arq import create_pool
 from arq.worker import Worker
-from yuxi.infrastructure.redis import get_arq_redis_settings
+from k_graph_saas.infrastructure.redis import get_arq_redis_settings
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

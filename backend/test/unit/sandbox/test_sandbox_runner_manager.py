@@ -9,21 +9,21 @@ import time
 from dataclasses import replace
 from datetime import timedelta
 
-from yuxi.modules.agents.repositories.sandbox import SandboxRepository
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.modules.agents.repositories.sandbox import SandboxRepository
+from k_graph_saas.shared.datetime import utc_now
 from pathlib import Path
 
 import pytest
 
-from yuxi.sandbox_runner.engine import EngineError, ExecDeadlineExceeded
-from yuxi.sandbox_runner.manager import (
+from k_graph_saas.sandbox_runner.engine import EngineError, ExecDeadlineExceeded
+from k_graph_saas.sandbox_runner.manager import (
     ContainerManager,
     SandboxCapacityError,
     SandboxConflictError,
     SandboxError,
     SandboxValidationError,
 )
-from yuxi.sandbox_runner.settings import RunnerSettings
+from k_graph_saas.sandbox_runner.settings import RunnerSettings
 
 
 class FakeEngine:

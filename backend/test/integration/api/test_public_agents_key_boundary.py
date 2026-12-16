@@ -9,8 +9,8 @@ from contextlib import suppress
 import asyncpg
 import pytest
 from test.integration.api.helpers import delete_created_threads
-from yuxi.modules.workspace.filesystem import Workspace
-from yuxi.modules.workspace.runtime_paths import runtime_workspace_path
+from k_graph_saas.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.workspace.runtime_paths import runtime_workspace_path
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 
@@ -337,7 +337,7 @@ async def test_public_message_preflight_allows_idempotency_key(test_client, path
 async def test_personal_agents_key_rejects_cross_user_management_and_audits(test_client, admin_headers, api_key_factory, postgres_sessions):
     """即使 Key 属于超管，也不能管理产品、读取审计或访问其他用户的会话。"""
     from sqlalchemy import select
-    from yuxi.modules.identity.models import APIKey
+    from k_graph_saas.modules.identity.models import APIKey
 
     owner = await test_client.get("/api/auth/me", headers=admin_headers)
     assert owner.status_code == 200 and owner.json()["role"] == "superadmin"

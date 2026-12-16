@@ -23,9 +23,9 @@ from test.e2e.e2e_helpers import (
 )
 from test.support.openai_replay_server import send_json_response, send_openai_sse_response, serve_replay_handler
 from test.support.public_api import delete_agent
-from yuxi.modules.extensions.mcp.oauth_config import config_revision, decrypt, encrypt
-from yuxi.shared.datetime import utc_now
-from yuxi.modules.workspace.runtime_paths import SHARED_SKILLS_PATH
+from k_graph_saas.modules.extensions.mcp.oauth_config import config_revision, decrypt, encrypt
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.modules.workspace.runtime_paths import SHARED_SKILLS_PATH
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.self_managed_resources]
 

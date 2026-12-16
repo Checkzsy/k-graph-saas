@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.modules.agents.runtime.middlewares import memory as memory_middleware
+from k_graph_saas.modules.agents.runtime.middlewares import memory as memory_middleware
 
 pytestmark = pytest.mark.unit
 

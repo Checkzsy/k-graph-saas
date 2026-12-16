@@ -15,16 +15,16 @@ from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import select, text
 from test.integration.support.module_audit import isolated_audit_store, serve_http
-from yuxi.api.dependencies.auth import get_db, get_required_user, get_superadmin_user
-from yuxi.api.routers.system import system
-from yuxi.bootstrap.options import ensure_options_in_db
-from yuxi.modules.documents.options import mineru_official_api_opts
-from yuxi.modules.models.chat import LangChainChatAdapter
-from yuxi.modules.models.embed import OtherEmbedding
-from yuxi.modules.system.models import ConfigOption
-from yuxi.modules.system.options import system_options
-from yuxi.modules.system.repositories.options import OPTION_SYNC_LOCK_KEY
-from yuxi.modules.system.services import options
+from k_graph_saas.api.dependencies.auth import get_db, get_required_user, get_superadmin_user
+from k_graph_saas.api.routers.system import system
+from k_graph_saas.bootstrap.options import ensure_options_in_db
+from k_graph_saas.modules.documents.options import mineru_official_api_opts
+from k_graph_saas.modules.models.chat import LangChainChatAdapter
+from k_graph_saas.modules.models.embed import OtherEmbedding
+from k_graph_saas.modules.system.models import ConfigOption
+from k_graph_saas.modules.system.options import system_options
+from k_graph_saas.modules.system.repositories.options import OPTION_SYNC_LOCK_KEY
+from k_graph_saas.modules.system.services import options
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 
@@ -162,11 +162,11 @@ async def test_configuration_commit_failure_rolls_back(monkeypatch):
 
 async def test_dashboard_http_reads_current_agent_and_session_facts(monkeypatch):
     """报表直接读取当前 Agent 与 Session，统计与明细共享真实 PG 事实。"""
-    from yuxi.api.routers.dashboard import dashboard
-    from yuxi.modules.agents.models.definitions import Agent
-    from yuxi.modules.agents.models.sessions import Session
-    from yuxi.modules.identity.models import User
-    from yuxi.modules.workspace.models import Project
+    from k_graph_saas.api.routers.dashboard import dashboard
+    from k_graph_saas.modules.agents.models.definitions import Agent
+    from k_graph_saas.modules.agents.models.sessions import Session
+    from k_graph_saas.modules.identity.models import User
+    from k_graph_saas.modules.workspace.models import Project
 
     async with isolated_audit_store(monkeypatch) as (_, sessions):
         async with sessions.begin() as db:

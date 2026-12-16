@@ -4,11 +4,11 @@ import pytest
 from fastapi import FastAPI
 from pydantic import ValidationError
 
-from yuxi.api.routers.public_v1.agents import public_agents_router
-from yuxi.api.routers.public_v1.agents.events import public_stream_response
-from yuxi.api.routers.public_v1.agents.schemas import SessionCreate, SessionEventCreate, SessionUpdate, input_messages_to_domain
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.shared.errors import InvalidInputError
+from k_graph_saas.api.routers.public_v1.agents import public_agents_router
+from k_graph_saas.api.routers.public_v1.agents.events import public_stream_response
+from k_graph_saas.api.routers.public_v1.agents.schemas import SessionCreate, SessionEventCreate, SessionUpdate, input_messages_to_domain
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.shared.errors import InvalidInputError
 
 
 def test_initial_text_shorthand_has_same_domain_message_as_array():
@@ -24,7 +24,7 @@ def test_initial_text_shorthand_has_same_domain_message_as_array():
 @pytest.mark.parametrize("create", [False, True])
 def test_submission_attachments_reject_old_message_fields_and_enforce_total_limit(create):
     """两个提交入口共享附件上限，逐消息旧协议明确拒绝。"""
-    from yuxi.api.routers.public_v1.agents.schemas import MessageEvent
+    from k_graph_saas.api.routers.public_v1.agents.schemas import MessageEvent
 
     model = SessionCreate if create else MessageEvent
     base = {"agent_id": "agent"} if create else {"type": "agent.session.input.message"}
@@ -100,7 +100,7 @@ def test_session_receipt_does_not_override_state_or_expose_internal_snapshot():
     """失败、未读与接收事实相互独立，旧状态和私有配置不再公开。"""
     from datetime import UTC, datetime
     from types import SimpleNamespace
-    from yuxi.modules.agents.services.public_resources import session_resource
+    from k_graph_saas.modules.agents.services.public_resources import session_resource
 
     timestamp = datetime(2026, 10, 9, tzinfo=UTC)
     session = SimpleNamespace(
@@ -138,7 +138,7 @@ def test_session_receipt_does_not_override_state_or_expose_internal_snapshot():
 def test_public_waiting_status_expresses_the_required_action(kind, expected):
     """普通调用方从核心状态决定等待，waitpoint 保留具体等待内容。"""
     from types import SimpleNamespace
-    from yuxi.modules.agents.services.public_resources import turn_status
+    from k_graph_saas.modules.agents.services.public_resources import turn_status
 
     turn = SimpleNamespace(status="waiting", waitpoint={"kind": kind})
     assert turn_status(turn, None) == expected
@@ -202,8 +202,8 @@ def test_turn_http_core_matches_terminal_event_and_preserves_cancelling():
     """相同终态事实生成相同核心，取消清理不能提前投影终态。"""
     from datetime import UTC, datetime
     from types import SimpleNamespace
-    from yuxi.modules.agents.services.subscriptions import _turn_event
-    from yuxi.modules.agents.services.public_resources import turn_core
+    from k_graph_saas.modules.agents.services.subscriptions import _turn_event
+    from k_graph_saas.modules.agents.services.public_resources import turn_core
 
     timestamp = datetime(2026, 10, 9, tzinfo=UTC)
     turn = SimpleNamespace(

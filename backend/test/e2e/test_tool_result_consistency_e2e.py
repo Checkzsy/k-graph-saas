@@ -23,8 +23,8 @@ from test.e2e.e2e_helpers import (
 from test.integration.api.helpers import get_thread_workdir_path
 from test.live_api_cleanup import make_test_session_title
 from test.support.openai_replay_server import serve_replay_handler
-from yuxi.modules.agents.runtime.sandbox.backend import UserSandboxBackend
-from yuxi.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.agents.runtime.sandbox.backend import UserSandboxBackend
+from k_graph_saas.modules.workspace.filesystem import Workspace
 
 pytestmark = [pytest.mark.e2e, pytest.mark.asyncio, pytest.mark.self_managed_resources, pytest.mark.timeout(240)]
 

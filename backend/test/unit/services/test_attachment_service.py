@@ -7,10 +7,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-import yuxi.modules.agents.services.attachments as service
-from yuxi.modules.agents.models.attachments import AgentAttachment
-from yuxi.modules.workspace.runtime_paths import workdir_scope_from_runtime_path
-from yuxi.shared.errors import DomainError, InvalidInputError, ResourceNotFoundError, StateConflictError, UpstreamError
+import k_graph_saas.modules.agents.services.attachments as service
+from k_graph_saas.modules.agents.models.attachments import AgentAttachment
+from k_graph_saas.modules.workspace.runtime_paths import workdir_scope_from_runtime_path
+from k_graph_saas.shared.errors import DomainError, InvalidInputError, ResourceNotFoundError, StateConflictError, UpstreamError
 
 pytestmark = pytest.mark.unit
 
@@ -155,7 +155,7 @@ def isolate_attachment_workspace(tmp_path, monkeypatch):
 
 def _write_parse_result(output_dir, markdown):
     """构造可回读的解析产物。"""
-    from yuxi.infrastructure.document_parsing import ParseResult
+    from k_graph_saas.infrastructure.document_parsing import ParseResult
 
     output_dir.mkdir()
     path = output_dir / "document.md"
@@ -169,9 +169,9 @@ async def test_cancelled_attachment_write_reclaims_uncommitted_original(tmp_path
     import asyncio
     import threading
 
-    from yuxi.modules.workspace.filesystem import Workspace
-    from yuxi.modules.workspace.paths import ensure_user_workspace
-    from yuxi.modules.workspace.workdir import Workdir
+    from k_graph_saas.modules.workspace.filesystem import Workspace
+    from k_graph_saas.modules.workspace.paths import ensure_user_workspace
+    from k_graph_saas.modules.workspace.workdir import Workdir
 
     monkeypatch.setenv("YUXI_USER_DATA_DIR", str(tmp_path))
     ensure_user_workspace("cancel-user")
@@ -329,7 +329,7 @@ async def test_private_parse_records_complete_directory_and_preserves_failure(dr
         sources.append(source)
         return _write_parse_result(output, "完整文档")
 
-    monkeypatch.setattr("yuxi.modules.documents.service.parse", parse)
+    monkeypatch.setattr("k_graph_saas.modules.documents.service.parse", parse)
     result = await service.parse_draft_file(file_id=uploaded["id"], parse_method="disable", scope=scope, db=db)
     assert result["status"] == "parsed" and sources[0].endswith("/original/q1%3F.pdf")
     record = db.records[uploaded["id"]]
@@ -340,7 +340,7 @@ async def test_private_parse_records_complete_directory_and_preserves_failure(dr
     async def fail(*args, **kwargs):
         raise unavailable
 
-    monkeypatch.setattr("yuxi.modules.documents.service.parse", fail)
+    monkeypatch.setattr("k_graph_saas.modules.documents.service.parse", fail)
     with pytest.raises(DomainError) as error:
         await service.parse_draft_file(file_id=uploaded["id"], parse_method="disable", scope=scope, db=db)
     assert error.value is unavailable and record.parsed_source == source_path
@@ -355,7 +355,7 @@ def test_webp_requires_explicit_capable_engine():
 @pytest.mark.asyncio
 async def test_binding_rejects_input_owned_by_other_scope():
     """替代调用不能把同用户其他 APP 的 Input 用作绑定目标。"""
-    from yuxi.modules.agents.scope import ActorScope
+    from k_graph_saas.modules.agents.scope import ActorScope
 
     with pytest.raises(ValueError, match="身份不一致"):
         await service.stage_input_attachments(

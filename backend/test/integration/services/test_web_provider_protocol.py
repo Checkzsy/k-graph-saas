@@ -8,8 +8,8 @@ import sys
 import httpx
 import pytest
 
-from yuxi.modules.extensions.web.schemas import FetchInput, SearchInput
-from yuxi.modules.extensions.web.services import fetch_web, search_web
+from k_graph_saas.modules.extensions.web.schemas import FetchInput, SearchInput
+from k_graph_saas.modules.extensions.web.services import fetch_web, search_web
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio, pytest.mark.self_managed_resources]
 

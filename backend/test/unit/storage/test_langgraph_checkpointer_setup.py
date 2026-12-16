@@ -2,9 +2,9 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import pytest
-import yuxi.infrastructure.postgres.manager as manager_module
-import yuxi.infrastructure.postgres.checkpointer as checkpointer_module
-from yuxi.infrastructure.postgres.manager import PostgresManager
+import k_graph_saas.infrastructure.postgres.manager as manager_module
+import k_graph_saas.infrastructure.postgres.checkpointer as checkpointer_module
+from k_graph_saas.infrastructure.postgres.manager import PostgresManager
 
 
 def test_langgraph_pool_checks_connections_before_checkout(monkeypatch):

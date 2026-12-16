@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/infrastructure/document_parsing/engines/mineru.py
+Owner：backend/k_graph_saas/infrastructure/document_parsing/engines/mineru.py
 
 ## 问题
 

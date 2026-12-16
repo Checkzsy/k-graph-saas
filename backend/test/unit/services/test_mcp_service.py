@@ -8,10 +8,10 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.modules.extensions.mcp import service as mcp_service
-from yuxi.modules.extensions.mcp import runtime as mcp_runtime
-import yuxi.infrastructure.postgres.manager as postgres_manager
-from yuxi.modules.extensions.mcp.models import MCPServer
+from k_graph_saas.modules.extensions.mcp import service as mcp_service
+from k_graph_saas.modules.extensions.mcp import runtime as mcp_runtime
+import k_graph_saas.infrastructure.postgres.manager as postgres_manager
+from k_graph_saas.modules.extensions.mcp.models import MCPServer
 
 
 class _AsyncSessionContext:
@@ -547,8 +547,8 @@ async def test_runtime_connection_failure_remains_explicit(monkeypatch, phase):
 @pytest.mark.parametrize("failure_kind", ["missing_key", "wrong_key", "unreachable", "nested", "mixed"])
 async def test_runtime_isolates_failed_mcp_and_retains_healthy_tools(monkeypatch, auth_mode, failure_kind):
     """单服务失败保留安全原因，健康工具和正常聊天不受影响。"""
-    from yuxi.modules.extensions.mcp import repository
-    from yuxi.shared.errors import StateConflictError
+    from k_graph_saas.modules.extensions.mcp import repository
+    from k_graph_saas.shared.errors import StateConflictError
 
     failure = {
         "missing_key": StateConflictError("secret-must-not-leak", code="mcp_oauth_unconfigured"),
@@ -631,7 +631,7 @@ async def test_builtin_sync_rejects_user_slug_without_overwriting_configuration(
 
 async def test_deployment_switch_keeps_builtin_identity_and_admin_intent(monkeypatch, mcp_session):
     """部署关闭过滤候选但不覆盖原行，恢复后继续使用管理员工具开关。"""
-    from yuxi.modules.extensions.mcp.builtin import builtin_mcp_available
+    from k_graph_saas.modules.extensions.mcp.builtin import builtin_mcp_available
 
     monkeypatch.setattr(postgres_manager.pg_manager, "get_async_session_context", lambda: _AsyncSessionContext(mcp_session))
     await mcp_service.ensure_builtin_mcp_servers_in_db()

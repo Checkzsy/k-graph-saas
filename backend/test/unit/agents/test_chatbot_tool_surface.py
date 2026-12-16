@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from yuxi.modules.agents.runtime.agent_backends.chatbot import graph as chatbot_graph
-from yuxi.modules.agents.runtime.checkpoint_cleanup import CheckpointCleanupModel
-from yuxi.modules.agents.runtime.middlewares import summary as summary_module
+from k_graph_saas.modules.agents.runtime.agent_backends.chatbot import graph as chatbot_graph
+from k_graph_saas.modules.agents.runtime.checkpoint_cleanup import CheckpointCleanupModel
+from k_graph_saas.modules.agents.runtime.middlewares import summary as summary_module
 
 
 @pytest.mark.asyncio

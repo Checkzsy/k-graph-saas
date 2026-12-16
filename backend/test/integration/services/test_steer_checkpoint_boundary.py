@@ -14,10 +14,10 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 from psycopg_pool import AsyncConnectionPool
-from yuxi.modules.agents.runtime.middlewares.steer import SteerMiddleware
-import yuxi.modules.agents.services.runs as runs
-from yuxi.infrastructure.postgres.manager import PostgresManager
-from yuxi.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
+from k_graph_saas.modules.agents.runtime.middlewares.steer import SteerMiddleware
+import k_graph_saas.modules.agents.services.runs as runs
+from k_graph_saas.infrastructure.postgres.manager import PostgresManager
+from k_graph_saas.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

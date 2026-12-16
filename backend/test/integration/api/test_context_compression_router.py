@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import uuid
 from unittest.mock import AsyncMock
-from yuxi.modules.agents.runtime.context import BaseContext
+from k_graph_saas.modules.agents.runtime.context import BaseContext
 from typing import Annotated, Any, TypedDict
 
 import httpx
@@ -17,14 +17,14 @@ from langgraph.graph.message import add_messages
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.api.routers.public_v1.agents import public_agents_router
-from yuxi.api.dependencies.auth import get_db, get_required_user
-import yuxi.modules.agents.services.compression as context_compression_service
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.identity.models import User
+from k_graph_saas.api.routers.public_v1.agents import public_agents_router
+from k_graph_saas.api.dependencies.auth import get_db, get_required_user
+import k_graph_saas.modules.agents.services.compression as context_compression_service
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.infrastructure.postgres.checkpointer import get_langgraph_checkpointer
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.identity.models import User
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

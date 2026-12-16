@@ -3,12 +3,12 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import yuxi.api.routers.workspace.workspace as workspace_router
-from yuxi.api.routers.workspace.workspace import workspace_knowledge
-from yuxi.api.dependencies.auth import get_required_user
-from yuxi.modules.knowledge import preview
-from yuxi.modules.knowledge.read_models import KnowledgeBaseDetail
-from yuxi.modules.identity.models import User
+import k_graph_saas.api.routers.workspace.workspace as workspace_router
+from k_graph_saas.api.routers.workspace.workspace import workspace_knowledge
+from k_graph_saas.api.dependencies.auth import get_required_user
+from k_graph_saas.modules.knowledge import preview
+from k_graph_saas.modules.knowledge.read_models import KnowledgeBaseDetail
+from k_graph_saas.modules.identity.models import User
 
 
 class FakeKnowledgeBase:

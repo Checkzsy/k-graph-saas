@@ -5,15 +5,15 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 
 from test.integration.support.module_audit import isolated_audit_store, serve_http
-from yuxi.api.dependencies.auth import get_db
-from yuxi.api.errors import domain_error_handler
-from yuxi.api.routers.agents.management import agent_router
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.modules.extensions.skills.models import Skill, SkillVersion
-from yuxi.modules.identity.models import APIKey, Department, User
-from yuxi.modules.identity.security import AuthUtils
-from yuxi.modules.knowledge.models import EvaluationDataset, EvaluationRun, KnowledgeBase, KnowledgeFile
-from yuxi.shared.errors import DomainError
+from k_graph_saas.api.dependencies.auth import get_db
+from k_graph_saas.api.errors import domain_error_handler
+from k_graph_saas.api.routers.agents.management import agent_router
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.modules.extensions.skills.models import Skill, SkillVersion
+from k_graph_saas.modules.identity.models import APIKey, Department, User
+from k_graph_saas.modules.identity.security import AuthUtils
+from k_graph_saas.modules.knowledge.models import EvaluationDataset, EvaluationRun, KnowledgeBase, KnowledgeFile
+from k_graph_saas.shared.errors import DomainError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

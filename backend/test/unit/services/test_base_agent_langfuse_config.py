@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from yuxi.modules.agents.runtime.context import BaseContext
+from k_graph_saas.modules.agents.runtime.context import BaseContext
 
 from contextlib import aclosing
 
 import pytest
 
-from yuxi.modules.agents.runtime.base import BaseAgent, GraphExecutionResult
+from k_graph_saas.modules.agents.runtime.base import BaseAgent, GraphExecutionResult
 
 
 class _LifecycleGraph:
@@ -54,7 +54,7 @@ class _TestAgent(BaseAgent):
         return self._graph
 
 
-_TestAgent.__module__ = "yuxi.modules.agents.runtime.tests.fake"
+_TestAgent.__module__ = "k_graph_saas.modules.agents.runtime.tests.fake"
 
 
 async def _collect(agent, *, context=None, **kwargs):

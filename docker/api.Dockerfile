@@ -52,10 +52,10 @@ COPY --chown=0:0 --chmod=0644 backend/uv.lock /app/uv.lock
 # 安装唯一的后端 Python 项目。
 COPY --chown=0:0 --chmod=0644 backend/README.md /app/README.md
 COPY --chown=0:0 --chmod=0644 backend/MANIFEST.in /app/MANIFEST.in
-COPY --chown=0:0 backend/yuxi /app/yuxi
+COPY --chown=0:0 backend/k_graph_saas /app/k_graph_saas
 # 构建输入可来自 600/700 checkout，镜像内源码只读权限不依赖宿主模式。
-RUN find /app/yuxi -type d -exec chmod 0755 {} + \
-    && find /app/yuxi -type f -exec chmod 0644 {} +
+RUN find /app/k_graph_saas -type d -exec chmod 0755 {} + \
+    && find /app/k_graph_saas -type f -exec chmod 0644 {} +
 
 # 依赖版本与发行文件下载地址由锁文件固定。
 RUN uv sync --no-cache --group test --no-dev --frozen

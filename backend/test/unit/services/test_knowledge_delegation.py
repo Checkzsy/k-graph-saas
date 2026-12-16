@@ -5,9 +5,9 @@ from datetime import timedelta
 import jwt
 import pytest
 
-from yuxi.modules.identity.security import AuthUtils
-from yuxi.modules.knowledge.mcp import auth as security
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.modules.identity.security import AuthUtils
+from k_graph_saas.modules.knowledge.mcp import auth as security
+from k_graph_saas.shared.datetime import utc_now
 
 
 @pytest.fixture(autouse=True)

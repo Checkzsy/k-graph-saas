@@ -13,8 +13,8 @@ from test.e2e.e2e_helpers import public_message as _message
 from test.e2e.e2e_helpers import register_replay_provider as _provider
 from test.e2e.e2e_helpers import wait_for_consumed_input
 from test.support.permission_convergence import SHARED, create_agent
-from yuxi.modules.workspace.paths import user_workspace_dir
-from yuxi.modules.workspace.runtime_paths import WORKSPACE_PATH
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.modules.workspace.runtime_paths import WORKSPACE_PATH
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(120)]
 
@@ -547,11 +547,11 @@ async def test_runless_forced_summary_uses_current_thread_agent_permission(actor
     """主动摘要没有 Run 时仍按真实 Thread 撤权，并且不发送模型请求。"""
     from langchain_core.messages import HumanMessage
     from langchain_openai import ChatOpenAI
-    from yuxi.infrastructure.postgres.models import load_models
-    from yuxi.infrastructure.postgres.manager import pg_manager
-    from yuxi.modules.agents.runtime.agent_backends.chatbot.context import ChatBotContext
-    from yuxi.modules.agents.runtime.middlewares.authorization import AgentExecutionRevoked
-    from yuxi.modules.agents.runtime.middlewares.summary import create_summary_middleware_from_context
+    from k_graph_saas.infrastructure.postgres.models import load_models
+    from k_graph_saas.infrastructure.postgres.manager import pg_manager
+    from k_graph_saas.modules.agents.runtime.agent_backends.chatbot.context import ChatBotContext
+    from k_graph_saas.modules.agents.runtime.middlewares.authorization import AgentExecutionRevoked
+    from k_graph_saas.modules.agents.runtime.middlewares.summary import create_summary_middleware_from_context
 
     user = actors["identities"]["user0"]
     agent, provider, model = await prepared_agent(actors, replay)

@@ -5,11 +5,11 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import HTTPException, UploadFile
 
-import yuxi.api.routers.knowledge.management as knowledge_router
-import yuxi.modules.knowledge.services.background_jobs as knowledge_job_service
-import yuxi.modules.knowledge.services.document_actions as document_actions
-from yuxi.modules.knowledge.read_models import KnowledgeBaseDetail
-from yuxi.modules.knowledge.services import graph_build, uploads
+import k_graph_saas.api.routers.knowledge.management as knowledge_router
+import k_graph_saas.modules.knowledge.services.background_jobs as knowledge_job_service
+import k_graph_saas.modules.knowledge.services.document_actions as document_actions
+from k_graph_saas.modules.knowledge.read_models import KnowledgeBaseDetail
+from k_graph_saas.modules.knowledge.services import graph_build, uploads
 
 pytestmark = pytest.mark.asyncio
 

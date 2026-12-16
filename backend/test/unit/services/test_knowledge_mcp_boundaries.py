@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE = Path(__file__).resolve().parents[3] / "yuxi"
+PACKAGE = Path(__file__).resolve().parents[3] / "k_graph_saas"
 CALLERS = (
     "modules/agents/services/references.py",
     "modules/extensions/mcp/builtin.py",
@@ -61,7 +61,7 @@ def test_boundary_rejects_previous_adapter_shapes(source, reason):
 def test_imported_knowledge_functions_are_allowed():
     """公开导入和函数调用属于允许的模块协作。"""
     assert_no_knowledge_adapter(
-        "from yuxi.modules.knowledge.mcp.references import knowledge_reference_sources\n"
+        "from k_graph_saas.modules.knowledge.mcp.references import knowledge_reference_sources\n"
         "sources = knowledge_reference_sources(payload, tool_name, resource_id)\n"
     )
 

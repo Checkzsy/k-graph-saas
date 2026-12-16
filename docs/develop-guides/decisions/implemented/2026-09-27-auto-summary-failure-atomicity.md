@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/agents/runtime/middlewares/summary.py
+Owner：backend/k_graph_saas/modules/agents/runtime/middlewares/summary.py
 
 ## 问题
 

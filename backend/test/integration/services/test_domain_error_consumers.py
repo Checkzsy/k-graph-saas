@@ -13,16 +13,16 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from test.integration.services.agent_input_fixtures import create_input_schema, drop_input_schema, start_input_run
 
 from test.integration.support.module_audit import isolated_audit_store
-from yuxi.infrastructure.redis import create_arq_redis_pool
-from yuxi.modules.agents.models.inputs import AgentInput
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.identity.models import User
-from yuxi.modules.schedules import service
-from yuxi.modules.schedules.models import ScheduledAgentJob, ScheduledAgentRun
-from yuxi.modules.workspace.models import Project
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.infrastructure.redis import create_arq_redis_pool
+from k_graph_saas.modules.agents.models.inputs import AgentInput
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.schedules import service
+from k_graph_saas.modules.schedules.models import ScheduledAgentJob, ScheduledAgentRun
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio, pytest.mark.self_managed_resources]
 
@@ -150,9 +150,9 @@ _WORKER_SCRIPT = """
 import asyncio
 import os
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.workers.arq import YuxiWorker
-from yuxi.workers.settings import WorkerSettings
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.workers.arq import YuxiWorker
+from k_graph_saas.workers.settings import WorkerSettings
 
 async def startup(ctx):
     "将数据库连接限定到用例自有 Schema。"

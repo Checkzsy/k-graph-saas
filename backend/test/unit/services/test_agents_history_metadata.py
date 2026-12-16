@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from types import SimpleNamespace
-from yuxi.modules.agents.services.public_items import serialize_public_items
+from k_graph_saas.modules.agents.services.public_items import serialize_public_items
 
 
 def test_cooperation_pause_is_distinct_from_cancelled_tool():

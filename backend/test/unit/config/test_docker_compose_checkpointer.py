@@ -115,7 +115,7 @@ def test_worker_healthcheck_uses_arq_health_contract_in_development_and_producti
         "CMD",
         "python",
         "-m",
-        "yuxi.workers.health",
+        "k_graph_saas.workers.health",
     ]
 
 
@@ -123,7 +123,7 @@ def test_worker_healthcheck_uses_arq_health_contract_in_development_and_producti
 def test_worker_starts_owned_entrypoint_in_development_and_production(filename):
     """正式部署必须进入拥有本地任务过滤的 Worker 入口。"""
     compose = load_compose(filename)
-    assert "python -m yuxi.workers.main" in compose["services"]["worker"]["command"]
+    assert "python -m k_graph_saas.workers.main" in compose["services"]["worker"]["command"]
 
 
 def test_arq_dependency_changes_trigger_real_dispatch_regression():

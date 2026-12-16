@@ -151,7 +151,7 @@ perl -pi -e "s/\\\$\\{YUXI_VERSION:-[^}]+\\}/\\\${YUXI_VERSION:-${NEW_VERSION}}/
     "${PROJECT_ROOT}/backend/test/e2e/web-tools.compose.yml"
 
 echo "→ 更新 sandbox runner 与集成测试的默认镜像"
-for sandbox_source in .env.template backend/yuxi/sandbox_runner/settings.py backend/test/integration/sandbox/test_container_sandbox.py; do
+for sandbox_source in .env.template backend/k_graph_saas/sandbox_runner/settings.py backend/test/integration/sandbox/test_container_sandbox.py; do
     perl -pi -e "s/(yuxi-sandbox:)[0-9]+\\.[0-9]+\\.[0-9]+(\\.[a-zA-Z0-9]+)?/\${1}${NEW_VERSION}/g" \
         "${PROJECT_ROOT}/${sandbox_source}"
 done
@@ -160,9 +160,9 @@ done
 # 5. 更新 uv.lock 中的项目版本号
 # -----------------------------------------------------------------------------
 echo "→ 更新 backend/uv.lock"
-# yuxi 包版本
+# k-graph-saas 包版本
 LOCK_VERSION=$(printf '%s' "$NEW_VERSION" | sed -E 's/\.alpha([0-9]+)$/a\1/; s/\.beta([0-9]+)$/b\1/; s/\.rc([0-9]+)$/rc\1/')
-perl -0pi -e "s/(^name = \"yuxi\"\nversion = \")[^\"]+/\${1}${LOCK_VERSION}/m" \
+perl -0pi -e "s/(^name = \"k-graph-saas\"\nversion = \")[^\"]+/\${1}${LOCK_VERSION}/m" \
     "${PROJECT_ROOT}/backend/uv.lock"
 
 # -----------------------------------------------------------------------------

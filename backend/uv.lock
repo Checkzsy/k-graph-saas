@@ -3531,7 +3531,7 @@ wheels = [
 ]
 
 [[package]]
-name = "yuxi"
+name = "k-graph-saas"
 version = "0.8.0b8"
 source = { editable = "." }
 dependencies = [

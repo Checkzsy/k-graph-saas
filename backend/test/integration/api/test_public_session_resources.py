@@ -7,13 +7,13 @@ from sqlalchemy import select
 
 from test.integration.api.helpers import delete_created_threads
 from test.live_api_cleanup import make_test_session_title
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.workspace.filesystem import Workspace
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.workspace.runtime_paths import runtime_workspace_path
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.workspace.runtime_paths import runtime_workspace_path
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

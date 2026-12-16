@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-PACKAGE_ROOT = Path(__file__).resolve().parents[3] / "yuxi"
+PACKAGE_ROOT = Path(__file__).resolve().parents[3] / "k_graph_saas"
 
 
 @pytest.mark.parametrize(
@@ -15,29 +15,29 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[3] / "yuxi"
     [
         (
             "shared/files.py",
-            ("yuxi.infrastructure", "yuxi.modules", "yuxi.storage", "fastapi", "starlette", "subprocess", "tempfile"),
+            ("k_graph_saas.infrastructure", "k_graph_saas.modules", "k_graph_saas.storage", "fastapi", "starlette", "subprocess", "tempfile"),
         ),
         (
             "infrastructure/file_preview.py",
             (
-                "yuxi.modules",
-                "yuxi.storage",
+                "k_graph_saas.modules",
+                "k_graph_saas.storage",
                 "fastapi",
                 "starlette",
                 "subprocess",
                 "tempfile",
-                "yuxi.infrastructure.office_conversion",
+                "k_graph_saas.infrastructure.office_conversion",
             ),
         ),
         (
             "infrastructure/office_conversion.py",
             (
-                "yuxi.modules",
-                "yuxi.storage",
+                "k_graph_saas.modules",
+                "k_graph_saas.storage",
                 "fastapi",
                 "starlette",
-                "yuxi.infrastructure.file_preview",
-                "yuxi.infrastructure.minio",
+                "k_graph_saas.infrastructure.file_preview",
+                "k_graph_saas.infrastructure.minio",
             ),
         ),
     ],
@@ -57,7 +57,7 @@ def test_knowledge_and_artifact_do_not_import_workspace_preview() -> None:
         "modules/knowledge/preview.py",
         "modules/agents/services/artifacts.py",
     ):
-        assert "yuxi.modules.workspace.preview" not in _imports(relative_path)
+        assert "k_graph_saas.modules.workspace.preview" not in _imports(relative_path)
 
 
 def _imports(relative_path: str) -> set[str]:

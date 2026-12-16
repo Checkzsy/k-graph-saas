@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.workspace.services.bindings as svc
-from yuxi.modules.workspace.workdir import Workdir
-from yuxi.shared.errors import DomainError, ResourceNotFoundError
+import k_graph_saas.modules.workspace.services.bindings as svc
+from k_graph_saas.modules.workspace.workdir import Workdir
+from k_graph_saas.shared.errors import DomainError, ResourceNotFoundError
 
 
 def test_workdir_access_resolves_only_scope_relative_paths():

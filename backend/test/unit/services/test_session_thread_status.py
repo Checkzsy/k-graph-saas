@@ -3,29 +3,29 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from yuxi.modules.agents.services import thread_access
+from k_graph_saas.modules.agents.services import thread_access
 from types import SimpleNamespace
 
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-import yuxi.modules.agents.services.threads as thread_service
+import k_graph_saas.modules.agents.services.threads as thread_service
 from test.support.sqlite import create_utc_sqlite_engine
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.sessions import UNVIEWED_RUN_MARKER, SessionRepository
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services.threads import (
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.sessions import UNVIEWED_RUN_MARKER, SessionRepository
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services.threads import (
     archive_thread,
     get_session_resource,
     list_session_page,
     mark_thread_viewed,
 )
-from yuxi.modules.workspace.models import Project
-from yuxi.shared.errors import DomainError, ResourceNotFoundError, StateConflictError
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.shared.errors import DomainError, ResourceNotFoundError, StateConflictError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.unit]
 SCOPE = ActorScope(uid="user-1", app_id=None)

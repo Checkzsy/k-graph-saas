@@ -101,7 +101,7 @@ async def test_items_page_bounds_database_rows_and_splits_one_message(test_clien
     """隐藏审计不计入页，同一消息的公开调用按索引跨页且数据库只返回有限行。"""
     from sqlalchemy import event
     from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
-    from yuxi.modules.agents.repositories.public_items import PublicItemRepository
+    from k_graph_saas.modules.agents.repositories.public_items import PublicItemRepository
 
     created = await test_client.post(
         "/api/v1/agents/sessions",

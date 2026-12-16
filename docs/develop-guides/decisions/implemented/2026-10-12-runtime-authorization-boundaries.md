@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/modules/agents/runtime/middlewares/authorization.py
+Owner：backend/k_graph_saas/modules/agents/runtime/middlewares/authorization.py
 
 ## 问题
 

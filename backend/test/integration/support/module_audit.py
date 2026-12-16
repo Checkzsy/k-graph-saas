@@ -10,10 +10,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.infrastructure.redis import close_async_redis_client, get_async_redis_client
-from yuxi.migrations.schema import create_business_tables, create_knowledge_tables
-from yuxi.modules.knowledge.models import KnowledgeBase
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.infrastructure.redis import close_async_redis_client, get_async_redis_client
+from k_graph_saas.migrations.schema import create_business_tables, create_knowledge_tables
+from k_graph_saas.modules.knowledge.models import KnowledgeBase
 
 
 @asynccontextmanager

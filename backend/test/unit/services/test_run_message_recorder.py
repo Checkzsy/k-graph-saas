@@ -8,9 +8,9 @@ import pytest
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
-import yuxi.modules.agents.services.message_recorder as service
-from yuxi.modules.agents.services.message_recorder import RunMessageRecorder
-from yuxi.modules.agents.services.openai_events import OpenAIEventAdapter
+import k_graph_saas.modules.agents.services.message_recorder as service
+from k_graph_saas.modules.agents.services.message_recorder import RunMessageRecorder
+from k_graph_saas.modules.agents.services.openai_events import OpenAIEventAdapter
 
 
 @pytest.fixture

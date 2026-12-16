@@ -23,7 +23,7 @@ from test.e2e.e2e_helpers import (
     register_replay_provider as _provider,
     wait_for_terminal_turn as _turn,
 )
-from yuxi.modules.workspace.paths import user_workspace_dir
+from k_graph_saas.modules.workspace.paths import user_workspace_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(240)]
 

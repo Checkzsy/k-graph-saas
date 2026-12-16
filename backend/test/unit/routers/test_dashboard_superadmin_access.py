@@ -8,20 +8,20 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from test.support.sqlite import create_utc_sqlite_engine
 
-from yuxi.api.routers.dashboard import (
+from k_graph_saas.api.routers.dashboard import (
     dashboard,
     get_all_sessions,
     get_session_detail,
     get_tool_call_stats,
     get_user_activity_stats,
 )
-from yuxi.api.dependencies.auth import get_superadmin_user
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.infrastructure.postgres.base import Base
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.identity.models import Department, User
-from yuxi.modules.agents.models.messages import Message
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.api.dependencies.auth import get_superadmin_user
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.infrastructure.postgres.base import Base
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.identity.models import Department, User
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.shared.datetime import utc_now
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.unit]
 

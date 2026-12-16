@@ -7,18 +7,18 @@ import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.modules.agents.models.inputs import AgentInput
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.input_messages import build_chat_input_message, serialize_input_message
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services.threads import archive_thread
-from yuxi.modules.identity.models import User
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.workspace.services.projects import delete_project_view
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import DomainError, StateConflictError
+from k_graph_saas.modules.agents.models.inputs import AgentInput
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message, serialize_input_message
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services.threads import archive_thread
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.workspace.services.projects import delete_project_view
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import DomainError, StateConflictError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

@@ -241,15 +241,15 @@ def skip_if_external_quota(payload: object) -> None:
 
 async def wait_model_provider_cache() -> None:
     """等待新测试供应商的跨进程缓存传播；不替代模型执行与持久结果验证。"""
-    from yuxi.modules.models.providers.cache import _CACHE_TTL_SECONDS
+    from k_graph_saas.modules.models.providers.cache import _CACHE_TTL_SECONDS
 
     await asyncio.sleep(_CACHE_TTL_SECONDS + 0.1)
 
 
 async def cleanup_uploaded_chat_attachment(uid: str, file_id: str) -> None:
     """删除测试上传附件的临时对象与 workspace 副本。"""
-    from yuxi.infrastructure.minio import get_minio_client
-    from yuxi.modules.workspace.filesystem import Workspace
+    from k_graph_saas.infrastructure.minio import get_minio_client
+    from k_graph_saas.modules.workspace.filesystem import Workspace
 
     minio = get_minio_client()
     prefix = f"tmp/chat_attachments/{uid}/{file_id}"

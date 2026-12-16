@@ -7,10 +7,10 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
-from yuxi.modules.models.chat import load_chat_model
-from yuxi.modules.models.utils import parse_assistant_message_body
-from yuxi.modules.models.providers.cache import ModelInfo
-from yuxi.modules.agents.services.openai_events import OpenAIEventAdapter
+from k_graph_saas.modules.models.chat import load_chat_model
+from k_graph_saas.modules.models.utils import parse_assistant_message_body
+from k_graph_saas.modules.models.providers.cache import ModelInfo
+from k_graph_saas.modules.agents.services.openai_events import OpenAIEventAdapter
 
 REASONING = " First\nthen check. "
 TOOL = {"type": "function", "function": {"name": "inspect_code", "parameters": {"type": "object", "properties": {}}}}
@@ -92,7 +92,7 @@ def make_model(monkeypatch, provider, field="reasoning_content", *, enabled=True
         return httpx.Response(200, json={**base, "choices": [{"index": 0, "message": message, "finish_reason": finish}]})
 
     info = ModelInfo(provider, "test", "chat", "Test", "test-key", "https://example.com/v1", "openai")
-    monkeypatch.setattr("yuxi.modules.models.chat.model_cache.get_model_info", lambda _: info)
+    monkeypatch.setattr("k_graph_saas.modules.models.chat.model_cache.get_model_info", lambda _: info)
     transport = httpx.MockTransport(respond)
     model = load_chat_model(
         info.spec,

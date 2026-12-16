@@ -22,8 +22,8 @@ from test.e2e.e2e_helpers import (
     wait_for_terminal_turn as _turn,
 )
 from test.live_api_cleanup import make_test_session_title
-from yuxi.infrastructure.runtime_settings import get_skill_projection_dir
-from yuxi.modules.workspace.paths import workspace_uid_dirname
+from k_graph_saas.infrastructure.runtime_settings import get_skill_projection_dir
+from k_graph_saas.modules.workspace.paths import workspace_uid_dirname
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.e2e, pytest.mark.slow, pytest.mark.timeout(240)]
 

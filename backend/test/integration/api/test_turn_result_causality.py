@@ -7,12 +7,12 @@ import uuid
 import asyncpg
 import pytest
 
-from yuxi.infrastructure.postgres.models import load_models
+from k_graph_saas.infrastructure.postgres.models import load_models
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from test.live_api_cleanup import make_test_session_title
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services.turns import get_turn_snapshot
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services.turns import get_turn_snapshot
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

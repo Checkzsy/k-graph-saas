@@ -46,16 +46,16 @@ seed:
 ######################
 
 format:
-	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff format yuxi
-	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check yuxi --fix
-	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check --select I yuxi --fix
+	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff format k_graph_saas
+	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check k_graph_saas --fix
+	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check --select I k_graph_saas --fix
 	cd frontend && pnpm run format
 	cd frontend && pnpm run lint
 
 # 只检查不修改，供提交前与 CI 使用（与 ruff.yml 的命令保持一致）
 lint:
-	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check yuxi
-	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check --select I yuxi
+	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check k_graph_saas
+	cd backend && UV_PYTHON=$(BACKEND_PYTHON) uv run ruff check --select I k_graph_saas
 	cd frontend && pnpm run lint:check
 
 # 后端单元测试（不依赖 docker 服务）；integration/e2e 需在容器环境运行
@@ -68,7 +68,7 @@ verify-trust:
 
 audit-dependencies:
 	cd backend && uv audit --locked --no-dev
-	cd packages/yuxi-cli && npm audit --audit-level=high --omit=dev
+	cd packages/k-graph-saas-cli && npm audit --audit-level=high --omit=dev
 	cd frontend && pnpm audit --audit-level=high --prod
 	cd docs && pnpm audit --audit-level=high --prod
 	@if uv audit --script scripts/ci/dependency-audit-fixtures/vulnerable.py > /tmp/yuxi-python-audit-negative.log 2>&1; then echo "Expected the vulnerable Python fixture to fail"; exit 1; fi

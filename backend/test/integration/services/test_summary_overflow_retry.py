@@ -13,7 +13,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_openai import ChatOpenAI
 
 from test.integration.support.module_audit import serve_http
-from yuxi.modules.agents.runtime.middlewares.summary import YuxiSummarizationMiddleware
+from k_graph_saas.modules.agents.runtime.middlewares.summary import YuxiSummarizationMiddleware
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

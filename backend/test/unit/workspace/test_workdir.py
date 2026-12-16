@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from yuxi.modules.workspace import filesystem as workspace_filesystem_module
-from yuxi.modules.workspace.workdir import Workdir
+from k_graph_saas.modules.workspace import filesystem as workspace_filesystem_module
+from k_graph_saas.modules.workspace.workdir import Workdir
 
 
 def test_open_existing_returns_workdir_capability(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -107,7 +107,7 @@ async def test_directory_copy_never_removes_existing_destination(workdir, tmp_pa
     """失败或取消发生在目标已存在时，保留其他操作拥有的文件。"""
     import asyncio
     import threading
-    from yuxi.modules.workspace.filesystem import Workspace
+    from k_graph_saas.modules.workspace.filesystem import Workspace
 
     source = tmp_path / "parsed"
     source.mkdir()

@@ -8,12 +8,12 @@ from zipfile import ZipFile
 import pytest
 from sqlalchemy import select
 
-from yuxi.infrastructure.runtime_settings import get_skill_data_dir
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.modules.agents.services.definitions import create_agent_definition
-from yuxi.modules.extensions.mcp.models import MCPServer
-from yuxi.modules.extensions.skills.models import Skill
-from yuxi.modules.identity.models import User
+from k_graph_saas.infrastructure.runtime_settings import get_skill_data_dir
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.modules.agents.services.definitions import create_agent_definition
+from k_graph_saas.modules.extensions.mcp.models import MCPServer
+from k_graph_saas.modules.extensions.skills.models import Skill
+from k_graph_saas.modules.identity.models import User
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

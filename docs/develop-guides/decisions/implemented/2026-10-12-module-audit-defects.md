@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/knowledge/repositories/bases.py
+Owner：backend/k_graph_saas/modules/knowledge/repositories/bases.py
 
 ## 问题
 

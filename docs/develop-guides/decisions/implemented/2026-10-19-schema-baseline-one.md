@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/migrations/main.py
+Owner：backend/k_graph_saas/migrations/main.py
 
 ## 问题
 

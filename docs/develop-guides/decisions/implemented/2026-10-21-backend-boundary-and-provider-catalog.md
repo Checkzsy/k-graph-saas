@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/infrastructure/postgres/models.py
+Owner：backend/k_graph_saas/infrastructure/postgres/models.py
 
 ## 问题
 

@@ -11,23 +11,23 @@ from sqlalchemy import func, select
 from test.integration.services.agent_input_fixtures import SCOPE
 from test.integration.services.agent_input_fixtures import send_input as _send
 from test.integration.services.agent_input_fixtures import start_input_run as _start
-from yuxi.infrastructure.minio import get_minio_client
-from yuxi.modules.agents.models.attachments import AgentAttachment
-from yuxi.modules.agents.models.inputs import AgentInput, AgentInputReceipt
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.repositories.attachments import AttachmentRepository
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.agents.services import attachments, inputs, runs, scheduler, threads
-from yuxi.modules.agents.input_messages import build_chat_input_message
-from yuxi.modules.workspace.filesystem import Workspace
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.workspace.paths import ensure_user_workspace
-from yuxi.modules.workspace.repositories.projects import ProjectRepository
-from yuxi.modules.workspace.services.bindings import resolve_session_workdir_binding
-from yuxi.modules.workspace.workdir import Workdir
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import DomainError, InvalidInputError, StateConflictError
+from k_graph_saas.infrastructure.minio import get_minio_client
+from k_graph_saas.modules.agents.models.attachments import AgentAttachment
+from k_graph_saas.modules.agents.models.inputs import AgentInput, AgentInputReceipt
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.repositories.attachments import AttachmentRepository
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.agents.services import attachments, inputs, runs, scheduler, threads
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message
+from k_graph_saas.modules.workspace.filesystem import Workspace
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.workspace.paths import ensure_user_workspace
+from k_graph_saas.modules.workspace.repositories.projects import ProjectRepository
+from k_graph_saas.modules.workspace.services.bindings import resolve_session_workdir_binding
+from k_graph_saas.modules.workspace.workdir import Workdir
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import DomainError, InvalidInputError, StateConflictError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 pytest_plugins = ["test.integration.services.agent_input_fixtures"]
@@ -84,7 +84,7 @@ async def test_multi_message_files_bind_last_projection_and_receipt_stays_unchan
     """提交级附件只挂末条消息，消费不修改接收回执。"""
     from sqlalchemy.exc import IntegrityError
 
-    from yuxi.modules.agents.models.messages import Message
+    from k_graph_saas.modules.agents.models.messages import Message
 
     factory, upload, submit, workdir = files_env
     first, second = await upload("first.txt"), await upload("second.txt")
@@ -179,7 +179,7 @@ async def test_unready_steer_head_blocks_later_ready_inputs(files_env, monkeypat
 
 async def test_steer_batch_anchors_each_input_and_rolls_back_all_projections(files_env):
     """合批仍逐 Input 锚定；回滚后所有消息和附件关联都未消费。"""
-    from yuxi.modules.agents.models.messages import Message
+    from k_graph_saas.modules.agents.models.messages import Message
 
     factory, upload, _, _ = files_env
     files = [await upload("A.txt"), await upload("C.txt")]
@@ -486,7 +486,7 @@ async def test_attachment_delete_guards_and_failed_commit_preserve_formal_bytes(
     """待消费、执行中和事务失败均不能删除正式文件，成功才删除关系与字节。"""
     from unittest.mock import AsyncMock
 
-    from yuxi.modules.agents.models.turns import AgentTurn
+    from k_graph_saas.modules.agents.models.turns import AgentTurn
 
     factory, upload, submit, workdir = files_env
     file = await upload()

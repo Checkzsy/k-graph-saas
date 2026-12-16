@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from yuxi.modules.agents.services import thread_access
+from k_graph_saas.modules.agents.services import thread_access
 from types import SimpleNamespace
 
 import pytest
 
-import yuxi.modules.agents.services.compression as service
-from yuxi.modules.agents.runtime.context import BaseContext
-from yuxi.shared.errors import DomainError, ResourceNotFoundError, StateConflictError
+import k_graph_saas.modules.agents.services.compression as service
+from k_graph_saas.modules.agents.runtime.context import BaseContext
+from k_graph_saas.shared.errors import DomainError, ResourceNotFoundError, StateConflictError
 
 _Context = BaseContext
 

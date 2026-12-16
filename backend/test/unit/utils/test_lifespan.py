@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 
-import yuxi.api.lifespan as lifespan_module
-import yuxi.bootstrap.api as api_bootstrap
+import k_graph_saas.api.lifespan as lifespan_module
+import k_graph_saas.bootstrap.api as api_bootstrap
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.unit]
 
@@ -135,7 +135,7 @@ async def test_disabled_knowledge_does_not_initialize_existing_backends(monkeypa
     """关闭部署跳过已有知识库连接，但仍完成其余必需组件装配。"""
     from types import SimpleNamespace
 
-    from yuxi.modules.system.services import options
+    from k_graph_saas.modules.system.services import options
 
     initialized = []
 

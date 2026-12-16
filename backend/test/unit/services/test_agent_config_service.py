@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from yuxi.modules.agents.runtime.context import BaseContext
-import yuxi.modules.agents.services.configuration as agent_config_service
+from k_graph_saas.modules.agents.runtime.context import BaseContext
+import k_graph_saas.modules.agents.services.configuration as agent_config_service
 
 pytestmark = pytest.mark.unit
 

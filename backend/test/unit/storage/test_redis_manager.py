@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-import yuxi.infrastructure.redis.manager as redis_manager
-from yuxi.infrastructure.redis import RedisConfig
+import k_graph_saas.infrastructure.redis.manager as redis_manager
+from k_graph_saas.infrastructure.redis import RedisConfig
 
 pytestmark = pytest.mark.unit
 

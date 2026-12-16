@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：feature
-Owner：backend/yuxi/modules/agents/runtime/sandbox/provider.py
+Owner：backend/k_graph_saas/modules/agents/runtime/sandbox/provider.py
 
 ## 问题
 
@@ -16,7 +16,7 @@ Owner：backend/yuxi/modules/agents/runtime/sandbox/provider.py
 
 Cube 的 Compose 变量从 `${...:?}` 改为默认空值，以便同一份 Compose 选择两种后端；缺失节点变量仍由 `app-init` 的 `validate_sandbox_configuration()` 在 api/worker 启动前拒绝，不会静默使用 localhost。
 
-Container 模式由 `yuxi/sandbox_runner` 提供独立 HTTP 服务，只有它挂载 Docker/Podman socket 和宿主数据目录。API/worker 通过 Bearer token 调用 `POST /v1/runs/{run_id}/exec`、`POST .../exec/{command_id}/cancel`、`DELETE /v1/runs/{run_id}`、`GET /v1/runs` 和 `GET /v1/stats`。容器只由 exec 内部懒创建。`GET /healthz` 公开只读就绪状态；其余接口未认证返回 401。
+Container 模式由 `k_graph_saas/sandbox_runner` 提供独立 HTTP 服务，只有它挂载 Docker/Podman socket 和宿主数据目录。API/worker 通过 Bearer token 调用 `POST /v1/runs/{run_id}/exec`、`POST .../exec/{command_id}/cancel`、`DELETE /v1/runs/{run_id}`、`GET /v1/runs` 和 `GET /v1/stats`。容器只由 exec 内部懒创建。`GET /healthz` 公开只读就绪状态；其余接口未认证返回 401。
 
 容器按 Run 懒创建，确定性名称与 label 绑定部署 scope、`uid`、`run_id`、attempt owner 和 Workdir。Run 内复用，终态、取消、失败、lease 失效和 retry cleanup 删除；所有终态（包括 yielded）由统一的 `complete_run_runtime_cleanup` 保持持久清理责任，worker `maintain` 按 label 与 `agent_runs` 对账，最大存活时间只由 runner 兜底。清理及配置责任由[运行环境收敛决策](2026-10-23-sandbox-runtime-convergence.md)拥有。创建和删除幂等；标签不匹配返回 409。部署 scope、命令身份保留与对账快照的取舍见[清理边界决策](2026-10-23-container-sandbox-cleanup-boundaries.md)。
 

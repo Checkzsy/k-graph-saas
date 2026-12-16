@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：bug-fix
-Owner：backend/yuxi/modules/extensions/mcp/oauth_service.py
+Owner：backend/k_graph_saas/modules/extensions/mcp/oauth_service.py
 
 ## 问题
 

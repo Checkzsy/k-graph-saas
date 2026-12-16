@@ -23,27 +23,27 @@ from test.integration.services.agent_input_fixtures import (
 from test.integration.services.agent_input_fixtures import (
     start_input_run as _start,
 )
-from yuxi.modules.agents.services.run_lifecycle import settle_run
-from yuxi.api.dependencies.auth import get_db
-from yuxi.api.errors import domain_error_handler
-from yuxi.api.routers.public_v1.agents.auth import require_public_context
-from yuxi.api.routers.public_v1.agents.events import router
-from yuxi.api.routers.public_v1.agents.turns import router as turns_router
-from yuxi.modules.agents.input_messages import build_chat_input_message, serialize_input_message
-from yuxi.modules.agents.models.definitions import Agent
-from yuxi.modules.agents.models.inputs import AgentInput, AgentInputReceipt
-from yuxi.modules.agents.models.messages import Message
-from yuxi.modules.agents.models.runs import AgentRun
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.agents.models.turns import AgentTurn
-from yuxi.modules.agents.repositories.input import AgentInputRepository
-from yuxi.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
-from yuxi.modules.agents.repositories.runs import AgentRunRepository
-from yuxi.modules.agents.repositories.sessions import SessionRepository
-from yuxi.modules.agents.scope import ActorScope
-from yuxi.modules.agents.services import checkpoint_messages as messages
-from yuxi.modules.agents.services import input_config, inputs, runs, scheduler, threads, turns
-from yuxi.shared.errors import DomainError, StateConflictError
+from k_graph_saas.modules.agents.services.run_lifecycle import settle_run
+from k_graph_saas.api.dependencies.auth import get_db
+from k_graph_saas.api.errors import domain_error_handler
+from k_graph_saas.api.routers.public_v1.agents.auth import require_public_context
+from k_graph_saas.api.routers.public_v1.agents.events import router
+from k_graph_saas.api.routers.public_v1.agents.turns import router as turns_router
+from k_graph_saas.modules.agents.input_messages import build_chat_input_message, serialize_input_message
+from k_graph_saas.modules.agents.models.definitions import Agent
+from k_graph_saas.modules.agents.models.inputs import AgentInput, AgentInputReceipt
+from k_graph_saas.modules.agents.models.messages import Message
+from k_graph_saas.modules.agents.models.runs import AgentRun
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.agents.models.turns import AgentTurn
+from k_graph_saas.modules.agents.repositories.input import AgentInputRepository
+from k_graph_saas.modules.agents.repositories.input_receipt import AgentInputReceiptRepository
+from k_graph_saas.modules.agents.repositories.runs import AgentRunRepository
+from k_graph_saas.modules.agents.repositories.sessions import SessionRepository
+from k_graph_saas.modules.agents.scope import ActorScope
+from k_graph_saas.modules.agents.services import checkpoint_messages as messages
+from k_graph_saas.modules.agents.services import input_config, inputs, runs, scheduler, threads, turns
+from k_graph_saas.shared.errors import DomainError, StateConflictError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 pytest_plugins = ["test.integration.services.agent_input_fixtures"]
@@ -412,7 +412,7 @@ async def test_safe_handoff_consumes_batch_in_same_turn_with_current_config(sess
 
 async def test_steer_successor_waits_for_durable_runtime_cleanup(sessions, monkeypatch, tmp_path):
     """提前补投不能越过旧环境；清理失败保留责任，恢复后才能领取。"""
-    from yuxi.modules.agents.services import run_lifecycle
+    from k_graph_saas.modules.agents.services import run_lifecycle
 
     current = await _start(sessions)
     await _send(sessions, "steer-after-runtime")
@@ -513,9 +513,9 @@ async def test_steer_before_first_model_is_saved_as_yielded_not_failed(sessions,
     """模型前让位允许无输出；提交前取消批次则继续原 Run 而非失败。"""
     from langchain.messages import AIMessage
 
-    from yuxi.modules.agents.repositories.model_audit import ModelMessageAuditRepository
-    from yuxi.modules.agents.runtime.middlewares.steer import SteerMiddleware
-    from yuxi.shared.datetime import utc_now
+    from k_graph_saas.modules.agents.repositories.model_audit import ModelMessageAuditRepository
+    from k_graph_saas.modules.agents.runtime.middlewares.steer import SteerMiddleware
+    from k_graph_saas.shared.datetime import utc_now
 
     current = await _start(sessions)
     steer = await _send(sessions, "S3")
@@ -523,8 +523,8 @@ async def test_steer_before_first_model_is_saved_as_yielded_not_failed(sessions,
     jumped = await SteerMiddleware().abefore_model({}, SimpleNamespace(context=context))
     assert jumped == {"jump_to": "end"} and context.steer_before_model
     if unready_tail:
-        from yuxi.modules.agents.models.attachments import AgentAttachment
-        from yuxi.shared.datetime import utc_now
+        from k_graph_saas.modules.agents.models.attachments import AgentAttachment
+        from k_graph_saas.shared.datetime import utc_now
 
         tail = await _send(sessions, "S4 preparing")
         async with sessions() as db:
@@ -630,13 +630,13 @@ async def test_cancelled_steer_continuation_preserves_wire_ids_and_audit_order(s
     from langchain.messages import AIMessage
 
     from test.support.agent_stream_fixtures import native
-    from yuxi.modules.agents.input_messages import restore_chat_input_message
-    from yuxi.modules.agents.repositories.model_audit import ModelMessageAuditRepository
-    from yuxi.modules.agents.runtime.base import GraphExecutionResult
-    from yuxi.modules.agents.runtime.context import BaseContext
-    from yuxi.modules.agents.runtime.middlewares.steer import SteerMiddleware
-    from yuxi.modules.agents.services import execution
-    from yuxi.modules.agents.services.tracing import LangfuseRunContext
+    from k_graph_saas.modules.agents.input_messages import restore_chat_input_message
+    from k_graph_saas.modules.agents.repositories.model_audit import ModelMessageAuditRepository
+    from k_graph_saas.modules.agents.runtime.base import GraphExecutionResult
+    from k_graph_saas.modules.agents.runtime.context import BaseContext
+    from k_graph_saas.modules.agents.runtime.middlewares.steer import SteerMiddleware
+    from k_graph_saas.modules.agents.services import execution
+    from k_graph_saas.modules.agents.services.tracing import LangfuseRunContext
 
     current = await _start(sessions)
     steer = await _send(sessions, "wire-steer")

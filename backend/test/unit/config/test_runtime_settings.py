@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from yuxi.infrastructure.runtime_settings import (
+from k_graph_saas.infrastructure.runtime_settings import (
     get_int_env,
     get_public_url,
     get_runtime_dir,

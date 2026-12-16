@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：simplification
-Owner：backend/yuxi/modules/models/providers/builtin.py
+Owner：backend/k_graph_saas/modules/models/providers/builtin.py
 
 ## 问题
 
@@ -10,7 +10,7 @@ SiliconFlow（`siliconflow-cn`、`siliconflow`）返回的 usage_metadata 与真
 
 ## 决策
 
-分类常量迁至 `yuxi/modules/models/providers/builtin.py` 的 `USAGE_UNTRUSTED_PROVIDER_IDS`，与 provider 目录同处维护并说明移除条件；`token_usage.py` 只消费该分类。观测语义不变：不可信 provider 的模型调用计入 `model_call_count` 与 `usage_unavailable_call_count`，不累计 usage 细分，历史 checkpoint 中的既有分桶在读取时继续剔除。
+分类常量迁至 `k_graph_saas/modules/models/providers/builtin.py` 的 `USAGE_UNTRUSTED_PROVIDER_IDS`，与 provider 目录同处维护并说明移除条件；`token_usage.py` 只消费该分类。观测语义不变：不可信 provider 的模型调用计入 `model_call_count` 与 `usage_unavailable_call_count`，不累计 usage 细分，历史 checkpoint 中的既有分桶在读取时继续剔除。
 
 ### 实现方案
 

@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/modules/agents/models/sessions.py
+Owner：backend/k_graph_saas/modules/agents/models/sessions.py
 
 ## 问题
 

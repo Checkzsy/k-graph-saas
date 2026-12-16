@@ -66,7 +66,7 @@ services:
     working_dir: /app
     user: "1000:1000"
     volumes:
-      - ./backend/yuxi:/app/yuxi
+      - ./backend/k_graph_saas:/app/k_graph_saas
       - type: bind
         source: ${YUXI_STATE_DIR:-./docker/volumes}/yuxi/threads
         target: /app/user-data
@@ -98,7 +98,7 @@ services:
       LANGGRAPH_POSTGRES_POOL_TIMEOUT_SECONDS: ${API_LANGGRAPH_POSTGRES_POOL_TIMEOUT_SECONDS:-30}
       REDIS_MAX_CONNECTIONS: ${API_REDIS_MAX_CONNECTIONS:-256}
     # endregion api_envs
-    command: uv run --no-sync --no-dev uvicorn yuxi.api.main:app --no-access-log --host 0.0.0.0 --port 5050 --timeout-graceful-shutdown 5
+    command: uv run --no-sync --no-dev uvicorn k_graph_saas.api.main:app --no-access-log --host 0.0.0.0 --port 5050 --timeout-graceful-shutdown 5
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:5050/api/system/ready || exit 1"]
@@ -126,7 +126,7 @@ services:
     working_dir: /app
     user: "1000:1000"
     volumes:
-      - ./backend/yuxi:/app/yuxi
+      - ./backend/k_graph_saas:/app/k_graph_saas
       - type: bind
         source: ${YUXI_STATE_DIR:-./docker/volumes}/yuxi/threads
         target: /app/user-data
@@ -157,10 +157,10 @@ services:
       POSTGRES_POOL_TIMEOUT_SECONDS: ${WORKER_POSTGRES_POOL_TIMEOUT_SECONDS:-30}
       LANGGRAPH_POSTGRES_POOL_SIZE: ${WORKER_LANGGRAPH_POSTGRES_POOL_SIZE:-120}
       LANGGRAPH_POSTGRES_POOL_TIMEOUT_SECONDS: ${WORKER_LANGGRAPH_POSTGRES_POOL_TIMEOUT_SECONDS:-30}
-    command: uv run --no-sync --no-dev python -m yuxi.workers.main
+    command: uv run --no-sync --no-dev python -m k_graph_saas.workers.main
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-m", "yuxi.workers.health"]
+      test: ["CMD", "python", "-m", "k_graph_saas.workers.health"]
       interval: 10s
       timeout: 10s
       retries: 6
@@ -185,14 +185,14 @@ services:
     working_dir: /app
     volumes:
       - ${YUXI_STATE_DIR:-./docker/volumes}/yuxi/skill-sources:/app/skill-sources
-      - ./backend/yuxi:/app/yuxi:ro
+      - ./backend/k_graph_saas:/app/k_graph_saas:ro
     networks:
       - app-network
     env_file:
       - ${YUXI_ENV_FILE:-.env}
     environment:
       <<: *api-worker-env
-    command: uv run --no-sync --no-dev python -m yuxi.bootstrap.app
+    command: uv run --no-sync --no-dev python -m k_graph_saas.bootstrap.app
     restart: "no"
     depends_on:
       storage-init:
@@ -223,7 +223,7 @@ services:
     # Docker socket 等价于宿主 root；只允许这个专用进程持有。
     user: "0:0"
     volumes:
-      - ./backend/yuxi:/app/yuxi
+      - ./backend/k_graph_saas:/app/k_graph_saas
       - /var/run/docker.sock:/var/run/docker.sock
       - type: bind
         source: ${YUXI_STATE_DIR:-./docker/volumes}/yuxi/threads
@@ -254,7 +254,7 @@ services:
       SANDBOX_CONTAINER_GID: ${SANDBOX_CONTAINER_GID:-1000}
       NO_PROXY: localhost,127.0.0.1
       no_proxy: localhost,127.0.0.1
-    command: uv run --no-sync --no-dev uvicorn yuxi.sandbox_runner.main:app --host 0.0.0.0 --port 8090 --no-access-log
+    command: uv run --no-sync --no-dev uvicorn k_graph_saas.sandbox_runner.main:app --host 0.0.0.0 --port 8090 --no-access-log
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8090/healthz || exit 1"]

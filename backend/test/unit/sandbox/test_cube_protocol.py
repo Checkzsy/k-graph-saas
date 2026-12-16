@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from yuxi.modules.agents.runtime.sandbox.cube import _CANCEL_SCRIPT, MAX_FRAME_BYTES, connect_events
+from k_graph_saas.modules.agents.runtime.sandbox.cube import _CANCEL_SCRIPT, MAX_FRAME_BYTES, connect_events
 
 
 def frame(payload, flags=0):

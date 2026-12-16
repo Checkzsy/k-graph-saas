@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.workers import background_jobs
+from k_graph_saas.workers import background_jobs
 
 
 @pytest.mark.asyncio

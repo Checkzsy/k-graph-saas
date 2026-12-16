@@ -11,10 +11,10 @@ import pytest
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from yuxi.modules.extensions.skills import projection as projection_service
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.extensions.skills.models import Skill
-from yuxi.modules.identity.models import User
+from k_graph_saas.modules.extensions.skills import projection as projection_service
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.extensions.skills.models import Skill
+from k_graph_saas.modules.identity.models import User
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

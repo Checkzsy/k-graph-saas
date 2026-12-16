@@ -1,7 +1,7 @@
 [project]
-name = "yuxi"
+name = "k-graph-saas"
 version = "0.8.0.beta8"
-description = "Yuxi 智能知识库与知识图谱平台核心后端包"
+description = "k-graph-saas 智能知识库与知识图谱平台核心后端包"
 readme = "README.md"
 license = { text = "MIT" }
 classifiers = [
@@ -133,4 +133,4 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["yuxi*"]
+include = ["k_graph_saas*"]

@@ -100,7 +100,7 @@ metadata 可以定义展示名称、说明、控件类型、选项和角色权�
 
 ```python
 from dataclasses import dataclass, field
-from yuxi.modules.agents.runtime import BaseContext
+from k_graph_saas.modules.agents.runtime import BaseContext
 
 @dataclass(kw_only=True)
 class MyAgentContext(BaseContext):

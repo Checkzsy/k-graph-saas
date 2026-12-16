@@ -15,17 +15,17 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema, scoped_manager
-from yuxi.api.dependencies.knowledge import require_knowledge_base_read
-from yuxi.api.errors import domain_error_handler
-from yuxi.api.routers.knowledge import graphs as router
-from yuxi.infrastructure.neo4j import safe_neo4j_label
-from yuxi.migrations.schema import create_knowledge_tables
-from yuxi.modules.knowledge.graphs import service as graph_service
-from yuxi.modules.knowledge.graphs.extractors import normalize_extraction_result
-from yuxi.modules.knowledge.graphs.service import KnowledgeGraphService
-from yuxi.modules.knowledge.models import KnowledgeChunk
-from yuxi.modules.knowledge.repositories import graphs, projections
-from yuxi.shared.errors import DomainError
+from k_graph_saas.api.dependencies.knowledge import require_knowledge_base_read
+from k_graph_saas.api.errors import domain_error_handler
+from k_graph_saas.api.routers.knowledge import graphs as router
+from k_graph_saas.infrastructure.neo4j import safe_neo4j_label
+from k_graph_saas.migrations.schema import create_knowledge_tables
+from k_graph_saas.modules.knowledge.graphs import service as graph_service
+from k_graph_saas.modules.knowledge.graphs.extractors import normalize_extraction_result
+from k_graph_saas.modules.knowledge.graphs.service import KnowledgeGraphService
+from k_graph_saas.modules.knowledge.models import KnowledgeChunk
+from k_graph_saas.modules.knowledge.repositories import graphs, projections
+from k_graph_saas.shared.errors import DomainError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

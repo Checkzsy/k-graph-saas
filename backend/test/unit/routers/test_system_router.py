@@ -6,15 +6,15 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import yuxi.api.routers.system as system_router
-from yuxi.api.dependencies.auth import get_db, get_superadmin_user
-from yuxi.api.routers.system import system
+import k_graph_saas.api.routers.system as system_router
+from k_graph_saas.api.dependencies.auth import get_db, get_superadmin_user
+from k_graph_saas.api.routers.system import system
 
 pytestmark = pytest.mark.unit
 
 
 def test_discovery_endpoint_is_public(monkeypatch):
-    monkeypatch.setattr("yuxi.api.routers.system.get_version", lambda: "0.7.1.dev0")
+    monkeypatch.setattr("k_graph_saas.api.routers.system.get_version", lambda: "0.7.1.dev0")
 
     app = FastAPI()
     app.include_router(system, prefix="/api")
@@ -89,7 +89,7 @@ async def test_brand_info_uses_packaged_template_outside_project_directory(monke
 @pytest.mark.asyncio
 async def test_web_provider_guard_normalizes_before_lookup(monkeypatch):
     """带空白的默认供应商不能绕过凭据检查。"""
-    from yuxi.modules.extensions.options import WEB_PROVIDER_OPTIONS
+    from k_graph_saas.modules.extensions.options import WEB_PROVIDER_OPTIONS
 
     class FakeOption:
         def __init__(self, key: str):

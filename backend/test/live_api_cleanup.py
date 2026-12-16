@@ -11,8 +11,8 @@ from pathlib import PurePosixPath
 
 import asyncpg
 import httpx
-from yuxi.modules.workspace.paths import normalize_workdir_path, user_workdir_host_dir
-from yuxi.modules.agents.models.runs import AGENT_RUN_TERMINAL_STATUSES
+from k_graph_saas.modules.workspace.paths import normalize_workdir_path, user_workdir_host_dir
+from k_graph_saas.modules.agents.models.runs import AGENT_RUN_TERMINAL_STATUSES
 from test.support.postgres import postgres_dsn
 
 TEST_RESOURCE_PREFIX = "YUXI_TEST_"

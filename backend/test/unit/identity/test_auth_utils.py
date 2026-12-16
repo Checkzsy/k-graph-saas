@@ -6,9 +6,9 @@ from datetime import timedelta
 
 import jwt
 import pytest
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.shared.datetime import utc_now
 
-from yuxi.modules.identity.security import JWT_ALGORITHM, JWT_AUDIENCE, AuthUtils
+from k_graph_saas.modules.identity.security import JWT_ALGORITHM, JWT_AUDIENCE, AuthUtils
 
 JWT_ISSUER_PREFIX = "yuxi-know:"
 

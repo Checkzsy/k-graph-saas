@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.modules.agents.receipts import control_intent_hash, input_intent_hash, require_idempotency_key, require_receipt_replay
-from yuxi.shared.errors import InvalidInputError, StateConflictError
-from yuxi.shared.hashing import json_intent_hash
+from k_graph_saas.modules.agents.receipts import control_intent_hash, input_intent_hash, require_idempotency_key, require_receipt_replay
+from k_graph_saas.shared.errors import InvalidInputError, StateConflictError
+from k_graph_saas.shared.hashing import json_intent_hash
 
 
 def test_existing_receipt_hashes_keep_canonical_bytes_and_order():

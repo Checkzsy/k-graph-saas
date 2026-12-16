@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/modules/knowledge/mcp/server.py
+Owner：backend/k_graph_saas/modules/knowledge/mcp/server.py
 
 ## 问题
 

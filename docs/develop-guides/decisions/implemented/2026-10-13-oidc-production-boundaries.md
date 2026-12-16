@@ -2,7 +2,7 @@
 
 状态：implemented
 类型：architecture
-Owner：backend/yuxi/modules/identity/services/oidc.py
+Owner：backend/k_graph_saas/modules/identity/services/oidc.py
 
 ## 问题
 

@@ -9,13 +9,13 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete
 
-from yuxi.modules.knowledge.evaluation.service import EvaluationService
-from yuxi.modules.knowledge.repositories.evaluation import EvaluationRepository
-from yuxi.modules.background_jobs.repository import BackgroundJobRepository
-import yuxi.modules.background_jobs.dispatch as job_service
-from yuxi.infrastructure.postgres.manager import pg_manager
-from yuxi.modules.background_jobs.models import BackgroundJobRecord
-from yuxi.modules.knowledge.models import KnowledgeBase
+from k_graph_saas.modules.knowledge.evaluation.service import EvaluationService
+from k_graph_saas.modules.knowledge.repositories.evaluation import EvaluationRepository
+from k_graph_saas.modules.background_jobs.repository import BackgroundJobRepository
+import k_graph_saas.modules.background_jobs.dispatch as job_service
+from k_graph_saas.infrastructure.postgres.manager import pg_manager
+from k_graph_saas.modules.background_jobs.models import BackgroundJobRecord
+from k_graph_saas.modules.knowledge.models import KnowledgeBase
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 

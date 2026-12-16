@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 from arq.worker import Worker
-from yuxi.workers.arq import YuxiWorker
+from k_graph_saas.workers.arq import YuxiWorker
 
 
 @pytest.mark.asyncio

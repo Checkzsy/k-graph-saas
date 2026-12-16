@@ -44,7 +44,7 @@ def load_project_env() -> None:
 
 
 async def ensure_uninitialized(session) -> None:
-    from yuxi.modules.identity.models import User
+    from k_graph_saas.modules.identity.models import User
 
     user_count = await session.scalar(select(func.count(User.id)))
     if user_count:
@@ -57,17 +57,17 @@ async def ensure_uninitialized(session) -> None:
 
 async def seed_initial_users() -> None:
     """注册完整模型并向尚未初始化的当前 Schema 写入种子用户。"""
-    from yuxi.infrastructure.postgres.manager import pg_manager
-    from yuxi.infrastructure.postgres.models import load_models
-    from yuxi.modules.identity.models import Department, User
-    from yuxi.modules.identity.security import AuthUtils
-    from yuxi.shared.datetime import utc_now
+    from k_graph_saas.infrastructure.postgres.manager import pg_manager
+    from k_graph_saas.infrastructure.postgres.models import load_models
+    from k_graph_saas.modules.identity.models import Department, User
+    from k_graph_saas.modules.identity.security import AuthUtils
+    from k_graph_saas.shared.datetime import utc_now
 
     try:
         load_models()
         pg_manager.initialize()
         # Schema 由 Compose 中的 app-init 独占创建，这里只校验版本后写入种子数据。
-        from yuxi.infrastructure.postgres.schema import require_current_schema
+        from k_graph_saas.infrastructure.postgres.schema import require_current_schema
 
         await require_current_schema(pg_manager)
 

@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 
-from yuxi.modules.workspace import paths
+from k_graph_saas.modules.workspace import paths
 
 
 @pytest.mark.parametrize(

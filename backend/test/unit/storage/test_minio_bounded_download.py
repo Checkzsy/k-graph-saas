@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from yuxi.infrastructure.minio import MinIOClient, ObjectSizeLimitError
+from k_graph_saas.infrastructure.minio import MinIOClient, ObjectSizeLimitError
 
 
 @pytest.mark.asyncio

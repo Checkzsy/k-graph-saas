@@ -6,14 +6,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from yuxi.infrastructure.document_parsing.parser import parse
-from yuxi.modules.knowledge.chunking.dispatcher import chunk_markdown
-from yuxi.modules.knowledge.evaluation.evaluator import aggregate_metrics
-from yuxi.modules.knowledge.evaluation.metrics import EvaluationMetricsCalculator
-from yuxi.modules.knowledge.evaluation.service import EvaluationService
-from yuxi.modules.knowledge.graphs import service as graph_module
-from yuxi.modules.knowledge.graphs.service import KnowledgeGraphService
-from yuxi.shared.datetime import utc_now
+from k_graph_saas.infrastructure.document_parsing.parser import parse
+from k_graph_saas.modules.knowledge.chunking.dispatcher import chunk_markdown
+from k_graph_saas.modules.knowledge.evaluation.evaluator import aggregate_metrics
+from k_graph_saas.modules.knowledge.evaluation.metrics import EvaluationMetricsCalculator
+from k_graph_saas.modules.knowledge.evaluation.service import EvaluationService
+from k_graph_saas.modules.knowledge.graphs import service as graph_module
+from k_graph_saas.modules.knowledge.graphs.service import KnowledgeGraphService
+from k_graph_saas.shared.datetime import utc_now
 
 
 @pytest.mark.parametrize("miss_first", [True, False])

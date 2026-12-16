@@ -6,8 +6,8 @@ import json
 import pytest
 from cryptography.fernet import Fernet
 
-from yuxi.modules.extensions.mcp.oauth_config import MCPOAuthConfig, configure_mcp_auth, decrypt, encrypt, redirect_uri, validate_url
-from yuxi.shared.errors import StateConflictError
+from k_graph_saas.modules.extensions.mcp.oauth_config import MCPOAuthConfig, configure_mcp_auth, decrypt, encrypt, redirect_uri, validate_url
+from k_graph_saas.shared.errors import StateConflictError
 
 
 def test_missing_or_wrong_encryption_key_rejects_credentials(monkeypatch):
@@ -118,8 +118,8 @@ def test_oauth_configuration_rejects_shared_authorization_and_does_not_reuse_oth
 )
 def test_invalid_token_response_cannot_be_saved_as_connected(changes):
     """远端 token 响应不能注入 HTTP header 或伪造有效授权。"""
-    from yuxi.modules.extensions.mcp.oauth_service import MCPOAuthService
-    from yuxi.shared.errors import UpstreamError
+    from k_graph_saas.modules.extensions.mcp.oauth_service import MCPOAuthService
+    from k_graph_saas.shared.errors import UpstreamError
 
     connection = SimpleNamespace(status="disconnected", credentials=None)
     with pytest.raises(UpstreamError):
@@ -138,8 +138,8 @@ def test_production_rejects_http_even_when_lab_origins_are_present(monkeypatch, 
 
 def test_nullable_api_key_header_preserves_existing_oauth_revision():
     """新增空字段不能使业务库 v1 保存的 OAuth 修订失效。"""
-    from yuxi.modules.extensions.mcp.models import MCPServer
-    from yuxi.modules.extensions.mcp.oauth_config import config_revision
+    from k_graph_saas.modules.extensions.mcp.models import MCPServer
+    from k_graph_saas.modules.extensions.mcp.oauth_config import config_revision
 
     server = MCPServer(
         url="https://example.com/mcp",

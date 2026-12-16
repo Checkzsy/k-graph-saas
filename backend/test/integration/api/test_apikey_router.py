@@ -14,13 +14,13 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from yuxi.modules.agents.models.inputs import AgentInput
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.identity.models import APIKey, OIDCIdentity, User
-from yuxi.modules.identity.repositories.oidc import OIDCRepository
-from yuxi.modules.workspace.models import Project
-from yuxi.shared.datetime import utc_now
-from yuxi.shared.errors import PermissionDeniedError
+from k_graph_saas.modules.agents.models.inputs import AgentInput
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.identity.models import APIKey, OIDCIdentity, User
+from k_graph_saas.modules.identity.repositories.oidc import OIDCRepository
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.shared.datetime import utc_now
+from k_graph_saas.shared.errors import PermissionDeniedError
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

@@ -21,7 +21,7 @@ from PIL import Image
 from test.e2e.e2e_helpers import archive_public_thread, wait_for_terminal_turn
 from test.integration.api.helpers import delete_created_threads
 from test.live_api_cleanup import make_test_session_title
-from yuxi.infrastructure.minio import get_minio_client
+from k_graph_saas.infrastructure.minio import get_minio_client
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

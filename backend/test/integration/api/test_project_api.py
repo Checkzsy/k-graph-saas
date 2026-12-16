@@ -15,11 +15,11 @@ from test.live_api_cleanup import (
     make_test_session_title,
     make_test_resource_id,
 )
-from yuxi.modules.workspace.services.projects import delete_project_view
-from yuxi.modules.agents.models.sessions import Session
-from yuxi.modules.workspace.models import Project
-from yuxi.modules.identity.models import User
-from yuxi.modules.workspace.paths import user_workdir_host_dir
+from k_graph_saas.modules.workspace.services.projects import delete_project_view
+from k_graph_saas.modules.agents.models.sessions import Session
+from k_graph_saas.modules.workspace.models import Project
+from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.workspace.paths import user_workdir_host_dir
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
 

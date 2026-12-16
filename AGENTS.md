@@ -1,6 +1,6 @@
-# Yuxi Agent 开发约定
+# k-graph-saas Agent 开发约定
 
-Yuxi 是基于 LangGraph、FastAPI、Vue 和多种持久化服务构建的知识库与多智能体平台。Docker Compose 是开发拓扑的事实来源；用符号搜索确认模块的真实实现。
+k-graph-saas 是基于 LangGraph、FastAPI、Vue 和多种持久化服务构建的知识库与多智能体平台。Docker Compose 是开发拓扑的事实来源；用符号搜索确认模块的真实实现。
 
 ## 按任务范围加载
 
