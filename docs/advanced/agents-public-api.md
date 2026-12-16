@@ -14,7 +14,7 @@
 
 SSE 是覆盖多轮工作的长期订阅，单轮终态后保持连接。调用方按 Turn ID 观察 `completed/failed/cancelled`，回读持久结果并主动关闭连接；不承诺官方 SDK 自动结束调用或收集最终结果。创建流先返回 `agent.session.created`，其 `session` 为同一 Session 响应。
 
-Yuxi 要求创建与提交携带幂等键，每次仅接收一个事件，图片只接受内联 data URL。创建仅支持已保存的 `agent_id` 与 `agent.model` 覆盖；环境配置、内联完整 Agent、外部 `tool_result` 和 computer-use approval 未实现，返回 `422`。FIFO、显式 steer、人工回答/通用工具审批、回执和 Run/Input 查询、协作控制属于 Yuxi 扩展。客户端按本页协议和部署实例的 OpenAPI 集成；上游 SDK 对其他能力的支持不构成 Yuxi 的接口承诺。
+k-graph-saas 要求创建与提交携带幂等键，每次仅接收一个事件，图片只接受内联 data URL。创建仅支持已保存的 `agent_id` 与 `agent.model` 覆盖；环境配置、内联完整 Agent、外部 `tool_result` 和 computer-use approval 未实现，返回 `422`。FIFO、显式 steer、人工回答/通用工具审批、回执和 Run/Input 查询、协作控制属于 k-graph-saas 扩展。客户端按本页协议和部署实例的 OpenAPI 集成；上游 SDK 对其他能力的支持不构成 k-graph-saas 的接口承诺。
 
 ```json
 {
@@ -184,7 +184,7 @@ Session、Turn 和 Items 列表均返回 `{object:"list", data, first_id, last_i
 
 Items 页面另含 `yuxi.runs`，仅返回当前页内容引用的轻量 Run，使用 `id` 标识执行段，提供状态、时间和错误。Turn 列表是摘要，包含核心状态和 `yuxi.current_run_id/result_run_id/waitpoint`；完整执行段、用量和输出通过指定 Turn 的详情读取。数据库先按作用域、游标和页大小选择公开内容，查询不会先装载全部历史再截页。
 
-`GET /sessions/{session_id}` 返回 Session 资源，`yuxi` 包含 `current_turn`、`queue_paused` 和 `queued_input_count`。`/turns/{turn_id}` 返回 `object=agent.session.turn`，核心字段与 SSE 事件中的 `turn` 使用同一投影：`id`、`session_id`、Agent、状态、Unix 秒时间、错误和用量。`started_at` 表达本轮首次执行，恢复 Run 不重置它。核心状态为 `queued/in_progress/requires_action/completed/failed/cancelled`；取消清理期间保持 `in_progress`。waitpoint 提供等待内容，内部 Turn/Run 状态不用于修正公开工作状态。核心 `usage` 为 null，Yuxi 用量统计位于 `yuxi.usage`。
+`GET /sessions/{session_id}` 返回 Session 资源，`yuxi` 包含 `current_turn`、`queue_paused` 和 `queued_input_count`。`/turns/{turn_id}` 返回 `object=agent.session.turn`，核心字段与 SSE 事件中的 `turn` 使用同一投影：`id`、`session_id`、Agent、状态、Unix 秒时间、错误和用量。`started_at` 表达本轮首次执行，恢复 Run 不重置它。核心状态为 `queued/in_progress/requires_action/completed/failed/cancelled`；取消清理期间保持 `in_progress`。waitpoint 提供等待内容，内部 Turn/Run 状态不用于修正公开工作状态。核心 `usage` 为 null，k-graph-saas 用量统计位于 `yuxi.usage`。
 
 Turn 详情的 `yuxi` 包含 `current_run_id`、`result_run_id`、`waitpoint`、`cancellation_pending`、`runs` 和 `output`。`cancellation_pending=true` 表示本轮已接受取消且仍在停止或清理，适用于 Run 保持 `interrupted` 的等待取消；客户端据此恢复停止反馈，终态后该值为 false。结果只来自 `yuxi.result_run_id` 指向的本轮 Run；模型正文结束、`interrupted` 和 `yielded` 均不表示 Turn 完成。`/turns/{turn_id}/items` 复用相同分页与公开投影。`/state` 提供运行状态，内容统一从 Items 读取。普通用户可读取已经展示的工具参数、结果和执行状态；内部 prompt、checkpoint 和完整审计不进入普通历史，审计仍仅允许超级管理员 JWT。
 

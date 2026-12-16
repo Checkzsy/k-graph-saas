@@ -897,8 +897,8 @@ const promotingInputIds = reactive(new Set())
 let sendCooldownTimer = null
 // 预设的打招呼文本
 const greetingMessages = [
-  '知谱，知识图谱与语义检索',
-  '知谱，与知识对话',
+  'k-graph-saas，知识图谱与语义检索',
+  'k-graph-saas，与知识对话',
   '答案藏在知识里，我来找',
   '与知识对话，与答案相遇',
   '你负责提问，我负责寻找'

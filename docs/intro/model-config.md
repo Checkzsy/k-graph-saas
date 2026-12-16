@@ -1,6 +1,6 @@
 # 配置模型
 
-Yuxi 在「智能体 → 模型供应商」中统一管理聊天、嵌入和重排模型。只有管理员可以新增或修改供应商；普通用户可以在有权限的地方选择已经启用的模型。读完本页，你能完成一次供应商接入并把模型投入实际使用，也能定位「模型不可用」的常见原因。
+k-graph-saas 在「智能体 → 模型供应商」中统一管理聊天、嵌入和重排模型。只有管理员可以新增或修改供应商；普通用户可以在有权限的地方选择已经启用的模型。读完本页，你能完成一次供应商接入并把模型投入实际使用，也能定位「模型不可用」的常见原因。
 
 系统有一个默认对话模型（当前内置为硅基流动 `siliconflow-cn:deepseek-ai/DeepSeek-V4.1-Flash`，安装时可调整）。它同时也是删除操作的保护对象：Web 管理页面会在系统默认模型仍引用某个供应商或模型时阻止删除或停用。因此接入新模型前，先弄清当前默认模型指向哪里；替换或停用它之前，先把默认模型切换到别的模型。
 
@@ -26,7 +26,7 @@ docker compose up -d --force-recreate api worker
 
 ## 内置供应商
 
-`app-init` 同步代码拥有的供应商模板，提供供应商 ID、API 地址、凭证变量名和模型发现地址。管理员在页面查看当前实例的配置；完整模板由 [`builtin.py`](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/models/providers/builtin.py) 维护，更新流程见[共享内容更新](../advanced/deployment.md#共享内容更新与失败重试)。
+`app-init` 同步代码拥有的供应商模板，提供供应商 ID、API 地址、凭证变量名和模型发现地址。管理员在页面查看当前实例的配置；完整模板由 [`builtin.py`](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/models/providers/builtin.py) 维护，更新流程见[共享内容更新](../advanced/deployment.md#共享内容更新与失败重试)。
 
 接入时先按用途选择供应商能力：
 
@@ -62,7 +62,7 @@ siliconflow-cn:Pro/BAAI/bge-m3
 
 ## 配置聊天模型的请求参数
 
-OpenAI Completions API 兼容供应商的 `chat` 模型可以配置「模型请求参数 JSON」。Yuxi 会把它作为 OpenAI SDK 的 `extra_body` 合并到请求体顶层，用于支持不同供应商的思考或推理参数。
+OpenAI Completions API 兼容供应商的 `chat` 模型可以配置「模型请求参数 JSON」。k-graph-saas 会把它作为 OpenAI SDK 的 `extra_body` 合并到请求体顶层，用于支持不同供应商的思考或推理参数。
 
 当前允许的顶层字段是：
 
@@ -83,7 +83,7 @@ OpenAI Completions API 兼容供应商的 `chat` 模型可以配置「模型请�
 }
 ```
 
-白名单只限制顶层字段，字段内部结构和可用取值由供应商校验。参数是否生效取决于模型和供应商接口，Yuxi 不会把不支持的字段转换成另一种格式。Anthropic、Gemini 等非 OpenAI 兼容供应商不能使用这组 `extra_body` 覆盖。
+白名单只限制顶层字段，字段内部结构和可用取值由供应商校验。参数是否生效取决于模型和供应商接口，k-graph-saas 不会把不支持的字段转换成另一种格式。Anthropic、Gemini 等非 OpenAI 兼容供应商不能使用这组 `extra_body` 覆盖。
 
 ## 按用户统计模型用量
 

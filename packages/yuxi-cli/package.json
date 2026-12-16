@@ -1,7 +1,7 @@
 {
   "name": "@xerrors/yuxi",
   "version": "0.1.0",
-  "description": "Yuxi command line client for Public v1 APIs",
+  "description": "k-graph-saas command line client for Public v1 APIs",
   "type": "module",
   "bin": { "yuxi": "./dist/cli.js" },
   "files": ["dist", "README.md"],
@@ -17,6 +17,6 @@
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" },
   "publishConfig": { "access": "public" },
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/Yuchuan925/Yuxi.git", "directory": "packages/yuxi-cli" },
-  "bugs": { "url": "https://github.com/xerrors/Yuxi/issues" }
+  "repository": { "type": "git", "url": "https://github.com/KrisWuli006/k-graph-saas.git", "directory": "packages/yuxi-cli" },
+  "bugs": { "url": "https://github.com/KrisWuli006/k-graph-saas/issues" }
 }

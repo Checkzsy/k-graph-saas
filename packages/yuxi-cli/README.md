@@ -1,6 +1,6 @@
 # @xerrors/yuxi
 
-Yuxi Public v1 command-line client. Requires Node.js 22 or newer.
+k-graph-saas Public v1 command-line client. Requires Node.js 22 or newer.
 
 Install a published package with npm, or follow the [CLI installation guide](../../docs/intro/cli.md#安装) to build and install from this checkout:
 

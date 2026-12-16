@@ -2,20 +2,16 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-const GITHUB = 'https://github.com/xerrors/Yuxi'
-const DEMO = 'https://www.bilibili.com/video/BV1erE26iEgv/'
-const OSS_ASSET_BASE = 'https://xerrors.oss-cn-shanghai.aliyuncs.com/github/yuxi/docs/home'
-const MASCOT_IMAGE = `${OSS_ASSET_BASE}/yuxi-mascot-cutout.png`
+const GITHUB = 'https://github.com/KrisWuli006/k-graph-saas'
+const MASCOT_IMAGE = withBase('/favicon.svg')
 
 const docPaths = [
   {
-    title: '第一次部署 Yuxi',
-    desc: '准备 Docker、Cube 执行节点与模型 API，启动服务并完成首次登录。',
+    title: '第一次部署 k-graph-saas',
+    desc: '准备 Docker 与模型 API，启动服务并完成首次登录。',
     link: '/intro/quick-start',
     action: '打开快速开始',
-    character: `${OSS_ASSET_BASE}/characters/deploy-run.png`,
-    characterWidth: 1221,
-    characterHeight: 1289,
+    character: withBase('/home/deploy-run.svg'),
     pose: 'run',
     featured: true
   },
@@ -24,9 +20,7 @@ const docPaths = [
     desc: '创建知识库、上传文档，并验证检索和知识图谱。',
     link: '/intro/knowledge-base',
     action: '学习知识库',
-    character: `${OSS_ASSET_BASE}/characters/knowledge-think.png`,
-    characterWidth: 1024,
-    characterHeight: 1536,
+    character: withBase('/home/knowledge-think.svg'),
     pose: 'think'
   },
   {
@@ -34,9 +28,7 @@ const docPaths = [
     desc: '配置模型、Skills、MCP、工具与协作会话。',
     link: '/agents/agents-config',
     action: '进入智能体开发',
-    character: `${OSS_ASSET_BASE}/characters/agent-confident.png`,
-    characterWidth: 1145,
-    characterHeight: 1374,
+    character: withBase('/home/agent-confident.svg'),
     pose: 'confident'
   },
   {
@@ -44,9 +36,7 @@ const docPaths = [
     desc: '查看 Run、Sandbox、文件系统和知识能力的真实链路。',
     link: '/mechanisms/',
     action: '阅读机制详解',
-    character: `${OSS_ASSET_BASE}/characters/runtime-peek.png`,
-    characterWidth: 1024,
-    characterHeight: 1536,
+    character: withBase('/home/runtime-peek.svg'),
     pose: 'peek'
   }
 ]
@@ -56,25 +46,25 @@ const productScenes = [
     key: 'workbench',
     title: '统一智能体工作台',
     desc: '在会话中查看知识引用、执行状态、上下文用量、协作成员和交付文件。',
-    image: `${OSS_ASSET_BASE}/screenshots/workbench.webp`
+    image: withBase('/showcase/workbench.png')
   },
   {
     key: 'knowledge',
     title: '知识库与可追溯 RAG',
     desc: '管理目录与文件，查看解析状态，并从检索测试、知识图谱和评估入口持续校准知识质量。',
-    image: `${OSS_ASSET_BASE}/screenshots/knowledge.webp`
+    image: withBase('/showcase/knowledge.png')
   },
   {
     key: 'multiagent',
     title: '多智能体与扩展能力',
     desc: '配置智能体与协作成员，并按任务使用 Skills、MCP 和工具。',
-    image: `${OSS_ASSET_BASE}/screenshots/multiagent.webp`
+    image: withBase('/showcase/agents.png')
   },
   {
     key: 'workspace',
     title: '沙盒工作区与产物',
     desc: '让任务结果落到持久 Workdir，在浏览器内预览文档、表格、图片、PDF 与网页。',
-    image: `${OSS_ASSET_BASE}/screenshots/workspace.webp`
+    image: withBase('/showcase/workspace.png')
   }
 ]
 
@@ -492,20 +482,8 @@ onBeforeUnmount(() => {
       <div class="yx-shell yx-hero__grid">
         <div class="yx-hero__copy">
           <div class="yx-lockup">
-            <img
-              class="yx-lockup__light"
-              :src="withBase('/home/yuxi-lockup-on-light.svg')"
-              alt="Yuxi"
-              width="240"
-              height="79"
-            >
-            <img
-              class="yx-lockup__dark"
-              :src="withBase('/home/yuxi-lockup-on-dark.svg')"
-              alt="Yuxi"
-              width="240"
-              height="79"
-            >
+            <img :src="withBase('/favicon.svg')" alt="" width="40" height="40">
+            <span>k-graph-saas</span>
           </div>
           <h1>让知识真正参与<br>每一次行动</h1>
           <p>把团队知识、工具与多智能体执行接进一个可私有部署的工作台。</p>
@@ -516,15 +494,15 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="yx-hero__visual">
-          <figure class="pixel-mascot" role="img" aria-label="Yuxi 在循环流动的文档、知识图谱、记忆与交付信号中持续工作">
+          <figure class="pixel-mascot" role="img" aria-label="k-graph-saas 在循环流动的文档、知识图谱、记忆与交付信号中持续工作">
             <canvas ref="canvasRef" class="pixel-mascot__canvas" aria-hidden="true"></canvas>
             <img
               class="pixel-mascot__character"
               :src="MASCOT_IMAGE"
               alt=""
               aria-hidden="true"
-              width="1172"
-              height="1342"
+              width="64"
+              height="64"
               draggable="false"
             >
           </figure>
@@ -558,8 +536,8 @@ onBeforeUnmount(() => {
               <img
                 v-lazy-image="path.character"
                 class="yx-path__character"
-                :width="path.characterWidth"
-                :height="path.characterHeight"
+                width="120"
+                height="120"
                 loading="lazy"
                 decoding="async"
                 alt=""
@@ -574,7 +552,7 @@ onBeforeUnmount(() => {
         <div class="yx-shell">
           <header v-reveal class="yx-heading yx-heading--wide">
             <h2>从检索到交付，沿一条任务链发生</h2>
-            <p>从真实产品界面查看知识管理、多智能体编排与文件交付怎样汇成同一个结果。</p>
+            <p>使用 kris 演示账号和示例数据，查看文档检索、智能体协作和文件交付。</p>
           </header>
 
           <div v-reveal class="yx-tour__layout">
@@ -609,8 +587,8 @@ onBeforeUnmount(() => {
                     class="yx-screen__visual"
                     :src="scene.image"
                     :alt="`${scene.title}界面截图`"
-                    width="2940"
-                    height="1670"
+                    width="2160"
+                    height="1290"
                     loading="lazy"
                     decoding="async"
                   >
@@ -663,7 +641,7 @@ onBeforeUnmount(() => {
         <div class="yx-shell">
           <header v-reveal class="yx-heading">
             <h2>一条完整的知识智能体链路</h2>
-            <p>Yuxi 把知识、执行、交付和团队治理放在同一套可部署边界内。</p>
+            <p>k-graph-saas 把知识、执行、交付和团队治理放在同一套可部署边界内。</p>
           </header>
 
           <ol class="yx-workflow">
@@ -677,7 +655,7 @@ onBeforeUnmount(() => {
             <div class="yx-capabilities__intro">
               <span>可私有部署</span>
               <h3>数据、模型与权限由你的团队掌握</h3>
-              <a :href="withBase('/intro/project-overview')">认识 Yuxi <span aria-hidden="true">→</span></a>
+              <a :href="withBase('/intro/project-overview')">认识 k-graph-saas <span aria-hidden="true">→</span></a>
             </div>
             <dl>
               <div v-for="group in capabilityGroups" :key="group.label">
@@ -708,10 +686,10 @@ onBeforeUnmount(() => {
               <span>Terminal</span>
               <span>Docker Compose</span>
             </div>
-            <pre><code><span># 获取 0.8.0.beta8 候选源码</span>
-git clone --branch v0.8.0.beta8 --depth 1 \
-  https://github.com/xerrors/Yuxi.git
-cd Yuxi
+            <pre><code><span># 获取 k-graph-saas 源码</span>
+git clone \
+  https://github.com/KrisWuli006/k-graph-saas.git
+cd k-graph-saas
 
 <span># 初始化配置</span>
 ./scripts/init.sh
@@ -737,8 +715,8 @@ docker compose --profile container up --build -d</code></pre>
             rel="noreferrer"
           >
             <img
-              src="https://contrib.rocks/image?repo=xerrors/Yuxi&max=60&columns=12"
-              alt="Yuxi 贡献者头像墙"
+              src="https://contrib.rocks/image?repo=KrisWuli006/k-graph-saas&max=60&columns=12"
+              alt="k-graph-saas 贡献者头像墙"
               width="812"
               height="268"
               loading="lazy"
@@ -749,10 +727,10 @@ docker compose --profile container up --build -d</code></pre>
           <div v-reveal class="yx-community__footer">
             <div>
             <h2>继续探索，也欢迎一起构建</h2>
-            <p>查看演示、提交 Issue，或从贡献指南开始参与 Yuxi。</p>
+            <p>查看项目、提交 Issue，或从贡献指南开始参与 k-graph-saas。</p>
             </div>
             <div class="yx-community__actions">
-              <a class="yx-button yx-button--primary" :href="DEMO" target="_blank" rel="noreferrer">观看演示</a>
+              <a class="yx-button yx-button--primary" :href="GITHUB + '#readme'" target="_blank" rel="noreferrer">查看项目</a>
               <a class="yx-button yx-button--secondary" :href="withBase('/develop-guides/contributing')">参与贡献</a>
             </div>
           </div>
@@ -875,19 +853,15 @@ docker compose --profile container up --build -d</code></pre>
 }
 
 .yx-lockup {
-  display: block;
-  width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 34px;
-}
-
-.yx-lockup img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.yx-lockup__dark {
-  display: none !important;
+  color: var(--yx-ink);
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .yx-hero h1 {
@@ -1001,10 +975,10 @@ docker compose --profile container up --build -d</code></pre>
 
 .pixel-mascot__character {
   position: absolute;
-  left: 20%;
-  top: 16%;
-  width: 60%;
-  height: 74%;
+  left: 30%;
+  top: 30%;
+  width: 40%;
+  height: 40%;
   object-fit: contain;
   transform-origin: 50% 95%;
   animation: mascot-sway 7.2s ease-in-out infinite;
@@ -1105,14 +1079,10 @@ docker compose --profile container up --build -d</code></pre>
 
 .yx-path__character {
   position: absolute;
-  right: -8px;
-  bottom: -18px;
-  z-index: 0;
-  width: 132px;
-  max-width: 38%;
-  height: 148px;
-  object-fit: contain;
-  object-position: right bottom;
+  right: 14px;
+  bottom: 18px;
+  width: 80px;
+  height: auto;
   pointer-events: none;
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
 }
@@ -1122,29 +1092,9 @@ docker compose --profile container up --build -d</code></pre>
 }
 
 .yx-path--featured .yx-path__character {
-  right: -3%;
-  bottom: -5%;
-  width: 61%;
-  max-width: none;
-  height: 79%;
-}
-
-.yx-path--think .yx-path__character {
-  right: 2px;
-  bottom: -25px;
-  height: 160px;
-}
-
-.yx-path--confident .yx-path__character {
-  right: -4px;
-  bottom: -18px;
-}
-
-.yx-path--peek .yx-path__character {
-  right: -15px;
-  bottom: -30px;
-  height: 158px;
-  transform: rotate(-4deg);
+  width: 34%;
+  right: 5%;
+  bottom: 12%;
 }
 
 .yx-path:not(.yx-path--featured) .yx-path__body {
@@ -1691,7 +1641,7 @@ docker compose --profile container up --build -d</code></pre>
   }
 
   .yx-lockup {
-    width: 150px;
+    font-size: 22px;
     margin-bottom: 24px;
   }
 
@@ -1881,11 +1831,4 @@ html.dark .yx-screen__backdrop {
   border-color: var(--yx-line);
 }
 
-html.dark .yx-lockup__light {
-  display: none !important;
-}
-
-html.dark .yx-lockup__dark {
-  display: block !important;
-}
 </style>

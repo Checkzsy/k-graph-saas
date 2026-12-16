@@ -42,7 +42,7 @@
               <h2 v-if="isFirstRun" class="init-title">系统初始化，请创建超级管理员</h2>
               <template v-else>
                 <h2 class="welcome-title">欢迎登录</h2>
-                <p class="welcome-subtitle">新媒</p>
+                <p class="welcome-subtitle">{{ brandName }}</p>
               </template>
             </header>
 
@@ -275,12 +275,12 @@
     <!-- 页面底部：版权信息等 -->
     <footer class="page-footer">
       <div class="footer-links">
-        <a href="https://github.com/KrisWuli006/knowledge-graph-saas/issues" target="_blank">联系我们</a>
+        <a href="https://github.com/KrisWuli006/k-graph-saas/issues" target="_blank">联系我们</a>
         <span class="divider">|</span>
-        <a href="https://github.com/KrisWuli006/knowledge-graph-saas" target="_blank">使用帮助</a>
+        <a href="https://github.com/KrisWuli006/k-graph-saas" target="_blank">使用帮助</a>
       </div>
       <div class="copyright">
-        &copy; {{ new Date().getFullYear() }} {{ brandName }}. All Rights Reserved.
+        {{ infoStore.footer.copyright || ('© ' + new Date().getFullYear() + ' ' + brandName) }}
       </div>
     </footer>
   </div>
@@ -317,7 +317,7 @@ const loginBgImage = computed(() => {
 const brandLogo = computed(() => {
   return infoStore.branding.logo || ''
 })
-const brandName = computed(() => infoStore.branding.name?.trim() || 'Yuxi')
+const brandName = computed(() => infoStore.branding.name?.trim() || 'k-graph-saas')
 const userAgreementUrl = computed(() => {
   return infoStore.footer?.user_agreement_url?.trim() || ''
 })

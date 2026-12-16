@@ -1,20 +1,18 @@
-![KGraph: a self-hosted, multi-tenant knowledge graph SaaS](https://oss-img.xerrors.cn/posts/2026/08/20260818-151118-mac-1787037059154-8c08f48c.png)
+# k-graph-saas · Knowledge Graph SaaS
 
-KGraph is a self-hosted, multi-tenant knowledge graph SaaS. It turns documents into an entity/relation graph: upload files, let an LLM extract entities and relations, index them in Neo4j plus Milvus, and query the result through vector entry points with graph expansion — with per-tenant isolation for knowledge bases, graphs and permissions.
+Maintained by [kris](https://github.com/KrisWuli006) · [中文](README.md)
 
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=ffffff)](https://github.com/KrisWuli006/knowledge-graph-saas/blob/main/docker-compose.yml)
-[![Release](https://img.shields.io/github/v/release/KrisWuli006/knowledge-graph-saas?color=046A82)](https://github.com/KrisWuli006/knowledge-graph-saas/releases/latest)
-[![License](https://img.shields.io/github/license/KrisWuli006/knowledge-graph-saas.svg?logo=github)](https://github.com/KrisWuli006/knowledge-graph-saas/blob/main/LICENSE)
-[![DeepWiki](https://img.shields.io/badge/DeepWiki-blue.svg)](https://deepwiki.com/KrisWuli006/knowledge-graph-saas)
-[![Bilibili](https://img.shields.io/badge/Knowledge_Base_Demo-00A1D6?logo=bilibili&logoColor=fff)](https://www.bilibili.com/video/BV1erE26iEgv/)
+k-graph-saas is a self-hosted, multi-tenant knowledge graph SaaS. It turns documents into an entity/relation graph: upload files, let an LLM extract entities and relations, index them in Neo4j plus Milvus, and query the result through vector entry points with graph expansion — with per-tenant isolation for knowledge bases, graphs and permissions.
 
-<a href="https://trendshift.io/repositories/24335" target="_blank"><img src="https://trendshift.io/api/badge/repositories/24335" alt="xerrors%2FKGraph | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+[![License](https://img.shields.io/github/license/KrisWuli006/k-graph-saas.svg?logo=github)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/KrisWuli006/k-graph-saas?style=social)](https://github.com/KrisWuli006/k-graph-saas/stargazers)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=ffffff)](docker-compose.yml)
+[![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
+[![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white)](frontend/package.json)
 
-[Project home](https://xerrors.github.io/KGraph/) · [Quick start](https://xerrors.github.io/KGraph/intro/quick-start) · [Demo video](https://www.bilibili.com/video/BV1erE26iEgv/) · [Releases](https://github.com/KrisWuli006/knowledge-graph-saas/releases) · [中文](README.md)
+## What k-graph-saas Can Do
 
-## What KGraph Can Do
-
-KGraph is built for teams that need control over their data, models, and permissions:
+k-graph-saas is built for teams that need control over their data, models, and permissions:
 
 - **Build knowledge-based Q&A**: Upload documents, parse and chunk them, build vector indexes, and let agents answer questions using retrieved content.
 - **Execute multi-step tasks**: Combine tools, MCP, Skills, sub-agents, and sandboxes to produce previewable, downloadable files.
@@ -34,21 +32,21 @@ KGraph is built for teams that need control over their data, models, and permiss
 
 ## Quick Start
 
-KGraph starts with Docker Compose and the Container sandbox by default. Each agent run uses a temporary container while workspace files persist. No separate KVM node is required.
+k-graph-saas starts with Docker Compose and the Container sandbox by default. Each agent run uses a temporary container while workspace files persist. No separate KVM node is required.
 
 ### Prerequisites
 
 Install Git, [Docker Engine](https://docs.docker.com/get-docker/), and Docker Compose v2, and prepare a working LLM API. On macOS or Windows, use Docker Desktop in Linux container mode and allow access to the project directory.
 
-This guide uses the `v0.8.0.beta8` beta release. Version 0.8 requires a fresh deployment with separate data directories and provides no automatic upgrade of older databases, indexes, or file layouts. See the [0.8.0 release notes](docs/develop-guides/releases/0.8.0.md).
+This guide describes the `v0.8.0.beta8` beta release. Version 0.8 requires a fresh deployment with separate data directories and provides no automatic upgrade of older databases, indexes, or file layouts. See the [0.8.0 release notes](docs/develop-guides/releases/0.8.0.md).
 
 Container shares the host kernel and suits local evaluation and trusted single-tenant workloads. For VM isolation or persistent user environments, select Cube in the [quick start](docs/intro/quick-start.md) and prepare a Linux/KVM execution node.
 
 ### 1. Get the Code and Initialize
 
 ```bash
-git clone --branch v0.8.0.beta8 --depth 1 https://github.com/KrisWuli006/knowledge-graph-saas.git
-cd KGraph
+git clone https://github.com/KrisWuli006/k-graph-saas.git
+cd k-graph-saas
 ./scripts/init.sh
 ```
 
@@ -74,25 +72,27 @@ Once `status` is `ready`, open [http://localhost:5173](http://localhost:5173), i
 
 ## Documentation
 
-- [Project overview](https://xerrors.github.io/KGraph/intro/project-overview): Capabilities, concepts, and system boundaries.
-- [Quick start](https://xerrors.github.io/KGraph/intro/quick-start): Choose a sandbox and start a development environment.
+- [Project overview](docs/intro/project-overview.md): Capabilities, concepts, and system boundaries.
+- [Quick start](docs/intro/quick-start.md): Choose a sandbox and start a development environment.
 - [Command-line client](docs/intro/cli.md): Sign in, chat, send attachments, and query knowledge bases.
 - [Public Agent API quick start](docs/intro/agents-api-quickstart.md): Create sessions, submit messages, and read results from external applications.
-- [Model configuration](https://xerrors.github.io/KGraph/intro/model-config): Connect chat, embedding, and rerank models.
-- [Knowledge base tutorial](https://xerrors.github.io/KGraph/intro/knowledge-base): Create knowledge bases and verify retrieval.
-- [Agent development](https://xerrors.github.io/KGraph/agents/agents-config): Configure agents, tools, and extensions.
-- [Production deployment](https://xerrors.github.io/KGraph/advanced/deployment): Deployment, upgrades, backups, and troubleshooting.
-- [Changelog](https://xerrors.github.io/KGraph/develop-guides/changelog): Published changes.
+- [Model configuration](docs/intro/model-config.md): Connect chat, embedding, and rerank models.
+- [Knowledge base tutorial](docs/intro/knowledge-base.md): Create knowledge bases and verify retrieval.
+- [Agent development](docs/agents/agents-config.md): Configure agents, tools, and extensions.
+- [Production deployment](docs/advanced/deployment.md): Deployment, upgrades, backups, and troubleshooting.
+- [Changelog](docs/develop-guides/changelog.md): Published changes.
 
 ## Feature Showcase
 
-KGraph connects knowledge ingestion, agent execution, and team governance into one workflow. The following six modules introduce its core capabilities:
+These screenshots use the **kris** demo account and sample data to show a workflow from document ingestion to report delivery.
+
+k-graph-saas connects knowledge ingestion, agent execution, and team governance into one workflow. The following six modules introduce its core capabilities:
 
 | Module | What It Solves | Key Capabilities |
 | --- | --- | --- |
 | Unified agent workspace | Ask questions, execute tasks, and receive deliverables in one interface | Multi-turn conversations, knowledge retrieval, task status, human approval |
 | Knowledge bases and RAG | Provide retrieved context for answers | Multi-format ingestion, Embedding/Rerank, retrieval testing, RAG evaluation |
-| Knowledge graphs and mind maps | Discover entity relationships and browse knowledge base file structures | Graph construction, subgraph exploration, node details, file metadata maps |
+| Knowledge graphs and relationships | Explore entity relationships across documents | Graph construction, subgraph exploration, node details, file filters |
 | Multi-agent execution and extensions | Delegate complex tasks to specialized roles and tools | SubAgents, Skills, MCP, Tools, agent configuration |
 | Sandbox workspace and artifacts | Turn conversations into reusable files | Isolated file systems, file generation, online preview, downloads |
 | Team governance and operations | Manage capabilities, permissions, and execution in multi-user environments | Multi-tenancy, user and department permissions, model configuration, API Keys, Dashboard |
@@ -105,7 +105,7 @@ Reference knowledge base documents, personal files, or extension Skills in the s
 - View task breakdowns, tool execution status, and context token usage.
 - Preview and download generated artifacts.
 
-![KGraph unified agent workspace](https://oss-img.xerrors.cn/github/image-20260825145022410.png)
+![k-graph-saas · Agent workspace](docs/public/showcase/workbench.png)
 
 <details>
 <summary><strong>More screenshots: conversations, execution status, and human approval</strong></summary>
@@ -114,13 +114,13 @@ Reference knowledge base documents, personal files, or extension Skills in the s
 
 While complex tasks run asynchronously in the background, the interface shows the agent's reasoning progress, plans, subtask status, and tool logs in real time, making long-running work visible rather than leaving users waiting without feedback.
 
-![Long-running task tracking](https://oss-img.xerrors.cn/github/image-20260826195730155.png)
+![k-graph-saas · Execution status and model usage](docs/public/showcase/execution.png)
 
 **Human approval and delivery cards**
 
 The default approval mode requires confirmation for command execution and file writes outside the current Project; writes inside the Project proceed without approval. Fully trusted mode disables these approvals. Delivery cards let users preview or save files when a task finishes.
 
-![Human approval and file delivery](https://oss-img.xerrors.cn/github/image-20260825163940350.png)
+![k-graph-saas · File write approval](docs/public/showcase/approval.png)
 
 </details>
 
@@ -132,7 +132,7 @@ Manage team materials centrally and parse them into structured knowledge bases. 
 - Configure Embedding and Rerank algorithms, and test and tune multiple retrieval paths directly in the management interface.
 - Use built-in RAG evaluation tools and real Q&A datasets to measure retrieval and answer quality.
 
-![Knowledge base management](https://oss-img.xerrors.cn/github/image-20260830144756161.png)
+![k-graph-saas · Knowledge base files and creators](docs/public/showcase/knowledge.png)
 
 <details>
 <summary><strong>More screenshots: ingestion, retrieval, and evaluation</strong></summary>
@@ -141,60 +141,60 @@ Manage team materials centrally and parse them into structured knowledge bases. 
 
 Support common formats including PDF, Word, PowerPoint, Excel, and Markdown. MinerU and PaddleOCR cloud services, optional self-hosted MinerU, and lightweight RapidOCR extract text, images, and tables for chunking and vector retrieval.
 
-![Document ingestion and parsing status](https://oss-img.xerrors.cn/github/image-20260825155256725.png)
+![k-graph-saas · Document chunks and source text](docs/public/showcase/chunks.png)
 
 **Knowledge base types and external sources**
 
-Alongside the built-in local vector knowledge base, KGraph connects to external knowledge services such as Dify and Notion. A unified retriever makes them available to agents.
+Alongside the built-in local vector knowledge base, k-graph-saas connects to external knowledge services such as Dify and Notion. A unified retriever makes them available to agents.
 
-![Knowledge base types](https://oss-img.xerrors.cn/github/image-20260825155356171.png)
+![k-graph-saas · Knowledge base types](docs/public/showcase/sources.png)
 
 **Retrieval testing and reranking**
 
 An interactive retrieval testing workspace lets you enter a query and inspect initial embedding similarity scores, hybrid retrieval results, and score changes after reranking, making recall quality easier to verify.
 
-![Retrieval testing and reranking](https://oss-img.xerrors.cn/github/image-20260830144827319.png)
+![k-graph-saas · Retrieval and reranking](docs/public/showcase/retrieval.png)
 
 **RAG evaluation**
 
 Build benchmark Q&A datasets and run batch retrieval recall evaluations. With reference answers and a judge model, evaluate answer correctness to identify knowledge gaps and configuration weaknesses.
 
-![RAG evaluation](https://oss-img.xerrors.cn/github/image-20260830144852289.png)
+![k-graph-saas · Evaluation datasets and runs](docs/public/showcase/evaluation.png)
 
 Automatically generate single-hop and multi-hop Q&A pairs.
 
-![Q&A generation](https://oss-img.xerrors.cn/github/image-20260826200055381.png)
+![k-graph-saas · Vector-based question generation](docs/public/showcase/qa-generation.png)
 
-![Multi-hop Q&A generation](https://oss-img.xerrors.cn/github/image-20260830144919806.png)
+![k-graph-saas · Graph-assisted question generation](docs/public/showcase/qa-graph.png)
 
-![Evaluation results](https://oss-img.xerrors.cn/github/image-20260830144950126.png)
+![k-graph-saas · Per-question evaluation](docs/public/showcase/results.png)
 
 </details>
 
-### 03 · Knowledge Graphs and Mind Maps
+### 03 · Knowledge Graphs and Relationships
 
-Turn unstructured documents into entity–relationship networks. Explore relationships in interactive graphs, or generate knowledge maps from file hierarchies and topic metadata.
+Turn unstructured documents into entity–relationship networks. Explore the entire graph or filter it by source document.
 
 - Automatically extract entities and relationships from knowledge bases and build graph indexes using Milvus/Neo4j.
 - Search entities by keyword, click nodes to inspect properties, and highlight related subgraphs.
-- Generate multi-level knowledge maps from knowledge base file metadata to browse a business domain at a glance.
+- Filter the graph by file to inspect entities and relationships extracted from a particular document.
 
-![Knowledge graph exploration](https://oss-img.xerrors.cn/github/image-20260830145027082.png)
+![k-graph-saas · Knowledge graph and node details](docs/public/showcase/graph.png)
 
 <details>
-<summary><strong>More screenshots: graph construction, node relationships, and mind maps</strong></summary>
+<summary><strong>More screenshots: graph construction and entity relationships</strong></summary>
 
 **Graph construction and index status**
 
 After an administrator submits a build job for indexed Milvus document chunks, the system extracts entities and relationships and writes them to Neo4j. Document parsing does not automatically start graph construction. View entity and relationship counts and background job progress.
 
-![Graph construction and index status](https://oss-img.xerrors.cn/github/image-20260826200519930.png)
+![k-graph-saas · Graph indexing status](docs/public/showcase/graph-build.png)
 
-**Knowledge maps**
+**Entity relationships**
 
-Generate structured topic mind maps from directory structures, category labels, and file metadata, making large knowledge collections easier to browse as a tree.
+This example connects suppliers, incoming inspections, production batches, and sales records in a food traceability graph.
 
-![Knowledge map](https://oss-img.xerrors.cn/github/image-20260830145125067.png)
+![k-graph-saas · Entity relationships](docs/public/showcase/graph-overview.png)
 
 </details>
 
@@ -206,7 +206,7 @@ Combine models, prompts, knowledge bases, external tools, and specialized sub-ag
 - Run multiple SubAgents asynchronously in parallel for deep research, data analysis, or content generation.
 - Use native support for Skills extensions and MCP (Model Context Protocol).
 
-![KGraph multi-agent orchestration](https://oss-img.xerrors.cn/github/image-20260825152252874.png)
+![k-graph-saas · Agent management](docs/public/showcase/agents.png)
 
 <details>
 <summary><strong>More screenshots: agent configuration, sub-agents, and extensions</strong></summary>
@@ -215,31 +215,31 @@ Combine models, prompts, knowledge bases, external tools, and specialized sub-ag
 
 Modular configuration lets you combine models, knowledge bases, custom Tools, MCP services, initial prompts, and sub-agents. Configure sharing visibility within departments or teams as needed.
 
-![Agent configuration](https://oss-img.xerrors.cn/github/image-20260825151729055.png)
+![k-graph-saas · Agent configuration](docs/public/showcase/agent-config.png)
 
 **Parallel sub-agent execution**
 
 The main agent can break a complex, multi-step task into independent assignments and dispatch specialized SubAgents in parallel—for example, researching regulations in different domains or writing separate report chapters. Their results are collected and summarized when they finish.
 
-![Parallel sub-agent execution](https://oss-img.xerrors.cn/github/image-20260825151559976.png)
+![k-graph-saas · Agent collaboration](docs/public/showcase/delegation.png)
 
 **Skills, MCP, and ecosystem extensions**
 
 Connect and manage Skills and external MCP servers in one place, with role-specific permissions and access scopes. Progressive disclosure dynamically resolves and loads tools when they are needed. Online Skill installation supports skills.sh and the ModelScope community.
 
-![Skills and MCP extensions](https://oss-img.xerrors.cn/github/image-20260830145227399.png)
+![k-graph-saas · Skills](docs/public/showcase/skills.png)
 
 View and edit Skills online.
 
-![Online Skill editing](https://oss-img.xerrors.cn/github/image-20260830145217595.png)
+![k-graph-saas · Skill editor](docs/public/showcase/skill-editor.png)
 
 Configure Skill permissions and dependencies.
 
-![Skill permissions and dependencies](https://oss-img.xerrors.cn/github/image-20260830145359700.png)
+![k-graph-saas · Skill permissions and dependencies](docs/public/showcase/skill-access.png)
 
 Built-in tool list.
 
-![Built-in tools](https://oss-img.xerrors.cn/github/image-20260826201207239.png)
+![k-graph-saas · Built-in tools](docs/public/showcase/tools.png)
 
 </details>
 
@@ -251,7 +251,7 @@ Agents can read and write files through sandbox tools. Beyond answering question
 - Generate illustrated reports, data analysis charts, web pages, and other artifacts.
 - Preview supported file formats in the browser and download files as an archive.
 
-![KGraph sandbox workspace and artifacts](https://oss-img.xerrors.cn/github/image-20260825152123583.png)
+![k-graph-saas · Workspace with an HTML report](docs/public/showcase/workspace.png)
 
 <details>
 <summary><strong>More screenshots: file management, online preview, and task delivery</strong></summary>
@@ -260,19 +260,19 @@ Agents can read and write files through sandbox tools. Beyond answering question
 
 Visually manage files read and produced in the workspace during task execution. Directory hierarchies, file types, and sizes are displayed clearly, making intermediate artifacts easier to reuse across conversations.
 
-![Workspace file management](https://oss-img.xerrors.cn/github/image-20260826201931458.png)
+![k-graph-saas · Workspace files](docs/public/showcase/files.png)
 
 **Online preview for HTML, PDF, charts, and code**
 
 Render and interact with generated reports, HTML visualizations, images, charts, and scripts in the browser's built-in previewer without downloading them first. Markdown files can also be edited and saved online.
 
-![Online file preview](https://oss-img.xerrors.cn/github/image-20260826202142495.png)
+![k-graph-saas · Markdown preview](docs/public/showcase/preview.png)
 
 **File delivery in conversations**
 
 When a task finishes, structured delivery cards appear in the conversation with file summaries, formats, and action buttons. Open a preview or save files locally.
 
-![File delivery cards](https://oss-img.xerrors.cn/github/image-20260826202412695.png)
+![k-graph-saas · File delivery cards](docs/public/showcase/delivery.png)
 
 </details>
 
@@ -284,7 +284,7 @@ Built for collaboration across teams and enterprises. Administrators centrally m
 - Centrally configure models from multiple providers and manage API Key credentials.
 - Track usage, request trends, and resource load to support stable operations.
 
-![Team governance and operations](https://oss-img.xerrors.cn/github/image-20260826201755760.png)
+![k-graph-saas · Knowledge base permissions](docs/public/showcase/permissions.png)
 
 <details>
 <summary><strong>More screenshots: permissions, models, and operational data</strong></summary>
@@ -293,21 +293,21 @@ Built for collaboration across teams and enterprises. Administrators centrally m
 
 User, department, and resource sharing scopes control access to and management of knowledge bases and agents. Sandbox workspaces are isolated by user.
 
-![User and department permissions](https://oss-img.xerrors.cn/github/image-20260826201638124.png)
+![k-graph-saas · Users and departments](docs/public/showcase/members.png)
 
 **Model providers and centralized credentials**
 
 Connect providers including OpenAI, Anthropic, DeepSeek, Qwen, and OpenAI-compatible self-hosted endpoints such as vLLM. Maintain API Key credentials centrally and assign model capabilities while keeping secrets hidden from ordinary members.
 
-![Model providers and capabilities](https://oss-img.xerrors.cn/github/image-20260825152458034.png)
+![k-graph-saas · Model providers](docs/public/showcase/providers.png)
 
 **Dashboard and system monitoring**
 
 Operational dashboards show session, model and tool calls, token usage, and VM statistics to support capacity planning and cost tracking.
 
-![System dashboard](https://oss-img.xerrors.cn/github/image-20260826201346254.png)
+![k-graph-saas · System overview](docs/public/showcase/dashboard.png)
 
-![Usage and operational metrics](https://oss-img.xerrors.cn/github/image-20260826201430096.png)
+![k-graph-saas · Usage and resource metrics](docs/public/showcase/usage.png)
 
 </details>
 
@@ -317,13 +317,13 @@ Issues, documentation improvements, bug fixes, and new features are welcome. See
 
 Thanks to all contributors for supporting this project!
 
-<a href="https://github.com/KrisWuli006/knowledge-graph-saas/contributors">
-  <img src="https://contrib.rocks/image?repo=KrisWuli006/knowledge-graph-saas&max=100&columns=10" />
+<a href="https://github.com/KrisWuli006/k-graph-saas/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=KrisWuli006/k-graph-saas&max=100&columns=10" />
 </a>
 
 ---
 
-KGraph's implementation and documentation draw on the following excellent open-source projects:
+k-graph-saas's implementation and documentation draw on the following excellent open-source projects:
 
 - [LightRAG](https://github.com/HKUDS/LightRAG): Early graph construction and retrieval ideas.
 - [DeepAgents](https://github.com/langchain-ai/deepagents): Deep agent framework.
@@ -334,6 +334,6 @@ KGraph's implementation and documentation draw on the following excellent open-s
 
 ## License
 
-KGraph itself is licensed under the MIT License. See [LICENSE](LICENSE) for details. Third-party components included through Docker Compose retain their own licenses. Before redistribution or commercial deployment, check the upstream licenses and source-code obligations for the actual image versions you use; see the [production deployment guide](docs/advanced/deployment.md) for the relevant boundaries.
+k-graph-saas itself is licensed under the MIT License. See [LICENSE](LICENSE) for details. Third-party components included through Docker Compose retain their own licenses. Before redistribution or commercial deployment, check the upstream licenses and source-code obligations for the actual image versions you use; see the [production deployment guide](docs/advanced/deployment.md) for the relevant boundaries.
 
-[![Give KGraph a Star](https://oss-img.xerrors.cn/posts/2026/08/20260818-184409-image-da91658b.png)](https://github.com/KrisWuli006/knowledge-graph-saas)
+[Star k-graph-saas on GitHub](https://github.com/KrisWuli006/k-graph-saas)

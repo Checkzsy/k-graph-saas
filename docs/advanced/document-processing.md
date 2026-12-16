@@ -41,7 +41,7 @@ ZIP 优先选择名为 `full.md` 的文件，否则选择按路径排序的第�
 YUXI_URL_WHITELIST=github.com,docs.example.com,*.wikipedia.org
 ```
 
-列表以逗号分隔；配置的域名及其子域名可以通过校验，空列表表示关闭 URL 导入。抓取器逐跳验证重定向白名单，最多跟随 5 次重定向，只接受 HTML，响应体默认不超过 10 MiB。每次连接只解析一次 DNS，拒绝包含非公网地址或已知云元数据地址的解析结果，并连接同一组已校验 IP；DNS 失败或无可用地址时直接失败。生产部署仍需按业务配置网络出口限制，抓取边界由 [url_fetcher.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/utils/url_fetcher.py)拥有。
+列表以逗号分隔；配置的域名及其子域名可以通过校验，空列表表示关闭 URL 导入。抓取器逐跳验证重定向白名单，最多跟随 5 次重定向，只接受 HTML，响应体默认不超过 10 MiB。每次连接只解析一次 DNS，拒绝包含非公网地址或已知云元数据地址的解析结果，并连接同一组已校验 IP；DNS 失败或无可用地址时直接失败。生产部署仍需按业务配置网络出口限制，抓取边界由 [url_fetcher.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/utils/url_fetcher.py)拥有。
 
 这组白名单用于知识库的 `/api/knowledge/files/fetch-url` 导入。Agent 的 `web_fetch` 通过 Tavily 或 DeepSeek 的固定官方接口读取网页，使用独立的[网络搜索配置](./configuration.md#网络搜索与网页正文)，不经过知识库导入抓取器。
 
@@ -87,7 +87,7 @@ MINERU_API_KEY=<your-mineru-api-key>
 
 也可以在「设置 → OCR 配置 → MinerU 官方云服务」保存凭证，并选择默认解析模型：Pipeline（`pipeline`，默认）或 VLM（`vlm`）。单次解析显式提供的 `model_version` 优先。
 
-Yuxi 的官方云适配器使用 v4 上传链接、批处理状态和结果下载接口。社区 4.1 Tasks 使用另一套端点、参数和结果字段，因此两者分别选择引擎，不能仅替换服务 URL。云端额度、文件限制与模型以供应商当前文档为准。
+k-graph-saas 的官方云适配器使用 v4 上传链接、批处理状态和结果下载接口。社区 4.1 Tasks 使用另一套端点、参数和结果字段，因此两者分别选择引擎，不能仅替换服务 URL。云端额度、文件限制与模型以供应商当前文档为准。
 
 ### MinerU 自托管
 

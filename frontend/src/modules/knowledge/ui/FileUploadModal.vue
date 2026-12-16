@@ -742,7 +742,7 @@ const getAuthHeaders = () => {
 
 const openDocLink = () => {
   window.open(
-    'https://github.com/KrisWuli006/knowledge-graph-saas#readme',
+    'https://github.com/KrisWuli006/k-graph-saas/blob/main/docs/advanced/document-processing.md',
     '_blank',
     'noopener'
   )

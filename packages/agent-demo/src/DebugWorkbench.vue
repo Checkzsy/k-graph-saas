@@ -193,7 +193,7 @@ async function copyLogs() {
           </button>
         </form>
         <p class="local-note">
-          配置仅保存于当前浏览器，包含 API Key。对话记录保存在 Yuxi 服务端。
+          配置仅保存于当前浏览器，包含 API Key。对话记录保存在 k-graph-saas 服务端。
         </p>
       </div>
       <div v-else-if="tab === 'users'" class="users-panel">

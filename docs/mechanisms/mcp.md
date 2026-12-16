@@ -4,7 +4,7 @@
 
 ## 适用范围与机制边界
 
-Yuxi 作为远程 MCP 客户端消费外部工具；知识库对外提供的只读 MCP 属于另一条服务端链路，见 [知识库 MCP 接入](../advanced/knowledge-mcp.md)。认证中心由部署方现有的 OIDC 服务提供，Yuxi 通过标准协议访问。
+k-graph-saas 作为远程 MCP 客户端消费外部工具；知识库对外提供的只读 MCP 属于另一条服务端链路，见 [知识库 MCP 接入](../advanced/knowledge-mcp.md)。认证中心由部署方现有的 OIDC 服务提供，k-graph-saas 通过标准协议访问。
 
 | 机制 | 无认证或共享 headers | 个人 Bearer / API Key | 个人 OAuth | 平台委托 |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Yuxi 作为远程 MCP 客户端消费外部工具；知识库对外提供的只�
 
 平台超管负责全局配置，普通管理员和用户管理自己的连接；超管个人连接也仅属于本人。平台登录会话、OAuth 客户端注册和 MCP 个人 token 分别保存，平台登录 token 不转发给资源服务。
 
-`auth_mode` 与 `enabled` 是 Yuxi 的管理字段，分别表示认证方式和管理员启停，不是 MCP 协议字段。内部服务的 `delegation` 仅选择代码提供的认证模块，复用 SDK 原生 `httpx.Auth` 与现有工具 loader；默认认证方式和启停由内置代码装配，普通远程连接 parser 不接受这些内部默认值。内部自有凭据不等于完整的 OAuth 授权发现流程。
+`auth_mode` 与 `enabled` 是 k-graph-saas 的管理字段，分别表示认证方式和管理员启停，不是 MCP 协议字段。内部服务的 `delegation` 仅选择代码提供的认证模块，复用 SDK 原生 `httpx.Auth` 与现有工具 loader；默认认证方式和启停由内置代码装配，普通远程连接 parser 不接受这些内部默认值。内部自有凭据不等于完整的 OAuth 授权发现流程。
 
 ## 从连接到工具续答
 
@@ -65,9 +65,9 @@ ARQ worker 在启动时及每分钟清理过期授权事务与待确认结果，
 
 服务器配置修改在后端校验超级管理员，普通管理员也不能修改。连接、断开及回调确认只接受认证依赖取得的当前用户，不接受目标用户 ID。普通列表仅返回脱敏信息和本人状态；本人仍为 connected 或 reconnect_required 的停用个人服务保留清除入口，清除后隐藏。个人模式的公共 headers 不能包含 Authorization 或指定的 API Key 认证头，大小写冲突在配置边界拒绝。
 
-平台身份拥有个人连接；资源身份由 MCP 根据 access token 验证并决定数据权限，两者无需对应同一企业员工。资源授权不会改变 Yuxi 平台角色。本地登录和企业登录均可发起个人 MCP 授权。
+平台身份拥有个人连接；资源身份由 MCP 根据 access token 验证并决定数据权限，两者无需对应同一企业员工。资源授权不会改变 k-graph-saas 平台角色。本地登录和企业登录均可发起个人 MCP 授权。
 
-API 和 worker 共享持久化 Fernet 密钥；OAuth 凭据不进入浏览器返回、模型上下文或工具元数据。普通退出保留长期个人连接，Yuxi 账号停用后拒绝继续使用。部署参数和固定回调见 [个人 OAuth 部署](../agents/mcp-integration.md#部署个人-oauth)。
+API 和 worker 共享持久化 Fernet 密钥；OAuth 凭据不进入浏览器返回、模型上下文或工具元数据。普通退出保留长期个人连接，k-graph-saas 账号停用后拒绝继续使用。部署参数和固定回调见 [个人 OAuth 部署](../agents/mcp-integration.md#部署个人-oauth)。
 
 ## 失败、恢复与观察边界
 
@@ -87,14 +87,14 @@ HTTP 200、工具列表和固定模型结果各自只证明对应层级。真实
 
 | 修改的语义 | Owner 与入口 |
 | --- | --- |
-| 配置创建、启停、内置同步、共享/个人路径选择 | [service.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/service.py)，Agent/Skill 使用 `resolve_runtime_mcp_tools(..., uid=...)`，严格单服务发现入口仍保留 |
-| OAuth 配置、secret 分离、密钥和修订规则 | [oauth_config.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/oauth_config.py)；共享远程连接字段由 [config.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/config.py) 校验 |
-| 发现、注册和 token 请求 | [oauth_protocol.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/oauth_protocol.py)；此处处理协议，不决定平台用户归属 |
-| 授权发布、刷新、断开和世代核对 | [oauth_service.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/oauth_service.py)，行锁及可见性查询由 [repository.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/repository.py) 拥有 |
-| 每次 HTTP 取得个人凭据与工具装配 | [oauth_runtime.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/oauth_runtime.py)；远端工具发现由 [runtime.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/runtime.py) 拥有 |
-| 连接按钮、回调确认和通用授权表单 | [前端 MCP 组件](https://github.com/xerrors/Yuxi/tree/main/frontend/src/modules/extensions/ui)及 [mcpOAuth.js](https://github.com/xerrors/Yuxi/blob/main/frontend/src/modules/extensions/model/mcpOAuth.js)；[HTTP 路由](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/api/routers/extensions/mcp_oauth.py)只适配请求和认证上下文 |
+| 配置创建、启停、内置同步、共享/个人路径选择 | [service.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/service.py)，Agent/Skill 使用 `resolve_runtime_mcp_tools(..., uid=...)`，严格单服务发现入口仍保留 |
+| OAuth 配置、secret 分离、密钥和修订规则 | [oauth_config.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/oauth_config.py)；共享远程连接字段由 [config.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/config.py) 校验 |
+| 发现、注册和 token 请求 | [oauth_protocol.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/oauth_protocol.py)；此处处理协议，不决定平台用户归属 |
+| 授权发布、刷新、断开和世代核对 | [oauth_service.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/oauth_service.py)，行锁及可见性查询由 [repository.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/repository.py) 拥有 |
+| 每次 HTTP 取得个人凭据与工具装配 | [oauth_runtime.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/oauth_runtime.py)；远端工具发现由 [runtime.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/runtime.py) 拥有 |
+| 连接按钮、回调确认和通用授权表单 | [前端 MCP 组件](https://github.com/KrisWuli006/k-graph-saas/tree/main/frontend/src/modules/extensions/ui)及 [mcpOAuth.js](https://github.com/KrisWuli006/k-graph-saas/blob/main/frontend/src/modules/extensions/model/mcpOAuth.js)；[HTTP 路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/api/routers/extensions/mcp_oauth.py)只适配请求和认证上下文 |
 
-持久结构由 [models.py](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/models.py) 拥有，app-init 通过[当前基线初始化器](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/migrations/main.py)为新库建立完整结构，不保留历史增量脚本；已有数据库显式升级个人凭证字段，见[升级操作](../agents/mcp-integration.md#已有部署升级个人凭证字段)。修改协议、状态或权限时，以 [真实 HTTP/PostgreSQL 测试](https://github.com/xerrors/Yuxi/blob/main/backend/test/integration/services/test_mcp_oauth.py)证明隔离、重放拒绝、刷新轮换和断开竞争；[worker E2E](https://github.com/xerrors/Yuxi/blob/main/backend/test/e2e/test_mcp_personal_oauth_e2e.py)回读最终 Run 和审计。固定模型之外，真实浏览器加实际供应商模型仍是外部接入的独立验收；完整命令与测试层级见 [测试规范](../develop-guides/testing-guidelines.md)。
+持久结构由 [models.py](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/models.py) 拥有，app-init 通过[当前基线初始化器](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/migrations/main.py)为新库建立完整结构，不保留历史增量脚本；已有数据库显式升级个人凭证字段，见[升级操作](../agents/mcp-integration.md#已有部署升级个人凭证字段)。修改协议、状态或权限时，以 [真实 HTTP/PostgreSQL 测试](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/services/test_mcp_oauth.py)证明隔离、重放拒绝、刷新轮换和断开竞争；[worker E2E](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/e2e/test_mcp_personal_oauth_e2e.py)回读最终 Run 和审计。固定模型之外，真实浏览器加实际供应商模型仍是外部接入的独立验收；完整命令与测试层级见 [测试规范](../develop-guides/testing-guidelines.md)。
 
 完整边界验收、收敛取舍与未验证范围见 [MCP 个人授权与运行边界](../develop-guides/decisions/implemented/2026-10-18-mcp-personal-oauth.md)。
 

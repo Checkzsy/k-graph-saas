@@ -5,8 +5,8 @@ async page => {
   const check = (condition, message) => { if (!condition) throw new Error(message) }
   const origin = page.url().split('/').slice(0, 3).join('/')
   const branding = {
-    branding: { name: '语析', logo: '/favicon.svg', title: '让知识，成为行动。', login_bg: '/login-bg.jpg' },
-    footer: { copyright: '语析 · 首页测试' }
+    branding: { name: 'k-graph-saas', logo: '/favicon.svg', title: '让知识，成为行动。', login_bg: '/login-bg.jpg' },
+    footer: { copyright: 'k-graph-saas · 首页测试' }
   }
   let failHealth = false
   let holdHealth = true
@@ -238,7 +238,7 @@ async page => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     check(await page.locator('.primary-button').evaluate(el => getComputedStyle(el).transitionDuration) === '0s', '减少动效未生效')
     check(!resources.some(url => /gsap|fontshare|\/home\/(providers|knowledge|multiagent|workspace)/.test(url)), '残留产品资源或动效、字体依赖')
-    check(await page.locator('.header-docs').getAttribute('href') === 'https://xerrors.github.io/Yuxi/', '顶部文档入口错误')
+    check(await page.locator('.header-docs').getAttribute('href') === 'https://github.com/KrisWuli006/k-graph-saas', '顶部文档入口错误')
     check(await page.locator('.hero-rule, .motion-toggle, main a, .header-docs svg').count() === 0, '保留了横杠、暂停、重复文档或外链标志')
     check(await page.locator('.entry-toolbar button').count() === 1, '主操作没有收敛为一个按钮')
     const input = page.locator('#home-prompt')

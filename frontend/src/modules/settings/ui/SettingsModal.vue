@@ -107,7 +107,7 @@
               <X :size="14" />
             </button>
           </div>
-          <p class="star-card-title">给知谱 KGraph 点个 Star</p>
+          <p class="star-card-title">给 k-graph-saas 点个 Star</p>
           <p class="star-card-description">
             如果这个项目帮到了你，欢迎去 GitHub 点亮一个 Star，让更多人看到它。
           </p>
@@ -119,8 +119,8 @@
           >
             <img
               class="star-card-link-image"
-              src="https://img.shields.io/github/stars/KrisWuli006/knowledge-graph-saas?label=KGraph&style=social"
-              alt="GitHub stars for KGraph"
+              src="https://img.shields.io/github/stars/KrisWuli006/k-graph-saas?label=k-graph-saas&style=social"
+              alt="GitHub stars for k-graph-saas"
             />
             <ExternalLink :size="13" />
           </a>
@@ -298,7 +298,7 @@ const loadedTabs = ref(new Set())
 const showStarCard = ref(true)
 
 const STAR_CARD_STORAGE_KEY = 'yuxi-settings-star-card-dismissed'
-const projectRepoUrl = 'https://github.com/KrisWuli006/knowledge-graph-saas'
+const projectRepoUrl = 'https://github.com/KrisWuli006/k-graph-saas'
 
 const visible = computed({
   get: () => props.visible,

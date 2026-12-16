@@ -1,6 +1,6 @@
 # 沙盒配置与运维
 
-本页供部署管理员准备和维护显式选择的 Cube 用户 VM（`SANDBOX_BACKEND=cube`）。默认部署使用 [Container 沙盒](container-sandbox.md)；它提供单租户轻量执行环境，不替代 Cube 的强隔离。Yuxi 固定使用 CubeSandbox v0.7.3，应用服务使用 Compose，执行节点需要专用 Linux/KVM；Yuxi 与 Cube 的 Workspace/Skills 挂载必须指向同一份文件。运行时只装配当前 `SANDBOX_BACKEND`，节点或实例故障会明确失败。
+本页供部署管理员准备和维护显式选择的 Cube 用户 VM（`SANDBOX_BACKEND=cube`）。默认部署使用 [Container 沙盒](container-sandbox.md)；它提供单租户轻量执行环境，不替代 Cube 的强隔离。k-graph-saas 固定使用 CubeSandbox v0.7.3，应用服务使用 Compose，执行节点需要专用 Linux/KVM；k-graph-saas 与 Cube 的 Workspace/Skills 挂载必须指向同一份文件。运行时只装配当前 `SANDBOX_BACKEND`，节点或实例故障会明确失败。
 
 ## 个人 Skill 标准目录
 
@@ -17,7 +17,7 @@ ln -sT /home/user/workspace/agents/skills /home/user/.agents/skills
 
 ## 原生执行节点
 
-在专用执行节点以管理员运行 `docker/cube/setup-node.sh` 安装 Cube，上传 `Dockerfile.user` 和 `build-template.sh` 到 `/opt/yuxi-cube` 后运行后者。安装脚本会将该节点的 SELinux 设为 permissive；脚本只用于专用执行节点，不能运行在 Yuxi 应用容器或用户 VM。普通账号 UID/GID 固定 1000，与 API/worker 文件身份一致，禁用 sudo。模板更新只影响新建实例；现有实例采用下文的显式重建流程，并先确认 Home 文件的保留需求。
+在专用执行节点以管理员运行 `docker/cube/setup-node.sh` 安装 Cube，上传 `Dockerfile.user` 和 `build-template.sh` 到 `/opt/yuxi-cube` 后运行后者。安装脚本会将该节点的 SELinux 设为 permissive；脚本只用于专用执行节点，不能运行在 k-graph-saas 应用容器或用户 VM。普通账号 UID/GID 固定 1000，与 API/worker 文件身份一致，禁用 sudo。模板更新只影响新建实例；现有实例采用下文的显式重建流程，并先确认 Home 文件的保留需求。
 
 默认开发工具链为 Node 24、npm/npx、Python 3.13.15、pip、venv、uv/uvx 0.12.6 和 Git。`python`、`python3`、`pip`、`pip3` 指向模板提供的 Python 3.13；Ubuntu 的 `/usr/bin/python3` 保留供系统和内部文件操作使用。项目优先通过 `uv venv` 和 `uv pip install --python .venv/bin/python <package>` 安装依赖，其他 Python 版本由 uv 在用户 Home 中按需管理。
 
@@ -27,7 +27,7 @@ Skills 页的推荐区提供“浏览器与网页自动化”分组，可按需�
 
 浏览器 profile、session 与登录状态的复用由所选 CLI 的实际配置管理，系统提示词只负责选择浏览器 Skill。agent-browser 跨浏览器重启保存状态需要显式配置持久 profile 或状态恢复，详见[上游会话文档](https://agent-browser.dev/sessions)。不同用户有各自的 VM Home；显式重建既有 VM 前需按下文确认 Home 数据保留，因为重建可能清除浏览器配置。
 
-配置 Yuxi 的 `.env` / `.env.prod`。Compose 提供端口、模板和下列共享目录的默认值，省略或留空即可使用；不同节点布局通过同名变量覆盖：
+配置 k-graph-saas 的 `.env` / `.env.prod`。Compose 提供端口、模板和下列共享目录的默认值，省略或留空即可使用；不同节点布局通过同名变量覆盖：
 
 ```dotenv
 CUBE_API_URL=http://<private-node-address>:3000
@@ -53,13 +53,13 @@ API/worker 启动检查控制面、模板及代理。`/api/system/ready` 仍是�
 
 ## 当前机器的嵌套开发节点
 
-`docker/cube/compose.yml` 与 `run-vm.sh` 仅帮助在当前机器开发验证。准备私有 `node.env`，内容包括 `CUBE_GUEST_BOOTSTRAP_PASSWORD`、`CUBE_DATA_DIR`、`CUBE_SHARED_DIR`、`CUBE_GATEWAY_IP`、`CUBE_KVM_GID`。`CUBE_GATEWAY_IP` 是发布 Cube 控制面和代理端口的宿主机 Docker bridge 地址（常见为 `docker0` 的 `172.17.0.1`，可用 `ip -4 addr show docker0` 查看）；`CUBE_KVM_GID` 是 `/dev/kvm` 的组 ID（`stat -c %g /dev/kvm`）。共享目录应为 Yuxi state 下的 `yuxi`，其中包含 `threads` 和 `skill-projections`。文件与 Home 实例不是节点 qcow2 的迁移包。
+`docker/cube/compose.yml` 与 `run-vm.sh` 仅帮助在当前机器开发验证。准备私有 `node.env`，内容包括 `CUBE_GUEST_BOOTSTRAP_PASSWORD`、`CUBE_DATA_DIR`、`CUBE_SHARED_DIR`、`CUBE_GATEWAY_IP`、`CUBE_KVM_GID`。`CUBE_GATEWAY_IP` 是发布 Cube 控制面和代理端口的宿主机 Docker bridge 地址（常见为 `docker0` 的 `172.17.0.1`，可用 `ip -4 addr show docker0` 查看）；`CUBE_KVM_GID` 是 `/dev/kvm` 的组 ID（`stat -c %g /dev/kvm`）。共享目录应为 k-graph-saas state 下的 `yuxi`，其中包含 `threads` 和 `skill-projections`。文件与 Home 实例不是节点 qcow2 的迁移包。
 
 ```bash
 docker compose --env-file .yuxi/cube-node/node.env -f docker/cube/compose.yml up -d --build
 ```
 
-在开发节点 Guest 内以管理员运行 `setup-node.sh --nested`，外层 virtiofs 会挂到 `/data/shared/yuxi`；Yuxi 配置对应 `/data/shared/yuxi/threads`、`/data/shared/yuxi/skill-projections`。当前 Docker gateway 暴露控制端口 13001、代理端口 18081，宿主调试分别使用 13000、18080，SSH 为本机 10022。容器仅给可信文件导出节点必要的文件身份能力，没有授予用户 VM。外层 virtiofs 设备显式使用 `queue-size=1024`，缓存策略为 `cache=never`，关闭子挂载通告；实际启动配置由 [run-vm.sh](https://github.com/xerrors/Yuxi/blob/main/docker/cube/run-vm.sh) 拥有。
+在开发节点 Guest 内以管理员运行 `setup-node.sh --nested`，外层 virtiofs 会挂到 `/data/shared/yuxi`；k-graph-saas 配置对应 `/data/shared/yuxi/threads`、`/data/shared/yuxi/skill-projections`。当前 Docker gateway 暴露控制端口 13001、代理端口 18081，宿主调试分别使用 13000、18080，SSH 为本机 10022。容器仅给可信文件导出节点必要的文件身份能力，没有授予用户 VM。外层 virtiofs 设备显式使用 `queue-size=1024`，缓存策略为 `cache=never`，关闭子挂载通告；实际启动配置由 [run-vm.sh](https://github.com/KrisWuli006/k-graph-saas/blob/main/docker/cube/run-vm.sh) 拥有。
 
 开发 Compose 的 API 与 worker 通过显式重启加载源码，前端保留 Vite 热更新；操作命令见[开发环境](../develop-guides/contributing.md#_2-开发环境)。
 

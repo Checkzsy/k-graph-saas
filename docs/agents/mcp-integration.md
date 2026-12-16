@@ -30,7 +30,7 @@ MCP（Model Context Protocol）让智能体调用外部服务提供的工具。�
 | `streamable_http` | 新的远程 MCP 服务 |
 | `sse` | 仍提供 SSE 接口的远程服务 |
 
-管理接口只接受 `streamable_http` 和 `sse`。Yuxi 不支持 `stdio`，包括内置 MCP 和直接传入的运行时配置，也不接受 `command`、`args`、`env` 进程字段。
+管理接口只接受 `streamable_http` 和 `sse`。k-graph-saas 不支持 `stdio`，包括内置 MCP 和直接传入的运行时配置，也不接受 `command`、`args`、`env` 进程字段。
 
 ## 添加远程 MCP
 
@@ -83,15 +83,15 @@ Content-Type: application/json
 
 通过管理 API 更新时，`oauth_config` 作为完整配置校验，而不是逐字段补丁；只改其他服务器字段时可省略它。同一客户端省略或传 `null` 的 `client_secret` 保留已有 secret，显式空字符串清除；更换 Issuer、Client ID 或注册方式会清除旧客户端凭据和注册结果。
 
-普通用户打开“扩展 → MCP”，点击服务卡片和“连接”，在授权服务器确认后回到 MCP 页。页面从 PostgreSQL 读取本人连接状态；“需要重新连接”表示配置改变、远端拒绝 token 或刷新失败。“断开”删除本人凭据，旧回调不能恢复它。普通退出 Yuxi 保留长期连接，账号停用后不能继续调用；断开只撤销本地使用能力，远端应用授权可在供应商账号设置中另外撤销。
+普通用户打开“扩展 → MCP”，点击服务卡片和“连接”，在授权服务器确认后回到 MCP 页。页面从 PostgreSQL 读取本人连接状态；“需要重新连接”表示配置改变、远端拒绝 token 或刷新失败。“断开”删除本人凭据，旧回调不能恢复它。普通退出 k-graph-saas 保留长期连接，账号停用后不能继续调用；断开只撤销本地使用能力，远端应用授权可在供应商账号设置中另外撤销。
 
-Yuxi 登录与 MCP 资源授权各自独立，本地账号也可连接自己的资源账号，无需平台企业身份绑定。每个连接只属于发起授权的 Yuxi 用户；资源服务决定该资源账号可访问的数据。企业浏览器会话可以复用，MCP 使用独立签发的资源 token。
+k-graph-saas 登录与 MCP 资源授权各自独立，本地账号也可连接自己的资源账号，无需平台企业身份绑定。每个连接只属于发起授权的 k-graph-saas 用户；资源服务决定该资源账号可访问的数据。企业浏览器会话可以复用，MCP 使用独立签发的资源 token。
 
 ## 规范与接入边界
 
-Yuxi 的所有个人 OAuth MCP 共用发现、客户端注册、授权码、PKCE、token 存储/刷新和 HTTP Bearer 适配，不按具体供应商切换实现。不同服务通过地址、Issuer、注册方式和 scope 表达差异。注册方式可以不同，身份 token 也不必都采用 JWT。
+k-graph-saas 的所有个人 OAuth MCP 共用发现、客户端注册、授权码、PKCE、token 存储/刷新和 HTTP Bearer 适配，不按具体供应商切换实现。不同服务通过地址、Issuer、注册方式和 scope 表达差异。注册方式可以不同，身份 token 也不必都采用 JWT。
 
-预注册客户端、Keycloak/JWT 与个人资源隔离是常见的自建服务组合。MCP 资源服务本身只验证专用 access token，其他标准客户端无需登录 Yuxi 也可调用。
+预注册客户端、Keycloak/JWT 与个人资源隔离是常见的自建服务组合。MCP 资源服务本身只验证专用 access token，其他标准客户端无需登录 k-graph-saas 也可调用。
 
 | 能力 | 当前支持与限制 |
 | --- | --- |
@@ -164,7 +164,7 @@ API 与 worker 从同一部署环境读取以下变量，配置后重新创建�
 
 可以在安全终端使用 `python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'` 生成密钥，写入私有部署环境，勿提交仓库或发送给模型。更换密钥后旧凭据无法解密，需要重新连接；备份和恢复数据库时同步保管密钥。Secret 只写入加密列，管理接口只返回是否已配置。
 
-OAuth 元数据只能使用超管配置的 MCP 来源与授权服务器来源，跨来源重定向会失败。企业内网服务需要浏览器与 API/worker 都能访问准确地址。地址、授权服务器或客户端配置变化后，用户需要重连。数据库结构与新库初始化边界见 [系统架构](https://github.com/xerrors/Yuxi/blob/main/ARCHITECTURE.md)。
+OAuth 元数据只能使用超管配置的 MCP 来源与授权服务器来源，跨来源重定向会失败。企业内网服务需要浏览器与 API/worker 都能访问准确地址。地址、授权服务器或客户端配置变化后，用户需要重连。数据库结构与新库初始化边界见 [系统架构](https://github.com/KrisWuli006/k-graph-saas/blob/main/ARCHITECTURE.md)。
 
 ## 已有部署升级个人凭证字段
 
@@ -183,7 +183,7 @@ docker compose restart api worker
 
 内置 `knowledge` 指向本平台 `/api/mcp`，默认启用，连接配置由代码管理。它使用平台委托鉴权（`auth_mode=delegation`，见[授权与运行身份](../mechanisms/mcp.md)）：工具调用按当前用户与会话选择签发短期委托，无需填写共享凭据。管理端工具发现和连接测试使用当前查看者身份。关闭 `YUXI_KNOWLEDGE_ENABLED` 后，内置身份和管理员开关保留，但服务不进入可用能力集合；重新开启仍按原开关提供工具。范围与权限见[知识库机制](../mechanisms/knowledge-base.md#agent-如何看到知识库)。
 
-开发者在 [`builtin.py`](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/builtin.py) 的 `BUILTIN_MCP_MANIFEST` 中维护清单：
+开发者在 [`builtin.py`](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/builtin.py) 的 `BUILTIN_MCP_MANIFEST` 中维护清单：
 
 ```python
 BUILTIN_MCP_MANIFEST = {
@@ -223,6 +223,6 @@ BUILTIN_MCP_MANIFEST = {
 
 ## 源码定位与验证
 
-[MCP service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/service.py)拥有配置用例、内置同步与启用状态，[客户端运行时](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/extensions/mcp/runtime.py)拥有远端工具发现，[授权中间件](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/runtime/middlewares/authorization.py)在实际调用边界复查服务器与单工具状态。连接成功只证明当时可发现工具，远端资源权限仍由远程服务执行。
+[MCP service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/service.py)拥有配置用例、内置同步与启用状态，[客户端运行时](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/extensions/mcp/runtime.py)拥有远端工具发现，[授权中间件](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/runtime/middlewares/authorization.py)在实际调用边界复查服务器与单工具状态。连接成功只证明当时可发现工具，远端资源权限仍由远程服务执行。
 
-[HTTP 集成测试](https://github.com/xerrors/Yuxi/blob/main/backend/test/integration/api/test_mcp_router.py)覆盖管理权限和配置，[MCP service 单测](https://github.com/xerrors/Yuxi/blob/main/backend/test/unit/services/test_mcp_service.py)覆盖内置同步与加载错误；外部服务器的当前可用性需在目标部署中另行测试。
+[HTTP 集成测试](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/api/test_mcp_router.py)覆盖管理权限和配置，[MCP service 单测](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/unit/services/test_mcp_service.py)覆盖内置同步与加载错误；外部服务器的当前可用性需在目标部署中另行测试。

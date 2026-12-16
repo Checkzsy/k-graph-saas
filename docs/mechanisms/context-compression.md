@@ -1,6 +1,6 @@
 # 上下文压缩机制
 
-长对话和大段工具结果会占用模型上下文。Yuxi 使用一个压力阈值控制自动压缩：请求达到阈值后先确定性压缩大工具结果，重新计量后仍达到同一阈值才调用摘要模型。配置入口见[智能体配置](../agents/agents-config.md)，中间件顺序见[中间件](../agents/middleware.md)。
+长对话和大段工具结果会占用模型上下文。k-graph-saas 使用一个压力阈值控制自动压缩：请求达到阈值后先确定性压缩大工具结果，重新计量后仍达到同一阈值才调用摘要模型。配置入口见[智能体配置](../agents/agents-config.md)，中间件顺序见[中间件](../agents/middleware.md)。
 
 ## 先记住三件事
 
@@ -26,7 +26,7 @@ flowchart TD
     ModelSummary -- "成功" --> State["提交摘要 checkpoint 更新"]
 ```
 
-入口阈值没有达到时，Yuxi 直接调用主模型。请求达到阈值后，确定性压缩先执行；压缩后的请求低于同一阈值时不调用摘要模型。主模型返回 `ContextOverflowError` 时，系统把它视为强制摘要信号。
+入口阈值没有达到时，k-graph-saas 直接调用主模型。请求达到阈值后，确定性压缩先执行；压缩后的请求低于同一阈值时不调用摘要模型。主模型返回 `ContextOverflowError` 时，系统把它视为强制摘要信号。
 
 ## 确定性工具结果压缩
 
@@ -108,15 +108,15 @@ Summary 触发使用近似 token 统计；主模型返回的 `usage_metadata` �
 
 ## 源码定位与验证
 
-- [Summary middleware](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/runtime/middlewares/summary.py)
-- [主动压缩 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/services/compression.py)
-- [Agent 执行器](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/services/execution.py)
-- [Agent state repository](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/repositories/state.py)
-- [Agent 配置](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/runtime/context.py)
-- [Chatbot graph](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/runtime/agent_backends/chatbot/graph.py)
-- [Token usage](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/runtime/middlewares/token_usage.py)
-- [Summary unit tests](https://github.com/xerrors/Yuxi/tree/main/backend/test/unit/middlewares)
-- [主动压缩 service tests](https://github.com/xerrors/Yuxi/blob/main/backend/test/unit/services/test_context_compression_service.py)
-- [真实模型 integration test](https://github.com/xerrors/Yuxi/blob/main/backend/test/integration/services/test_summary_middleware_real_model.py)
+- [Summary middleware](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/runtime/middlewares/summary.py)
+- [主动压缩 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/services/compression.py)
+- [Agent 执行器](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/services/execution.py)
+- [Agent state repository](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/repositories/state.py)
+- [Agent 配置](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/runtime/context.py)
+- [Chatbot graph](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/runtime/agent_backends/chatbot/graph.py)
+- [Token usage](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/runtime/middlewares/token_usage.py)
+- [Summary unit tests](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/test/unit/middlewares)
+- [主动压缩 service tests](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/unit/services/test_context_compression_service.py)
+- [真实模型 integration test](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/services/test_summary_middleware_real_model.py)
 
 修改压缩逻辑时，至少验证低于阈值、确定性压缩后低于同一阈值、进入摘要、通用有界预览、历史写入失败、摘要模型失败、主动压缩 busy 拒绝和 overflow 尾部裁剪；oracle 应读取消息视图、state update、Workdir 文件或协议结果。

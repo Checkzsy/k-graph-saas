@@ -19,7 +19,7 @@ export const brandIcons = {
 export const getKbTypeLabel = (type) => {
   const normalized = String(type || '').toLowerCase()
   const labels = {
-    milvus: 'Yuxi',
+    milvus: 'k-graph-saas',
     dify: 'Dify',
     notion: 'Notion',
     feishu: '飞书'

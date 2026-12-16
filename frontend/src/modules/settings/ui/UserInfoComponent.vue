@@ -154,7 +154,7 @@ const goToLogin = () => {
 }
 
 const openDocs = () => {
-  window.open('https://github.com/KrisWuli006/knowledge-graph-saas', '_blank', 'noopener,noreferrer')
+  window.open('https://github.com/KrisWuli006/k-graph-saas', '_blank', 'noopener,noreferrer')
 }
 
 const toggleTheme = () => {

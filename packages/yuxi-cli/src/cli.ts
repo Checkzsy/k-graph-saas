@@ -15,9 +15,9 @@ import type { Config, Json, Remote } from "./types.js";
 
 const program = new Command()
   .name("yuxi")
-  .description("Yuxi command line client")
+  .description("k-graph-saas command line client")
   .version("0.1.0");
-const remote = program.command("remote").description("管理 Yuxi 远程服务");
+const remote = program.command("remote").description("管理 k-graph-saas 远程服务");
 const agent = program.command("agent").description("查看可用 Agent");
 const thread = program.command("thread").description("管理 Agent Thread");
 const file = program.command("file").description("准备消息的 draft 文件");
@@ -355,7 +355,7 @@ program
         if (["/exit", "/quit"].includes(message)) break;
         const result = await session.send(message, text => process.stdout.write(text));
         if (result.status === "requires_action") {
-          console.log("\n当前 Turn 等待用户操作，请在 Yuxi 网页继续。");
+          console.log("\n当前 Turn 等待用户操作，请在 k-graph-saas 网页继续。");
           break;
         }
         if (result.status === "failed") throw new Error(`Turn ${result.turnId} 执行失败`);

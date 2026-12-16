@@ -168,7 +168,7 @@ function onKeydown(event) {
   >
     <header class="demo-header">
       <div class="brand">
-        <span class="brand-mark"><Bot :size="19" /></span><strong>Yuxi</strong
+        <span class="brand-mark"><Bot :size="19" /></span><strong>k-graph-saas</strong
         ><span class="brand-divider"></span><span>Agent Demo</span>
       </div>
       <div class="header-actions">
@@ -319,7 +319,7 @@ function onKeydown(event) {
                     @change="demo.selectAgent($event.target.value)"
                   >
                     <option v-if="!state.agents.length" value="">
-                      Yuxi Agent
+                      k-graph-saas Agent
                     </option>
                     <option
                       v-for="agent in state.agents"
@@ -617,7 +617,7 @@ function onKeydown(event) {
           </div>
         </section>
         <p class="device-footnote">
-          由 Yuxi Public API 驱动<span>·</span>真实对话，实时响应
+          由 k-graph-saas Public API 驱动<span>·</span>真实对话，实时响应
         </p>
       </div>
       <dialog

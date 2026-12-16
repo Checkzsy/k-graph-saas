@@ -7,15 +7,15 @@ const sandbox = ref('container')
 
 # 快速开始
 
-准备好 Git、Docker 和 Docker Compose v2，按下面三步启动 Yuxi：下载代码、选择沙盒、启动服务并验证。本文使用仓库根目录的开发 Compose；正式上线请参考[生产部署](../advanced/deployment.md)。
+准备好 Git、Docker 和 Docker Compose v2，按下面三步启动 k-graph-saas：下载代码、选择沙盒、启动服务并验证。本文使用仓库根目录的开发 Compose；正式上线请参考[生产部署](../advanced/deployment.md)。
 
 ## 1. 下载代码
 
-本文固定使用 `v0.8.0.beta8` 测试版本。
+本文对应 `v0.8.0.beta8` 测试版本。
 
 ```bash
-git clone --branch v0.8.0.beta8 --depth 1 https://github.com/xerrors/Yuxi.git
-cd Yuxi
+git clone https://github.com/KrisWuli006/k-graph-saas.git
+cd k-graph-saas
 ```
 
 后续命令都在这个目录执行。
@@ -38,7 +38,7 @@ Container 与宿主共享内核，不适合不可信多租户代码。后端由�
 初始化脚本会提示填写 `SILICONFLOW_API_KEY`，生成应用安全密钥和实例标识，并准备基础镜像。其他模型供应商可在登录后配置。已有 `.env` 时直接编辑并保留密钥，不要用模板覆盖。
 
 ::: info Windows 用户
-Windows 下的 Docker Desktop 不支持启动 Cube。可以选择 Container；如果需要 Cube，必须另备 Linux/KVM 执行节点，Windows 只运行 Yuxi 应用并连接该节点。
+Windows 下的 Docker Desktop 不支持启动 Cube。可以选择 Container；如果需要 Cube，必须另备 Linux/KVM 执行节点，Windows 只运行 k-graph-saas 应用并连接该节点。
 :::
 
 <SandboxSetup v-model="sandbox">
@@ -91,7 +91,7 @@ curl --fail http://127.0.0.1:3000/health
 
 :::
 
-**再初始化 Yuxi 应用**
+**再初始化 k-graph-saas 应用**
 
 回到应用主机的仓库目录，先复制配置模板：
 
@@ -172,7 +172,7 @@ docker compose config --quiet
 docker compose up --build -d
 ```
 
-此命令启动 Yuxi 应用服务；Cube 节点需要先完成步骤 2 的启动和配置。
+此命令启动 k-graph-saas 应用服务；Cube 节点需要先完成步骤 2 的启动和配置。
 
 </div>
 
@@ -185,7 +185,7 @@ curl --fail http://localhost:5050/api/system/ready
 
 打开 **<http://localhost:5173>**，按提示创建超级管理员账号。在「智能体 → 模型供应商」配置模型，然后选择已启用命令执行工具的智能体，发送：
 
-> 请执行 `pwd`，并在当前工作目录创建 `hello.txt`，内容为 `hello Yuxi`。
+> 请执行 `pwd`，并在当前工作目录创建 `hello.txt`，内容为 `hello k-graph-saas`。
 
 如出现审批，批准后继续。确认命令执行成功，并在工作区打开 `hello.txt` 核对内容，至此完成部署验证。就绪接口只证明服务可以接流量，不能代替这一步。
 

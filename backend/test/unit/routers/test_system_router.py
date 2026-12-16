@@ -22,7 +22,7 @@ def test_discovery_endpoint_is_public(monkeypatch):
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["name"] == "Yuxi"
+    assert payload["name"] == "k-graph-saas"
     assert payload["version"] == "0.7.1.dev0"
     assert payload["api_prefix"] == "/api"
     assert payload["capabilities"]["features"]["knowledge"] is True
@@ -78,12 +78,12 @@ async def test_brand_info_uses_packaged_template_outside_project_directory(monke
 
     assert set(config) == {"branding", "footer"}
     assert config["branding"] == {
-        "name": "语析",
+        "name": "k-graph-saas",
         "logo": "/favicon.svg",
-        "title": "让知识，成为行动。",
+        "title": "把散落的文档，变成可查询的知识图谱。",
         "login_bg": "/login-bg.jpg",
     }
-    assert config["footer"]["copyright"].endswith("v0.7.3")
+    assert config["footer"]["copyright"] == "© 2026 kris · k-graph-saas v0.7.3"
 
 
 @pytest.mark.asyncio

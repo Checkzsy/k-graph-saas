@@ -28,7 +28,7 @@ async page => {
     const params = Object.fromEntries(query.split('&').filter(Boolean).map(part => part.split('=').map(decodeURIComponent)))
     const method = route.request().method()
     let json = { data: [], files: [], skills: [], projects: [], providers: [], config: {} }
-    if (path.endsWith('/system/info')) json = { success: true, data: { branding: { name: '语析', logo: '/favicon.svg' } } }
+    if (path.endsWith('/system/info')) json = { success: true, data: { branding: { name: 'k-graph-saas', logo: '/favicon.svg' } } }
     if (path.endsWith('/system/health')) json = { status: 'ok' }
     if (path.endsWith('/check-first-run')) json = { first_run: false }
     if (path.endsWith('/auth/me')) json = { id: 1, uid: 'picker-fixture', username: '界面测试', role: 'superadmin' }

@@ -1,6 +1,6 @@
 # 使用命令行工具
 
-`@xerrors/yuxi` 是 Yuxi 的 npm 命令行客户端，要求 Node.js 22 或更高版本。它通过 Public v1 查看智能体、对话、发送附件与图片、查询知识库，并保存多个远程实例。开始前需要一套已启动、配置好模型和智能体的 Yuxi。完成本页后，可以在终端对话并核对持久结果。
+`@xerrors/yuxi` 是 k-graph-saas 的 npm 命令行客户端，要求 Node.js 22 或更高版本。它通过 Public v1 查看智能体、对话、发送附件与图片、查询知识库，并保存多个远程实例。开始前需要一套已启动、配置好模型和智能体的 k-graph-saas。完成本页后，可以在终端对话并核对持久结果。
 
 ## 安装
 
@@ -44,7 +44,7 @@ yuxi remote ping
 yuxi login
 ```
 
-浏览器中登录 Yuxi 并确认授权后，CLI 保存 API Key。无法自动打开浏览器时，使用 `yuxi login --no-open`，手动打开终端输出的地址。
+浏览器中登录 k-graph-saas 并确认授权后，CLI 保存 API Key。无法自动打开浏览器时，使用 `yuxi login --no-open`，手动打开终端输出的地址。
 
 也可以导入已有 API Key：
 
@@ -83,7 +83,7 @@ Agent 目录和详情展示 Public v1 的公开字段：ID、名称、描述；�
 > /exit
 ```
 
-`/exit` 或 `/quit` 退出终端交互，Thread 历史保留在服务端。对话会尝试通过 SSE cursor 和持久 Turn 结果恢复断流；运行失败、取消或恢复失败时，CLI 返回非零退出码。审批和回答等待点需要在 Yuxi 网页继续。交互式 `chat` 接收文本，附件和图片通过下面的 `thread send` 提交。
+`/exit` 或 `/quit` 退出终端交互，Thread 历史保留在服务端。对话会尝试通过 SSE cursor 和持久 Turn 结果恢复断流；运行失败、取消或恢复失败时，CLI 返回非零退出码。审批和回答等待点需要在 k-graph-saas 网页继续。交互式 `chat` 接收文本，附件和图片通过下面的 `thread send` 提交。
 
 ## 查看 Thread
 

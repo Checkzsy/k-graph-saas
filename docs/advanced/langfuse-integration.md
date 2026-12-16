@@ -1,14 +1,14 @@
 # 接入 Langfuse
 
-Langfuse 是 Yuxi 的可选观测服务。它把一个 Turn 中各段 Run 的模型调用、工具调用、耗时和错误放到同一条 Trace 中，方便按用户、线程、智能体和轮次排查问题。
+Langfuse 是 k-graph-saas 的可选观测服务。它把一个 Turn 中各段 Run 的模型调用、工具调用、耗时和错误放到同一条 Trace 中，方便按用户、线程、智能体和轮次排查问题。
 
-Langfuse 不拥有 Yuxi 的消息、运行状态或最终结果。即使 Langfuse 未配置、初始化失败或暂时不可用，聊天和 AgentRun 仍按本地业务链路运行。
+Langfuse 不拥有 k-graph-saas 的消息、运行状态或最终结果。即使 Langfuse 未配置、初始化失败或暂时不可用，聊天和 AgentRun 仍按本地业务链路运行。
 
 ## 能看到什么
 
-Yuxi 会把本地运行信息映射到 Langfuse：
+k-graph-saas 会把本地运行信息映射到 Langfuse：
 
-| Yuxi 信息 | Langfuse 字段 | 用途 |
+| k-graph-saas 信息 | Langfuse 字段 | 用途 |
 | --- | --- | --- |
 | 用户 `uid` | `user_id` | 按用户筛选 |
 | 对话 `thread_id` | `session_id` | 查看同一线程的多轮运行 |
@@ -54,16 +54,16 @@ docker compose up -d --force-recreate api worker
 
 配置 Langfuse 的 Run 在模型执行前固化 Trace 关联，失败、取消或中断且没有最终输出时仍可跳转。同一 Turn 的恢复段共用 Trace；跳转只读取本轮持久关联。缺少 Trace、Langfuse 未配置或 URL 来源校验失败时，页面提示不可用。
 
-Yuxi 在 PostgreSQL 保存本地 Model/Tool 审计事实，调试面板按 Turn 展示记录与持久状态，详情保留各 Run 阶段耗时。轮次总耗时包含等待与恢复间隔，时间概览继续累计各 Run 的执行窗口。本地审计独立于 Langfuse 导出，业务结果以 PostgreSQL 记录为准。
+k-graph-saas 在 PostgreSQL 保存本地 Model/Tool 审计事实，调试面板按 Turn 展示记录与持久状态，详情保留各 Run 阶段耗时。轮次总耗时包含等待与恢复间隔，时间概览继续累计各 Run 的执行窗口。本地审计独立于 Langfuse 导出，业务结果以 PostgreSQL 记录为准。
 
 ## 常见问题
 
 - **看不到 trace**：检查 API/worker 是否都读取到公钥与密钥、Langfuse SDK 是否安装，以及 `LANGFUSE_BASE_URL` 是否可访问。
 - **反馈无法打开 Trace**：确认反馈所属 Turn 已持久化 Trace 关联，并检查当前账号具有对应 Langfuse 项目的访问权限。
-- **控制台显示旧数据**：Langfuse 客户端有缓冲，运行结束后会刷新；业务结果仍以 Yuxi 的 PostgreSQL 记录为准。
+- **控制台显示旧数据**：Langfuse 客户端有缓冲，运行结束后会刷新；业务结果仍以 k-graph-saas 的 PostgreSQL 记录为准。
 
 ## 代码和测试入口
 
-- [Langfuse 服务](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/services/tracing.py)
-- [反馈服务](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/agents/services/feedback.py)
-- [Langfuse 单元测试](https://github.com/xerrors/Yuxi/blob/main/backend/test/unit/services/test_langfuse_service.py)
+- [Langfuse 服务](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/services/tracing.py)
+- [反馈服务](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/agents/services/feedback.py)
+- [Langfuse 单元测试](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/unit/services/test_langfuse_service.py)

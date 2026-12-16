@@ -18,7 +18,7 @@ async page => {
   await page.route('**/api/**', async route => {
     const path = route.request().url().split('?')[0].replace(origin, '')
     let json = { data: [], files: [], attachments: [], skills: [], projects: [], providers: [], config: {} }
-    if (path === '/api/system/info') json = { success: true, data: { branding: { name: '语析', logo: '/favicon.svg' } } }
+    if (path === '/api/system/info') json = { success: true, data: { branding: { name: 'k-graph-saas', logo: '/favicon.svg' } } }
     if (path.endsWith('/discovery')) {
       if (discoveryMode === 'failed') return route.fulfill({ status: 503, json: { detail: 'fixture discovery unavailable' } })
       json = { capabilities: { features: { knowledge: discoveryMode === 'enabled' } } }

@@ -93,7 +93,7 @@ import { useThemeStore } from '@/shared/model/theme'
 const router = useRouter()
 const themeStore = useThemeStore()
 const infoStore = useInfoStore()
-const docsUrl = 'https://github.com/KrisWuli006/knowledge-graph-saas'
+const docsUrl = 'https://github.com/KrisWuli006/k-graph-saas'
 const isLoading = ref(true)
 const error = ref(null)
 const prompt = ref('')

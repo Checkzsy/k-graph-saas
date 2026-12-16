@@ -57,7 +57,7 @@ async (page) => {
     if (path === '/api/agent') return reply({ agents: [agent] })
     if (path === '/api/agent/default-chatbot') return reply(agent)
     if (path === '/api/auth/me') return reply({ id: 1, uid: 'attention-browser-user', username: '协作验收用户', role: 'user' })
-    if (path.endsWith('/system/info')) return reply({ success: true, data: { branding: { name: '语析', logo: '/favicon.svg' } } })
+    if (path.endsWith('/system/info')) return reply({ success: true, data: { branding: { name: 'k-graph-saas', logo: '/favicon.svg' } } })
     if (path.endsWith('/system/health')) return reply({ status: 'ok' })
     if (path === '/api/projects') return reply([{ id: 'attention-project', name: '交互验证', workdir_path: '/test', threads: [] }])
     if (path.includes('/filesystem/tree')) return reply({ tree: [] })

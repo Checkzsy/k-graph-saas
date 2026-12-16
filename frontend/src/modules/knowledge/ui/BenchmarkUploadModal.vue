@@ -41,7 +41,7 @@
           需要了解评估基准格式？查看
           <a
             class="benchmark-help-link"
-            href="https://github.com/KrisWuli006/knowledge-graph-saas#readme"
+            href="https://github.com/KrisWuli006/k-graph-saas/blob/main/docs/intro/evaluation.md#手动上传-jsonl"
             target="_blank"
             rel="noopener noreferrer"
           >

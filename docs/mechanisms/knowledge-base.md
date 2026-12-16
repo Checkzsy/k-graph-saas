@@ -4,15 +4,15 @@
 
 ## 能力边界
 
-Yuxi 通过 `KnowledgeBaseManager` 读取知识库配置、解析权限并选择 executor：
+k-graph-saas 通过 `KnowledgeBaseManager` 读取知识库配置、解析权限并选择 executor：
 
 - `milvus` 是文档型知识库，支持上传、解析、分块、向量索引、预览和检索，也可以构建知识图谱；
-- `dify` 和 `notion` 是只读连接器，只保存外部连接信息并执行 Query，不承载 Yuxi 的上传、解析、索引、文件树和全文预览；
+- `dify` 和 `notion` 是只读连接器，只保存外部连接信息并执行 Query，不承载 k-graph-saas 的上传、解析、索引、文件树和全文预览；
 - `feishu` 在线搜索配置的知识空间，只返回新版普通文档（Docx）候选；Web 阅读面板和 `open_kb_document` 每次请求实时读取正文文本，不同步入库。表格、旧版文档、附件和快捷方式不属于当前阅读范围。
 
 `supports_documents` 表示本地文档管理能力，`supports_document_read` 独立表示正文阅读能力。飞书连接器保留只读写入门禁；读取前在 executor 重新解析节点并核验空间归属和类型，飞书再按配置的用户凭证检查资源权限。它不提供本地文件树、原件下载或 `find_kb_document`。
 
-飞书连接凭证由管理员配置，获授权的 Yuxi 知识库用户共享该凭证可读范围，使用者不自动映射到自己的飞书身份。Yuxi 权限检查限制谁可以调用此连接，`space_id` 限制连接读取哪个空间；token 在配置响应与日志中不回显。凭证过期或飞书撤权时调用明确失败，管理员可以在配置中更换 token；当前连接不提供用户登录和自动刷新。具体配置见[飞书连接参数](../advanced/knowledge-base-api.md#飞书只读连接配置)。
+飞书连接凭证由管理员配置，获授权的 k-graph-saas 知识库用户共享该凭证可读范围，使用者不自动映射到自己的飞书身份。k-graph-saas 权限检查限制谁可以调用此连接，`space_id` 限制连接读取哪个空间；token 在配置响应与日志中不回显。凭证过期或飞书撤权时调用明确失败，管理员可以在配置中更换 token；当前连接不提供用户登录和自动刷新。具体配置见[飞书连接参数](../advanced/knowledge-base-api.md#飞书只读连接配置)。
 
 前端按钮只反映 executor 的能力，最终判断由后端完成。只读连接器收到不支持的操作时会明确报错。
 
@@ -66,7 +66,7 @@ Milvus 执行器持有 `KnowledgeGraphService`，首次图检索在线程内初�
 
 `services/graph_build.py` 拥有构建与向量修复的提交准入、唯一 Job 登记和重置前的活动任务检查。HTTP 路由校验权限并适配响应；worker 消费已登记的 action，直接调用图谱执行器，执行器重新验证知识库类型与锁定配置并持有投影锁。提交预检与重置的活动任务检查各自读取当前事实，不提供跨请求的串行化承诺。
 
-分块入口和配置位于 `chunking/dispatcher.py` 与 `chunking/presets.py`。`ragflow_like` 是借鉴 RAGFlow 思路并经过本地修改的适配实现；其中 parser 使用 Yuxi 的 `source_spans` 保留原文定位，不能按未修改的第三方 vendor 整体替换。语义分块通过 `chunk_parser_config.embed_model_id` 接收模型 spec；索引用例在未指定时注入系统 embedding 配置。缺失模型或装配故障使索引失败，不产出普通切分结果。固定输入的分块和来源范围由 parser 测试拥有。
+分块入口和配置位于 `chunking/dispatcher.py` 与 `chunking/presets.py`。`ragflow_like` 是借鉴 RAGFlow 思路并经过本地修改的适配实现；其中 parser 使用 k-graph-saas 的 `source_spans` 保留原文定位，不能按未修改的第三方 vendor 整体替换。语义分块通过 `chunk_parser_config.embed_model_id` 接收模型 spec；索引用例在未指定时注入系统 embedding 配置。缺失模型或装配故障使索引失败，不产出普通切分结果。固定输入的分块和来源范围由 parser 测试拥有。
 
 摄取 chunk 字典、PostgreSQL 行、Milvus 列数组与检索结果各自服务不同边界：dispatcher 生成内容与来源范围，Milvus 执行器明确转换为 PG 字段和向量列，检索再从 PG 补全当前可见文件来源。文件元数据、真实目录树和 HTTP 列表保持各自需要的字段，父关系来自持久化记录。运行时查询以 `MilvusRetrievalConfig` 为默认值，再叠加持久化选项和本次请求；面板使用同一默认配置。前端查询使用后端保存的选项，配置面板只拥有未保存草稿，不在查询页维护另一份运行参数。已有显式配置继续生效，未保存的阈值与 BM25 数量分别取 0.0 和 50。
 
@@ -195,27 +195,27 @@ Agent 的 `knowledges` 只能缩小用户已有权限。协作成员沿用执行
 
 | 维护任务 | 起点与职责 | 继续追踪 |
 | --- | --- | --- |
-| 管理配置、文件列表和检索调度 | [Manager](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/manager.py) 读取配置、查询可见性并选择 executor | repositories 拥有持久查询；base 与 implementations 拥有文件处理和具体存储操作 |
-| 暂存上传、URL 和工作区原件 | [原件暂存 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/services/uploads.py) 计算内容指纹并写入独立对象和原始名称元数据 | 路由校验权限并适配响应；管理用例调用工作区安全读取入口，正式文件、目录、导入回执和后台作业由导入 service 登记 |
-| 异步导入、解析、索引和图谱构建 | [知识库作业 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/services/background_jobs.py) 组织领域动作、进度和失败结论 | background_jobs registry/worker 拥有调度与 lease；文档处理由 Manager 分派，图谱构建直接调用 KnowledgeGraphService |
-| 删除与旧代次投影清理 | [投影清理 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/services/projection_cleanup.py) 定时消费持久 outbox | 清理独立于 BackgroundJobContext；事件行锁与知识库投影锁保护外部删除，提交 applied 后才完成 |
-| Agent 知识能力与委托 | [Knowledge 客户端](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/mcp/client.py) 提供内部认证连接与产品读取；[Knowledge MCP 服务端](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/mcp/server.py) 验证身份、选择范围与工具权限 | 访问 service 查询实时可见性；工具 service 校验目标并组织领域操作 |
-| Public API 的知识能力 | [访问 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/services/access.py) 查询当前 Key 用户的可读范围；[工具 service](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/services/tools.py) 组织领域工具操作 | Public 路由适配响应，执行时复查可见性与文档归属 |
+| 管理配置、文件列表和检索调度 | [Manager](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/manager.py) 读取配置、查询可见性并选择 executor | repositories 拥有持久查询；base 与 implementations 拥有文件处理和具体存储操作 |
+| 暂存上传、URL 和工作区原件 | [原件暂存 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/services/uploads.py) 计算内容指纹并写入独立对象和原始名称元数据 | 路由校验权限并适配响应；管理用例调用工作区安全读取入口，正式文件、目录、导入回执和后台作业由导入 service 登记 |
+| 异步导入、解析、索引和图谱构建 | [知识库作业 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/services/background_jobs.py) 组织领域动作、进度和失败结论 | background_jobs registry/worker 拥有调度与 lease；文档处理由 Manager 分派，图谱构建直接调用 KnowledgeGraphService |
+| 删除与旧代次投影清理 | [投影清理 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/services/projection_cleanup.py) 定时消费持久 outbox | 清理独立于 BackgroundJobContext；事件行锁与知识库投影锁保护外部删除，提交 applied 后才完成 |
+| Agent 知识能力与委托 | [Knowledge 客户端](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/mcp/client.py) 提供内部认证连接与产品读取；[Knowledge MCP 服务端](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/mcp/server.py) 验证身份、选择范围与工具权限 | 访问 service 查询实时可见性；工具 service 校验目标并组织领域操作 |
+| Public API 的知识能力 | [访问 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/services/access.py) 查询当前 Key 用户的可读范围；[工具 service](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/services/tools.py) 组织领域工具操作 | Public 路由适配响应，执行时复查可见性与文档归属 |
 
 Agent Context 中的资源选项查询用于配置界面；执行权限仍由访问 service 与实际读取边界核验。增加用例时沿上述 Owner 修改，状态与持久化查询继续留在其负责的领域实现。
 
-- [知识库路由](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/api/routers/knowledge/management.py)：权限、上传、任务和状态筛选
-- [KnowledgeBaseManager](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/manager.py)：配置回源、可见性和 executor 调度
-- [知识库基类](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/base.py)：文件状态和解析流程
-- [Milvus executor](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/implementations/milvus.py)：分块、双写、检索和重索引
-- [只读连接器](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/knowledge/implementations/read_only_connectors.py)：Dify/Notion 能力边界
-- [JobTracker](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/background_jobs/service.py)：任务登记、进度观察与取消请求
-- [后台作业 worker](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/workers/background_jobs.py)：Handler 执行、lease 与领域终态 Hook
-- [作业 Handler registry](https://github.com/xerrors/Yuxi/blob/main/backend/yuxi/modules/background_jobs/registry.py)：领域 Handler 注册和惰性加载
-- [Knowledge MCP](https://github.com/xerrors/Yuxi/tree/main/backend/yuxi/modules/knowledge/mcp)：服务端、内部认证、产品读取及知识引用转换
-- [知识库 unit tests](https://github.com/xerrors/Yuxi/tree/main/backend/test/unit/knowledge)
-- [权限与路由 tests](https://github.com/xerrors/Yuxi/tree/main/backend/test/unit/routers)
-- [知识库 HTTP integration](https://github.com/xerrors/Yuxi/blob/main/backend/test/integration/api/test_knowledge_router.py)
-- [Public 工具 integration](https://github.com/xerrors/Yuxi/blob/main/backend/test/integration/api/test_public_knowledge_tools.py)
+- [知识库路由](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/api/routers/knowledge/management.py)：权限、上传、任务和状态筛选
+- [KnowledgeBaseManager](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/manager.py)：配置回源、可见性和 executor 调度
+- [知识库基类](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/base.py)：文件状态和解析流程
+- [Milvus executor](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/implementations/milvus.py)：分块、双写、检索和重索引
+- [只读连接器](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/knowledge/implementations/read_only_connectors.py)：Dify/Notion 能力边界
+- [JobTracker](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/background_jobs/service.py)：任务登记、进度观察与取消请求
+- [后台作业 worker](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/workers/background_jobs.py)：Handler 执行、lease 与领域终态 Hook
+- [作业 Handler registry](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/yuxi/modules/background_jobs/registry.py)：领域 Handler 注册和惰性加载
+- [Knowledge MCP](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/yuxi/modules/knowledge/mcp)：服务端、内部认证、产品读取及知识引用转换
+- [知识库 unit tests](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/test/unit/knowledge)
+- [权限与路由 tests](https://github.com/KrisWuli006/k-graph-saas/tree/main/backend/test/unit/routers)
+- [知识库 HTTP integration](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/api/test_knowledge_router.py)
+- [Public 工具 integration](https://github.com/KrisWuli006/k-graph-saas/blob/main/backend/test/integration/api/test_public_knowledge_tools.py)
 
 修改状态、权限、存储或 Agent 工具链路时，至少运行对应 unit 和真实 HTTP integration；涉及外部存储时，从 PostgreSQL、MinIO、Milvus 或 Neo4j 回读最终结果。

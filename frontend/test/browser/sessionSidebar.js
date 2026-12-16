@@ -16,13 +16,13 @@ async page => {
   let cachedUnavailableStatus = null
   let sessionReads = 0
   let sessionCreates = 0
-  await page.route('https://api.github.com/repos/xerrors/Yuxi', route => route.fulfill({ json: { stargazers_count: 12345 } }))
+  await page.route('https://api.github.com/repos/KrisWuli006/k-graph-saas', route => route.fulfill({ json: { stargazers_count: 12345 } }))
   await page.route('**/api/**', async route => {
     const url = route.request().url()
     const path = url.split('?')[0].replace(origin, '')
     if (route.request().method() === 'POST' && /\/agents\/sessions(?:\/[^/]+\/events)?$/.test(path)) sessionCreates++
     let json = { data: [], files: [], skills: [], projects: [], providers: [], config: {} }
-    if (path.endsWith('/system/info')) json = { success: true, data: { branding: { name: '语析', logo: '/favicon.svg' } } }
+    if (path.endsWith('/system/info')) json = { success: true, data: { branding: { name: 'k-graph-saas', logo: '/favicon.svg' } } }
     if (path.endsWith('/system/health')) json = { status: 'ok' }
     if (path.endsWith('/check-first-run')) json = { first_run: false }
     if (path.endsWith('/auth/me')) json = { id: userId, uid: `sidebar-fixture-${userId}`, username: `侧栏验收${userId}`, role: 'superadmin' }

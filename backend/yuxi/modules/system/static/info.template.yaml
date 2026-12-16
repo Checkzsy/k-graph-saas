@@ -1,12 +1,12 @@
 # 产品品牌配置
 branding:
-  name: "知谱 KGraph"        # 产品名称
+  name: "k-graph-saas"        # 产品名称
   logo: "/favicon.svg"       # 产品 Logo（放在 frontend/public 目录下）
   title: "把散落的文档，变成可查询的知识图谱。"  # 首页口号
   login_bg: "/login-bg.jpg"  # 登录背景图片（放在 frontend/public 目录下）
 
 # 页脚信息
 footer:
-  copyright: "© 知谱 KGraph 2026 v{{YUXI_VERSION}}"
+  copyright: "© 2026 kris · k-graph-saas v{{YUXI_VERSION}}"
   user_agreement_url: "/protocols/user-agreement.template.html"
   privacy_policy_url: "/protocols/privacy-policy.template.html"
