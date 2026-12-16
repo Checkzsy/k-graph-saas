@@ -108,7 +108,7 @@ k-graph-saas connects knowledge ingestion, agent execution, and team governance 
 | --- | --- | --- |
 | Unified agent workspace | Ask questions, execute tasks, and receive deliverables in one interface | Multi-turn conversations, knowledge retrieval, task status, human approval |
 | Knowledge bases and RAG | Provide retrieved context for answers | Multi-format ingestion, Embedding/Rerank, retrieval testing, RAG evaluation |
-| Knowledge graphs and relationships | Explore entity relationships across documents | Graph construction, subgraph exploration, node details, file filters |
+| Knowledge graphs and relationships | Explore entity relationships across documents | Graph construction, file filters, path analysis, source navigation and export |
 | Multi-agent execution and extensions | Delegate complex tasks to specialized roles and tools | SubAgents, Skills, MCP, Tools, agent configuration |
 | Sandbox workspace and artifacts | Turn conversations into reusable files | Isolated file systems, file generation, online preview, downloads |
 | Team governance and operations | Manage capabilities, permissions, and execution in multi-user environments | Multi-tenancy, user and department permissions, model configuration, API Keys, Dashboard |
@@ -189,16 +189,28 @@ Automatically generate single-hop and multi-hop Q&A pairs.
 
 ### 03 · Knowledge Graphs and Relationships
 
-Turn unstructured documents into entity–relationship networks. Explore the entire graph or filter it by source document.
+In **Knowledge base → Knowledge graph → Path analysis**, click two entities or search by name. In this sample, three steps connect a dairy farm to a store through purchase, loading, and delivery records.
 
-- Automatically extract entities and relationships from knowledge bases and build graph indexes using Milvus/Neo4j.
-- Search entities by keyword, click nodes to inspect properties, and highlight related subgraphs.
-- Filter the graph by file to inspect entities and relationships extracted from a particular document.
+- Find the shortest path in the loaded subgraph. Play the steps or select one to highlight its relationship. Filter by file or traverse in reverse without changing the original arrows.
+- Select a node or relationship to inspect its sources. Open a source to locate the original passage and line numbers.
+- Export a Markdown snapshot of indexed excerpts without a model. These may differ from the original formatting. Only **Explain path** sends relationships and up to 1,200 characters from each indexed chunk to the default model. Both export and explanation support 1–8 steps.
 
-![k-graph-saas · Knowledge graph and node details](docs/public/showcase/graph.png)
+![k-graph-saas · Path analysis and source evidence](docs/public/showcase/graph-path.png)
 
 <details>
 <summary><strong>More screenshots: graph construction and entity relationships</strong></summary>
+
+**Node details and multiple sources**
+
+![k-graph-saas · Inspecting a node across documents](docs/public/showcase/graph.png)
+
+**Step-by-step explanation and source location**
+
+These examples use synthetic documents and a local model replay. Compare the explanation with the highlighted passage in the source document.
+
+![k-graph-saas · Explanation alongside the excerpt](docs/public/showcase/graph-narration.png)
+
+![k-graph-saas · Highlighted passage in the original document](docs/public/showcase/graph-source.png)
 
 **Graph construction and index status**
 

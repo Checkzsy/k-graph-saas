@@ -1,14 +1,18 @@
 """Milvus 知识库图谱查询路由。"""
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import PlainTextResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from yuxi.api.dependencies.auth import get_admin_user
-from yuxi.api.dependencies.knowledge import require_knowledge_base_read
+from yuxi.api.dependencies.auth import get_admin_user, get_current_user, get_db, get_required_user
+from yuxi.api.dependencies.knowledge import ensure_knowledge_base_permission, require_knowledge_base_read
 from yuxi.api.responses.knowledge import serialize_knowledge_base
 from yuxi.infrastructure.observability.logging import logger
 from yuxi.modules.identity.models import User
+from yuxi.modules.identity.permissions import ResourcePermission
 from yuxi.modules.knowledge.graphs.service import KnowledgeGraphService
 from yuxi.modules.knowledge.runtime import knowledge_base
+from yuxi.modules.knowledge.services import graph_evidence
 from yuxi.shared.errors import DomainError
 
 graph = APIRouter(prefix="/graph", tags=["graph"])
@@ -70,6 +74,68 @@ async def get_subgraph(
     except Exception as e:
         logger.exception(f"Failed to get subgraph: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to get subgraph: {str(e)}")
+
+
+async def _graph_reader(kb_id: str, current_user: User = Depends(get_admin_user)) -> User:
+    """只接受当前可读的本地知识库；其余连接器不提供图谱证据。"""
+    kb = await ensure_knowledge_base_permission(kb_id, current_user, ResourcePermission.READ)
+    if kb.kb_type.lower() != "milvus":
+        raise HTTPException(status_code=404, detail="Graph API only supports Milvus knowledge bases")
+    return current_user
+
+
+@graph.get("/evidence")
+async def get_graph_evidence(
+    response: Response,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    kind: graph_evidence.RecordKind = Query(...),
+    record_id: str = Query(..., min_length=1, max_length=128),
+    file_id: str | None = Query(None, min_length=1, max_length=64),
+    chunk_id: str | None = Query(None, min_length=1, max_length=128),
+    cursor: str | None = Query(None, min_length=1, max_length=1536),
+    limit: int = Query(5, ge=1, le=20),
+    current_user: User = Depends(_graph_reader),
+):
+    """返回当前可见的实体或边的索引分块摘录与原文定位信息。"""
+    response.headers["Cache-Control"] = "no-store"
+    return await graph_evidence.list_sources(kb_id, kind, record_id, file_id=file_id, chunk_id=chunk_id, cursor=cursor, limit=limit)
+
+
+@graph.post("/explain")
+async def explain_graph_path(
+    request: Request,
+    response: Response,
+    path: graph_evidence.GraphPath,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    current_user: User = Depends(_graph_reader),
+    db: AsyncSession = Depends(get_db),
+):
+    """显式生成一次讲解；模型等待期间退出、账号失效或共享撤销时不交付结果。"""
+    response.headers["Cache-Control"] = "no-store"
+    uid = current_user.uid
+    # 认证读取已结束；模型执行期间不占用连接，随后重新加载当前身份。
+    await db.close()
+    result = await graph_evidence.explain_path(kb_id, path, uid)
+    latest = await get_current_user(request, request.headers.get("authorization"), db)
+    reader = await get_admin_user(await get_required_user(latest))
+    if reader.uid != uid:
+        raise HTTPException(status_code=403, detail="当前用户已变化")
+    await _graph_reader(kb_id, reader)
+    return result
+
+
+@graph.post("/path-report", response_class=PlainTextResponse)
+async def download_graph_path(
+    path: graph_evidence.GraphPath,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    current_user: User = Depends(_graph_reader),
+):
+    """导出当前可读的关系与索引分块摘录，不返回历史讲解或由浏览器提供的片段。"""
+    return PlainTextResponse(
+        await graph_evidence.path_report(kb_id, path),
+        media_type="text/markdown",
+        headers={"Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="graph-evidence.md"'},
+    )
 
 
 @graph.get("/labels")

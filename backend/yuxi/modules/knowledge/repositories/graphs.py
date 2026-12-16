@@ -6,12 +6,13 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import case, delete, exists, func, literal, or_, select, union_all, update
+from sqlalchemy import and_, case, delete, exists, func, literal, or_, select, tuple_, union_all, update
 from sqlalchemy.dialects.postgresql import insert
 
 from yuxi.infrastructure.postgres.manager import pg_manager
 from yuxi.modules.knowledge.file_status import FileStatus
 from yuxi.modules.knowledge.models import (
+    KnowledgeBase,
     KnowledgeChunk,
     KnowledgeFile,
     KnowledgeGraphEntity,
@@ -162,6 +163,91 @@ class KnowledgeGraphRepository:
             chunks = set(await session.scalars(chunk_query)) if chunk_ids else set()
             entities = set(await session.scalars(entity_query)) if entity_ids else set()
             return chunks, entities
+
+    async def list_evidence(
+        self,
+        kb_id: str,
+        kind: str,
+        record_id: str,
+        *,
+        file_id: str | None,
+        chunk_id: str | None,
+        after: tuple[str, int, str] | None,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """稳定分页；选中具体关系边时只返回该边的来源，不用同名关系的其他文档补位。"""
+        query, identifier = self._evidence_query(kb_id, file_id, kind)
+        query = query.where(identifier == record_id)
+        if chunk_id:
+            query = query.where(KnowledgeChunk.chunk_id == chunk_id)
+        # 按末行的排序键继续；翻页前有来源被移除时，不让其后的有效行被 OFFSET 跳过。
+        order = (KnowledgeChunk.file_id, KnowledgeChunk.chunk_index, KnowledgeChunk.chunk_id)
+        if after is not None:
+            query = query.where(tuple_(*order) > after)
+        query = query.order_by(*order).limit(limit)
+        async with pg_manager.get_async_session_context() as session:
+            return [dict(row) for row in (await session.execute(query)).mappings()]
+
+    async def path_evidence(self, kb_id: str, pairs: list[tuple[str, str]], file_id: str | None) -> list[dict[str, Any]]:
+        """用一次查询核对整条路径的关系、方向、精确来源和可见代次。"""
+        query, identifier = self._evidence_query(kb_id, file_id, "triple")
+        triple = KnowledgeGraphTriple
+        query = (
+            query.join(triple, and_(triple.triple_id == identifier, triple.kb_id == KnowledgeChunk.kb_id))
+            .where(tuple_(identifier, KnowledgeChunk.chunk_id).in_(pairs))
+            .add_columns(triple.triple_id, triple.source_entity_id, triple.target_entity_id, triple.content.label("fact"))
+        )
+        async with pg_manager.get_async_session_context() as session:
+            rows = (await session.execute(query)).mappings()
+            indexed = {(row["triple_id"], row["chunk_id"]): dict(row) for row in rows}
+        return [indexed[pair] for pair in pairs if pair in indexed]
+
+    @staticmethod
+    def _evidence_query(kb_id: str, file_id: str | None, kind: str):
+        """提及与原文以库、文件、片段三列绑定；不使用向量摘要、抽取文本或旧代次。"""
+        chunk, file = KnowledgeChunk, KnowledgeFile
+        query = (
+            select(
+                chunk.chunk_id,
+                chunk.file_id,
+                file.filename,
+                chunk.chunk_index,
+                chunk.generation,
+                chunk.start_line,
+                chunk.end_line,
+                func.substr(chunk.content, 1, 1200).label("excerpt"),
+                (func.length(chunk.content) > 1200).label("truncated"),
+            )
+            .select_from(chunk)
+            .join(file, and_(file.kb_id == chunk.kb_id, file.file_id == chunk.file_id))
+            .join(KnowledgeBase, KnowledgeBase.kb_id == chunk.kb_id)
+            .where(
+                chunk.kb_id == kb_id,
+                KnowledgeBase.deleted_at.is_(None),
+                KnowledgeBase.kb_type == "milvus",
+                file.deleted_at.is_(None),
+                file.is_folder.is_(False),
+                file.active_generation == chunk.generation,
+                chunk.graph_structure_indexed.is_(True),
+            )
+        )
+        if file_id is not None:
+            query = query.where(chunk.file_id == file_id)
+        if kind == "chunk":
+            return query, chunk.chunk_id
+
+        if kind == "entity":
+            mention = KnowledgeGraphEntityMention
+            record_id = mention.entity_id
+        elif kind == "triple":
+            mention = KnowledgeGraphTripleMention
+            record_id = mention.triple_id
+        else:
+            raise ValueError("未知的图谱证据类型")
+        query = query.join(
+            mention, and_(mention.kb_id == chunk.kb_id, mention.file_id == chunk.file_id, mention.chunk_id == chunk.chunk_id)
+        )
+        return query, record_id
 
     async def count_by_kb_id(self, kb_id: str) -> tuple[int, int]:
         """返回知识库的实体与三元组总量。"""

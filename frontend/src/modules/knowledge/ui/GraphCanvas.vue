@@ -95,6 +95,8 @@ const props = defineProps({
     type: Object,
     default: () => ({})
   },
+  trace: { type: Object, default: null },
+  tracing: { type: Boolean, default: false },
   labelField: { type: String, default: 'name' },
   autoFit: { type: Boolean, default: true },
   autoResize: { type: Boolean, default: true },
@@ -267,6 +269,7 @@ function formatData() {
     degrees.set(t, (degrees.get(t) || 0) + 1)
   }
 
+  const entityIds = new Map(data.nodes.map(n => [String(n.id), n.properties?.entity_id]))
   const nodes = (data.nodes || []).map((n) => ({
     id: String(n.id),
     data: {
@@ -279,12 +282,13 @@ function formatData() {
   }))
 
   const edges = (data.edges || []).map((e, idx) => ({
-    id: e.id ? String(e.id) : `edge-${idx}`,
+    id: e.id != null ? String(e.id) : `edge-${idx}`,
     source: String(e.source_id),
     target: String(e.target_id),
     data: {
       label: e.type ?? '',
       visualLabel: getEdgeVisualLabel(e),
+      mentionEntityId: e.type === 'MENTIONS' ? entityIds.get(String(e.target_id)) : undefined,
       color: getEdgeColor(e),
       original: e // 保存原始数据
     }
@@ -325,6 +329,8 @@ function initGraph() {
     width,
     height,
     autoFit: props.autoFit,
+    // 让顶部工具与底部缩放控件留在可点击节点之外。
+    padding: [58, 20, 60, 20],
     animation: motion.value === 'reduce' ? false : { duration: 280 },
     autoResize: props.autoResize,
     layout: { ...defaultLayout, ...props.layoutOptions },
@@ -352,6 +358,14 @@ function initGraph() {
         shadowBlur: 3,
         ...(props.nodeStyleOptions.style || {})
       },
+      state: {
+        pathDim: { opacity: 0.17, labelOpacity: 0.27 },
+        pathNode: { stroke: getCSSVariable('--main-500'), lineWidth: 2.5, opacity: 1 },
+        pathCurrent: {
+          stroke: getCSSVariable('--main-700'), lineWidth: 3, opacity: 1,
+          halo: true, haloStroke: getCSSVariable('--main-400'), haloLineWidth: 12, haloStrokeOpacity: 0.32
+        }
+      },
       palette: props.nodeStyleOptions.palette
     },
     edge: {
@@ -368,16 +382,22 @@ function initGraph() {
         endArrow: true,
         ...(props.edgeStyleOptions.style || {})
       },
+      state: {
+        pathDim: { opacity: 0.1, labelOpacity: 0.12 },
+        pathEdge: { stroke: getCSSVariable('--main-500'), opacity: 1, lineWidth: 2.6 },
+        pathCurrent: { stroke: getCSSVariable('--main-700'), opacity: 1, lineWidth: 4, labelFontSize: 13 }
+      },
       palette: props.edgeStyleOptions.palette
     },
     behaviors: [
       'drag-element',
       'zoom-canvas',
       'drag-canvas',
-      'hover-activate',
+      { type: 'hover-activate', enable: () => !props.tracing },
       { type: 'auto-adapt-label', padding: 3 },
       {
         type: 'click-select',
+        enable: () => !props.tracing,
         degree: 1,
         state: 'selected', // 选中的状态
         neighborState: 'active', // 相邻节点附着状态
@@ -397,7 +417,10 @@ function initGraph() {
       zoomPercent.value = Math.round(instance.getZoom() * 100)
     }
   }
-  instance.on(GraphEvent.AFTER_RENDER, syncZoom)
+  instance.on(GraphEvent.AFTER_RENDER, () => {
+    syncZoom()
+    if (instance === graphInstance && props.trace) paintPath(props.trace)
+  })
   instance.on(GraphEvent.AFTER_TRANSFORM, syncZoom)
 
   // 绑定事件
@@ -465,7 +488,7 @@ function setGraphData() {
 
 // 关键词高亮功能
 function applyHighlightKeywords() {
-  if (!graphInstance || !props.highlightKeywords || props.highlightKeywords.length === 0) return
+  if (props.tracing || !graphInstance || !props.highlightKeywords || props.highlightKeywords.length === 0) return
 
   const { nodes } = graphInstance.getData()
   const updates = {}
@@ -549,6 +572,33 @@ function getInstance() {
   return graphInstance
 }
 
+/** 高亮整条路径及当前一步；退出时恢复图形，不修改业务数据和节点布局。 */
+function paintPath(trace) {
+  const instance = graphInstance
+  if (!instance?.rendered || !isMounted) return
+  const { nodes, edges } = instance.getData()
+  const steps = trace?.steps || []
+  const step = steps[trace?.index]
+  const ids = new Set(steps.flatMap(item => [item.from, item.to]))
+  const relations = new Set(steps.map(item => String(item.edge.id)))
+  const states = Object.create(null)
+  for (const { id } of nodes) {
+    if (step ? id === step.from || id === step.to : trace?.start === id) states[id] = ['pathCurrent']
+    else if (ids.has(id)) states[id] = ['pathNode']
+    else states[id] = step ? ['pathDim'] : []
+  }
+  for (const { id } of edges) {
+    if (step && id === String(step.edge.id)) states[id] = ['pathCurrent']
+    else if (relations.has(id)) states[id] = ['pathEdge']
+    else states[id] = step ? ['pathDim'] : []
+  }
+  instance.setElementState(states, false).catch(() => {
+    if (isMounted && graphInstance === instance) console.warn('路径高亮暂不可用')
+  })
+}
+
+watch(() => props.trace, paintPath)
+
 async function focusNode(id) {
   if (!graphInstance || !props.enableFocusNeighbor) return
   const { nodes, edges } = graphInstance.getData()
@@ -571,8 +621,9 @@ async function focusNode(id) {
   updates[id] = ['focus']
   Array.from(neighborSet).forEach((nid) => (updates[nid] = ['focus']))
   related.forEach((eid) => (updates[eid] = ['focus']))
-  await graphInstance.setElementState(updates)
-  await graphInstance.draw()
+  const instance = graphInstance
+  await instance.setElementState(updates)
+  if (instance === graphInstance && isMounted) await instance.draw()
 }
 
 async function clearFocus() {
@@ -583,8 +634,9 @@ async function clearFocus() {
   const updates = {}
   nodeIds.forEach((nid) => (updates[nid] = []))
   edgeIds.forEach((eid) => (updates[eid] = []))
-  await graphInstance.setElementState(updates)
-  await graphInstance.draw()
+  const instance = graphInstance
+  await instance.setElementState(updates)
+  if (instance === graphInstance && isMounted) await instance.draw()
 }
 
 watch(

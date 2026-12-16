@@ -1,6 +1,6 @@
 <template>
   <transition name="slide-fade-left">
-    <div class="detail-panel" v-if="visible" @click="handleLinkClick">
+    <div class="detail-panel" v-if="visible" :key="item?.id">
       <div class="panel-header">
         <span class="panel-title">{{ title }}</span>
         <button type="button" class="close-icon" aria-label="关闭图谱详情" @click="$emit('close')">
@@ -9,68 +9,82 @@
       </div>
       <div class="panel-body">
         <template v-if="item">
-          <template v-if="type === 'node'">
-            <div :class="rowClass(item.data?.label)">
-              <span class="detail-label">名称</span>
-              <span class="detail-value">
-                <DetailValue
-                  :value="item.data?.label"
-                  field-key="__label__"
-                  :expanded-keys="expandedKeys"
-                />
-              </span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">ID</span>
-              <span class="detail-value detail-id">{{ item.id }}</span>
-            </div>
-            <template v-if="item.data?.original?.labels">
+          <div class="detail-title">{{ item.data?.label }}</div>
+          <button v-if="canTrace" type="button" class="trace-btn" @click="$emit('trace', item.data.original)">
+            <Route :size="14" />{{ type === 'node' ? '从这里出发' : '讲解这条关系' }}
+          </button>
+          <GraphSources
+            v-if="item.data?.original"
+            :kb-id="kbId"
+            :file-id="fileId"
+            :record="item.data.original"
+            :mention-entity-id="item.data.mentionEntityId"
+          />
+          <details class="raw-properties">
+            <summary>查看属性</summary>
+            <template v-if="type === 'node'">
+              <div :class="rowClass(item.data?.label)">
+                <span class="detail-label">名称</span>
+                <span class="detail-value">
+                  <DetailValue
+                    :value="item.data?.label"
+                    field-key="__label__"
+                    :expanded-keys="expandedKeys"
+                  />
+                </span>
+              </div>
               <div class="detail-row">
-                <span class="detail-label">标签</span>
+                <span class="detail-label">ID</span>
+                <span class="detail-value detail-id">{{ item.id }}</span>
+              </div>
+              <template v-if="item.data?.original?.labels">
+                <div class="detail-row">
+                  <span class="detail-label">标签</span>
+                  <span class="detail-value">
+                    <a-tag v-for="tag in item.data.original.labels" :key="tag" size="small">{{
+                      tag
+                    }}</a-tag>
+                  </span>
+                </div>
+              </template>
+              <template v-if="item.data?.original?.properties">
+                <div
+                  v-for="(value, key) in item.data.original.properties"
+                  :key="key"
+                  :class="rowClass(value)"
+                >
+                  <span class="detail-label">{{ key }}</span>
+                  <span class="detail-value">
+                    <DetailValue :value="value" :field-key="key" :expanded-keys="expandedKeys" />
+                  </span>
+                </div>
+              </template>
+            </template>
+            <template v-else-if="type === 'edge'">
+              <div :class="rowClass(item.data?.label)">
+                <span class="detail-label">类型</span>
                 <span class="detail-value">
-                  <a-tag v-for="tag in item.data.original.labels" :key="tag" size="small">{{
-                    tag
-                  }}</a-tag>
+                  <DetailValue
+                    :value="item.data?.label"
+                    field-key="__type__"
+                    :expanded-keys="expandedKeys"
+                  />
                 </span>
               </div>
+              <template v-if="item.data?.original?.properties">
+                <div
+                  v-for="(value, key) in filteredEdgeProperties"
+                  :key="key"
+                  :class="rowClass(value)"
+                >
+                  <span class="detail-label">{{ key }}</span>
+                  <span class="detail-value">
+                    <DetailValue :value="value" :field-key="key" :expanded-keys="expandedKeys" />
+                  </span>
+                </div>
+              </template>
             </template>
-            <template v-if="item.data?.original?.properties">
-              <div
-                v-for="(value, key) in item.data.original.properties"
-                :key="key"
-                :class="rowClass(value)"
-              >
-                <span class="detail-label">{{ key }}</span>
-                <span class="detail-value">
-                  <DetailValue :value="value" :field-key="key" :expanded-keys="expandedKeys" />
-                </span>
-              </div>
-            </template>
-          </template>
-          <template v-else-if="type === 'edge'">
-            <div :class="rowClass(item.data?.label)">
-              <span class="detail-label">类型</span>
-              <span class="detail-value">
-                <DetailValue
-                  :value="item.data?.label"
-                  field-key="__type__"
-                  :expanded-keys="expandedKeys"
-                />
-              </span>
-            </div>
-            <template v-if="item.data?.original?.properties">
-              <div
-                v-for="(value, key) in filteredEdgeProperties"
-                :key="key"
-                :class="rowClass(value)"
-              >
-                <span class="detail-label">{{ key }}</span>
-                <span class="detail-value">
-                  <DetailValue :value="value" :field-key="key" :expanded-keys="expandedKeys" />
-                </span>
-              </div>
-            </template>
-          </template>
+          </details>
         </template>
       </div>
     </div>
@@ -79,7 +93,8 @@
 
 <script setup>
 import { computed, reactive, watch, defineComponent, h } from 'vue'
-import { X } from '@lucide/vue'
+import { Route, X } from '@lucide/vue'
+import GraphSources from './GraphSources.vue'
 
 const STACK_THRESHOLD = 50
 const TRUNCATE_LIMIT = 100
@@ -130,12 +145,19 @@ const DetailValue = defineComponent({
 })
 
 const props = defineProps({
+  kbId: { type: String, required: true },
+  fileId: { type: String, default: null },
   visible: Boolean,
   item: Object,
   type: String
 })
 
-defineEmits(['close'])
+defineEmits(['close', 'trace'])
+const canTrace = computed(() => {
+  const original = props.item?.data?.original
+  return Boolean(original?.properties?.entity_id ||
+    (original?.properties?.triple_id && original.properties.chunk_id && original.source_id !== original.target_id))
+})
 
 const expandedKeys = reactive(new Set())
 
@@ -173,7 +195,7 @@ const filteredEdgeProperties = computed(() => {
   position: absolute;
   top: 60px;
   left: 10px;
-  width: 280px;
+  width: 316px;
   max-width: calc(100% - 20px);
   max-height: calc(100% - 128px);
   overflow-y: auto;
@@ -222,6 +244,36 @@ const filteredEdgeProperties = computed(() => {
   .panel-body {
     padding: 10px 14px;
   }
+}
+
+.detail-title {
+  color: var(--gray-1000);
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.trace-btn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 550;
+  color: var(--main-800);
+  background: var(--main-50);
+  border: 1px solid var(--main-100);
+  cursor: pointer;
+  &:hover { background: var(--main-100); }
+}
+
+.raw-properties {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--gray-150);
+  padding-top: 9px;
+  summary { color: var(--gray-600); cursor: pointer; padding: 4px 0; font-size: 12px; }
 }
 
 .detail-row {

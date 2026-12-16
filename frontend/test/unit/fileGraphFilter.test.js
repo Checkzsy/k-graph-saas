@@ -56,7 +56,7 @@ test('图谱 API 只在选择文件时发送 file_id', async () => {
   const requests = []
   const apiServer = await createTestServer({ server: { middlewareMode: true, hmr: false }, plugins: [{
     name: 'graph-api-boundary', enforce: 'pre',
-    load(id) { if (id.endsWith('/src/apis/base.js')) return 'export const apiGet = async (url) => globalThis.__graphRequests.push(url)' }
+    load(id) { if (id.endsWith('/src/apis/base.js')) return 'export const apiPost = () => { throw Error("unexpected POST") }; export const apiGet = async (url) => globalThis.__graphRequests.push(url)' }
   }] })
   globalThis.__graphRequests = requests
   try {

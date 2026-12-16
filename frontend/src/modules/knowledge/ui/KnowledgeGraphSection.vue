@@ -12,9 +12,11 @@
         <GraphCanvas
           ref="graphRef"
           :graph-data="graph.graphData"
+          :trace="trace"
+          :tracing="Boolean(pathInitial)"
           @node-click="handleGraphNodeClick"
           @edge-click="handleGraphEdgeClick"
-          @canvas-click="graph.handleCanvasClick"
+          @canvas-click="onCanvasClick"
         >
           <template #top>
             <div class="compact-actions">
@@ -62,6 +64,18 @@
                   <X :size="16" />
                 </a-button>
               </div>
+              <button
+                v-if="isGraphSupported"
+                :disabled="!canTrace || graph.fetching"
+                type="button"
+                class="graph-path-button"
+                :aria-expanded="Boolean(pathInitial)"
+                aria-label="路径分析"
+                title="路径分析"
+                @click="pathInitial ? closePath() : openPath()"
+              >
+                <Route :size="16" /><span>路径分析</span>
+              </button>
               <a-button
                 v-if="fileId && isMilvus && !readonly && filePendingChunks > 0"
                 class="lucide-icon-btn file-build-action"
@@ -191,7 +205,10 @@
 
         <!-- 详情浮动卡片 -->
         <GraphDetailPanel
-          :visible="graph.showDetailDrawer"
+          :visible="graph.showDetailDrawer && !pathInitial"
+          :kb-id="kbId"
+          :file-id="fileId"
+          @trace="openPath"
           :item="graph.selectedItem"
           :type="graph.selectedItemType"
           @close="graph.handleCanvasClick"
@@ -351,6 +368,17 @@
           </div>
         </transition>
       </div>
+      <GraphPathPanel
+        v-if="pathInitial"
+        ref="pathPanel"
+        :key="pathKey"
+        :kb-id="kbId"
+        :file-id="fileId"
+        :initial="pathInitial"
+        :graph-data="graph.graphData"
+        @trace="trace = $event"
+        @close="closePath"
+      />
     </div>
 
     <FileSearchModal v-model:open="showFileSearch" :kb-id="kbId" @select="selectFile" />
@@ -454,12 +482,13 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onUnmounted, reactive } from 'vue'
+import { ref, computed, watch, nextTick, onUnmounted, reactive, defineAsyncComponent } from 'vue'
 import { useKnowledgeBaseStore } from '@/modules/knowledge/model/knowledgeBase'
 import { useBackgroundJobsStore } from '@/modules/background-jobs'
 import { useConfigStore } from '@/modules/settings'
 import {
   RefreshCw,
+  Route,
   Settings,
   Search,
   Loader2,
@@ -479,6 +508,7 @@ import { Modal, message } from 'ant-design-vue'
 import ModelSelectorComponent from '@/modules/agents/ui/ModelSelectorComponent.vue'
 import { useGraph } from '@/modules/knowledge/model/useGraph'
 
+const GraphPathPanel = defineAsyncComponent(() => import('./GraphPathPanel.vue'))
 const MILVUS_KB_TYPE = 'milvus'
 const GRAPH_SUPPORTED_KB_TYPES = new Set([MILVUS_KB_TYPE])
 
@@ -509,6 +539,30 @@ const kbTypeLabel = computed(() => getKbTypeLabel(kbType.value || 'milvus'))
 const isMilvus = computed(() => kbType.value?.toLowerCase() === MILVUS_KB_TYPE)
 
 const graphRef = ref(null)
+const pathPanel = ref(null)
+const pathInitial = ref(null)
+const pathKey = ref(0)
+const trace = ref(null)
+
+/** 从总览、实体或具体边进入，保留同一对实体之间不同关系的精确标识。 */
+function openPath(record) {
+  graph.handleCanvasClick()
+  showSettings.value = false
+  showBuildPanel.value = false
+  pathKey.value++
+  pathInitial.value = record?.properties?.triple_id
+    ? { start: String(record.source_id), end: String(record.target_id), edge: record }
+    : { start: record ? String(record.id) : '' }
+}
+
+function closePath() {
+  pathInitial.value = null
+  trace.value = null
+}
+
+function onCanvasClick() {
+  if (!pathInitial.value) graph.handleCanvasClick()
+}
 const showSettings = ref(false)
 const showBuildPanel = ref(false)
 const subgraphParams = reactive({
@@ -608,28 +662,45 @@ function dismissGraphPanel(event) {
   if (event.defaultPrevented || event.target.closest('input, textarea, [role="dialog"], [role="combobox"]')) return
   if (showSettings.value) showSettings.value = false
   else if (showBuildPanel.value) showBuildPanel.value = false
+  else if (pathInitial.value) closePath()
   else if (graph.showDetailDrawer) graph.handleCanvasClick()
 }
 
 const toggleBuildPanel = () => {
   showBuildPanel.value = !showBuildPanel.value
   showSettings.value = false
-  if (showBuildPanel.value) graph.handleCanvasClick()
+  if (showBuildPanel.value) {
+    closePath()
+    graph.handleCanvasClick()
+  }
 }
 
 const toggleSettingsPanel = () => {
   showSettings.value = !showSettings.value
   showBuildPanel.value = false
-  if (showSettings.value) graph.handleCanvasClick()
+  if (showSettings.value) {
+    closePath()
+    graph.handleCanvasClick()
+  }
 }
 
 const handleGraphNodeClick = (nodeData) => {
+  if (pathInitial.value) {
+    pathPanel.value?.pickNode(String(nodeData.id))
+    return
+  }
   showSettings.value = false
   showBuildPanel.value = false
   graph.handleNodeClick(nodeData)
 }
 
 const handleGraphEdgeClick = (edgeData) => {
+  if (pathInitial.value) {
+    const edge = edgeData.data.original
+    if (!edge.properties?.triple_id || edge.source_id === edge.target_id) return
+    if (!pathPanel.value?.pickEdge(edge.id)) openPath(edge)
+    return
+  }
   showSettings.value = false
   showBuildPanel.value = false
   graph.handleEdgeClick(edgeData)
@@ -693,8 +764,15 @@ const graphConfigForm = reactive({
 const graph = reactive(useGraph(graphRef))
 const graphLoaded = ref(false)
 
+// 文件、知识库或显示的数据发生切换后，旧路径与出处不再适用于当前视图。
+watch([kbId, () => props.fileId, () => props.active, () => graph.graphData.nodes], () => {
+  closePath()
+  if (graph.showDetailDrawer) graph.handleCanvasClick()
+}, { flush: 'sync' })
+
 // 计算属性：是否支持知识图谱
 const isGraphSupported = computed(() => GRAPH_SUPPORTED_KB_TYPES.has(kbType.value?.toLowerCase()))
+const canTrace = computed(() => graph.graphData.nodes.some(node => node.properties?.entity_id))
 const hasGraphNodes = computed(() => graph.graphData.nodes.length > 0)
 const showGraphConfigEmpty = computed(
   () => !props.fileId && !props.readonly && isMilvus.value && Boolean(graphBuildStatus.value) && !graphBuildStatus.value.locked && !graphBuildLoading.value && !graphBuildStatusError.value && !graphError.value
@@ -938,6 +1016,8 @@ const resetGraphBuild = async () => {
 const loadGraph = async () => {
   if (!kbId.value || !isGraphSupported.value) return
 
+  closePath()
+  if (graph.showDetailDrawer) graph.handleCanvasClick()
   const requestSeq = ++graphLoadRequestSeq
   const currentKnowledgeBaseId = kbId.value
   const currentFileId = props.fileId
@@ -1132,6 +1212,9 @@ onUnmounted(() => {
 }
 
 .graph-container-compact {
+  display: flex;
+  container-type: inline-size;
+  gap: 12px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -1139,11 +1222,48 @@ onUnmounted(() => {
 }
 
 .graph-wrapper {
+  min-width: 0;
+  flex: 1;
   height: 100%;
   width: 100%;
   position: relative;
   --graph-search-input-width: 240px;
   --graph-search-toolbar-width: calc(var(--graph-search-input-width) + 78px);
+}
+
+.graph-path-button {
+  pointer-events: auto;
+  border: 1px solid var(--main-100);
+  color: var(--main-700);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--gray-0);
+  cursor: pointer;
+  &:disabled { opacity: .45; cursor: not-allowed; }
+  &:not(:disabled):hover { background: var(--main-50); }
+  &[aria-expanded='true'] { background: var(--main-700); color: var(--color-on-primary); }
+}
+
+@container (max-width: 940px) {
+  .graph-wrapper { --graph-search-input-width: 158px; }
+  .graph-path-button { padding: 0 9px; }
+  .graph-path-button span { display: none; }
+}
+
+@container (max-width: 756px) {
+  .graph-wrapper:has(+ .path-panel) { min-height: 0; height: 46%; flex: none; }
+  .graph-wrapper:has(+ .path-panel) + .path-panel {
+    position: absolute;
+    inset: calc(46% + 8px) 0 0;
+    width: 100%;
+  }
+  .graph-wrapper { --graph-search-input-width: 125px; }
 }
 
 .graph-empty-state {
