@@ -70,6 +70,17 @@
               </button>
               <button
                 v-if="isGraphSupported"
+                type="button"
+                class="graph-path-button"
+                aria-label="图谱洞察"
+                title="社区聚类、双层检索与时序冲突洞察"
+                :disabled="graph.fetching"
+                @click="showInsights = true"
+              >
+                <Sparkles :size="16" /><span>洞察</span>
+              </button>
+              <button
+                v-if="isGraphSupported"
                 :disabled="!canTrace || graph.fetching"
                 type="button"
                 class="graph-path-button"
@@ -388,6 +399,9 @@
     <a-modal v-if="showSpace" v-model:open="showSpace" title="3D 图谱 · 当前实体子图" width="88vw" :footer="null" centered>
       <div style="height: 72vh"><GraphSpace :graph="spaceGraph" /></div>
     </a-modal>
+    <a-modal v-if="showInsights" v-model:open="showInsights" title="图谱深度洞察 · GraphRAG / 双层检索 / 时序冲突" width="860px" :footer="null" centered>
+      <GraphInsightsModal :kb-id="kbId" @focus-entity="focusInsightEntity" />
+    </a-modal>
     <FileSearchModal v-model:open="showFileSearch" :kb-id="kbId" @select="selectFile" />
 
     <a-modal
@@ -497,6 +511,7 @@ import {
   RefreshCw,
   Box,
   Route,
+  Sparkles,
   Settings,
   Search,
   Loader2,
@@ -517,7 +532,15 @@ import ModelSelectorComponent from '@/modules/agents/ui/ModelSelectorComponent.v
 import { useGraph } from '@/modules/knowledge/model/useGraph'
 
 const GraphSpace = defineAsyncComponent(() => import('./GraphSpace.vue'))
+const GraphInsightsModal = defineAsyncComponent(() => import('./GraphInsightsModal.vue'))
 const showSpace = ref(false)
+const showInsights = ref(false)
+
+function focusInsightEntity(name) {
+  showInsights.value = false
+  searchInput.value = name
+  onSearch()
+}
 const GraphPathPanel = defineAsyncComponent(() => import('./GraphPathPanel.vue'))
 const MILVUS_KB_TYPE = 'milvus'
 const GRAPH_SUPPORTED_KB_TYPES = new Set([MILVUS_KB_TYPE])
@@ -778,6 +801,7 @@ const graphLoaded = ref(false)
 watch([kbId, () => props.fileId, () => props.active, () => graph.graphData.nodes], () => {
   closePath()
   showSpace.value = false
+  showInsights.value = false
   if (graph.showDetailDrawer) graph.handleCanvasClick()
 }, { flush: 'sync' })
 

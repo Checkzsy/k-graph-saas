@@ -1,0 +1,34 @@
+# @k-graph-saas/dsh-plugin · DeepSeek Harness Plugin for k-graph-saas
+
+Run **k-graph-saas** as the multi-tenant knowledge graph and topic-research backend inside [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) Web, Electron Desktop, and CLI profiles.
+
+## Architecture
+
+- **Host Plugin (`lib/index.js`)**:
+  - Registers 13 native `dsh` Agent tools on `ctx.tools` for hybrid KB search, Neo4j subgraphs, 1–8 hop shortest-path evidence chains, GraphRAG community/health insights, LightRAG dual-level RRF retrieval, Graphiti temporal conflict radar, web research topics, revision diffs, cited team reports, and 3D graph frames.
+  - Mounts an authenticated `/api/kgraph` BFF proxy on `ctx.webServer` (`auth: 'required'`) with strict upstream path allowlisting and host-side secret storage (`$DSH_HOME/k-graph-saas.json`, mode `0600`); raw API keys and JWTs are never returned to the browser.
+- **Client UI Plugin (`lib/client.js`)**:
+  - Contributes a global left-sidebar **Knowledge Graph** panel (`sidebar.panellist` + `main`).
+  - Contributes a dockable right-sidebar session tab (`sidebarRightTabs` + `sidebar.right.pane.tab`) with one-click handoff of paths or entities into a new `dsh` conversation.
+
+## Quick Start
+
+```bash
+# Install into the dsh web profile (Node.js >= 24 + pnpm)
+npx @deepseek-ai/dsh plugin --profile web add ./packages/dsh-plugin
+
+# Optional environment configuration (or configure directly inside the UI drawer)
+export KGRAPH_API_URL="http://127.0.0.1:5050"
+export KGRAPH_API_KEY="yxkey_your_full_access_api_key"
+
+npx @deepseek-ai/dsh web
+```
+
+## Build & Test
+
+```bash
+cd packages/dsh-plugin
+npm install
+npm run build
+npm test
+```

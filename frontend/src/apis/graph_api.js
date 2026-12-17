@@ -21,6 +21,16 @@ export const graphApi = {
     return response.blob()
   },
 
+  getInsights(kbId, signal) {
+    const query = new URLSearchParams({ kb_id: kbId })
+    return apiGet('/api/graph/insights?' + query, { signal, cache: 'no-store' })
+  },
+
+  dualRetrieve(kbId, payload, signal) {
+    const query = new URLSearchParams({ kb_id: kbId })
+    return apiPost('/api/graph/dual-retrieve?' + query, payload, { signal, cache: 'no-store' })
+  },
+
   getSubgraph: async (params) => {
     const {
       kb_id,

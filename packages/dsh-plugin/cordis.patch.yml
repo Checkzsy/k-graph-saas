@@ -1,0 +1,6 @@
+- insert:
+    - id: k-graph-saas
+      name: '@k-graph-saas/dsh-plugin'
+      config:
+        baseUrl: 'http://127.0.0.1:5050'
+        timeoutMs: 30000

@@ -88,3 +88,23 @@ async def get(session, kb_id, frame_id):
     if not frame:
         raise ResourceNotFoundError("快照不存在")
     return {"id": frame.id, "captured_at": frame.captured_at, "title": frame.title, "graph": frame.graph}
+
+
+async def list_recent(session, kb_id: str, limit: int = 20) -> list[dict]:
+    """按时间正序返回最近若干历史帧（含图拓扑），用于时序演化与冲突分析。"""
+    bounded = max(1, min(limit, 30))
+    rows = (
+        await session.scalars(select(ResearchFrame).where(ResearchFrame.kb_id == kb_id).order_by(ResearchFrame.id.desc()).limit(bounded))
+    ).all()
+    rows.reverse()
+    return [
+        {
+            "id": row.id,
+            "title": row.title,
+            "captured_at": row.captured_at,
+            "node_count": row.node_count,
+            "edge_count": row.edge_count,
+            "graph": row.graph,
+        }
+        for row in rows
+    ]

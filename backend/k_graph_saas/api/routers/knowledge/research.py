@@ -7,8 +7,8 @@ from fastapi.responses import PlainTextResponse
 
 from k_graph_saas.api.dependencies.auth import get_admin_user
 from k_graph_saas.modules.identity.models import User
+from k_graph_saas.modules.knowledge.services import graph_intelligence, research_frames
 from k_graph_saas.modules.knowledge.services import research as service
-from k_graph_saas.modules.knowledge.services import research_frames
 from k_graph_saas.modules.knowledge.services import research_inputs as inputs
 
 
@@ -148,3 +148,13 @@ async def snapshot(kb_id: str, request: inputs.Snapshot, user: User = Depends(ge
 async def frame(kb_id: str, frame_id: int = Path(..., ge=1, le=2**63 - 1), user: User = Depends(get_admin_user)):
     """按当前读取权限打开历史图谱。"""
     return await research_frames.read(kb_id, user.uid, frame_id)
+
+
+@research.get("/{kb_id}/evolution")
+async def evolution(
+    kb_id: str,
+    baseline_frame_id: int | None = Query(None, ge=1, le=2**63 - 1),
+    user: User = Depends(get_admin_user),
+):
+    """对比实时图谱与历史帧，输出新增/失效事实、时序指标与事实冲突雷达。"""
+    return await graph_intelligence.get_evolution(kb_id, user.uid, baseline_frame_id=baseline_frame_id)

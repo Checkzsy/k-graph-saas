@@ -12,7 +12,7 @@ from k_graph_saas.modules.identity.models import User
 from k_graph_saas.modules.identity.permissions import ResourcePermission
 from k_graph_saas.modules.knowledge.graphs.service import KnowledgeGraphService
 from k_graph_saas.modules.knowledge.runtime import knowledge_base
-from k_graph_saas.modules.knowledge.services import graph_evidence
+from k_graph_saas.modules.knowledge.services import graph_evidence, graph_intelligence
 from k_graph_saas.shared.errors import DomainError
 
 graph = APIRouter(prefix="/graph", tags=["graph"])
@@ -136,6 +136,29 @@ async def download_graph_path(
         media_type="text/markdown",
         headers={"Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="graph-evidence.md"'},
     )
+
+
+@graph.get("/insights")
+async def get_graph_insights(
+    response: Response,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    current_user: User = Depends(_graph_reader),
+):
+    """返回社区划分、PageRank 枢纽、跨社区桥梁实体与图谱健康度诊断。"""
+    response.headers["Cache-Control"] = "no-store"
+    return await graph_intelligence.get_insights(kb_id)
+
+
+@graph.post("/dual-retrieve")
+async def dual_retrieve_graph(
+    response: Response,
+    body: graph_intelligence.DualRetrieveRequest,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    current_user: User = Depends(_graph_reader),
+):
+    """执行 Local 实体邻域 + Global 社区主题的 RRF 双层图谱检索。"""
+    response.headers["Cache-Control"] = "no-store"
+    return await graph_intelligence.dual_retrieve(kb_id, body)
 
 
 @graph.get("/labels")

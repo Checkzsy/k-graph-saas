@@ -29,5 +29,10 @@ export const researchApi = {
     return response.blob()
   },
   capture: (kb, title, signal) => apiPost(url(kb) + '/frames', { title }, options(signal)),
-  frame: (kb, id, signal) => apiGet(url(kb) + '/frames' + (id ? '/' + segment(id) : ''), options(signal))
+  frame: (kb, id, signal) => apiGet(url(kb) + '/frames' + (id ? '/' + segment(id) : ''), options(signal)),
+  evolution: (kb, baselineFrameId, signal) =>
+    apiGet(
+      url(kb) + '/evolution' + (baselineFrameId ? '?' + buildQuery({ baseline_frame_id: baselineFrameId }) : ''),
+      options(signal)
+    )
 }

@@ -20,9 +20,9 @@ Choose an editable prompt. Nothing is sent until you confirm in the conversation
 
 ![New conversation and starter prompts](docs/public/showcase/start.png)
 
-Open the graph directly from a readable local knowledge base. Use the controls at the bottom left to zoom or fit the graph to the canvas.
+Open the graph directly from a readable local knowledge base card, launch **Web research** from the catalog header to build a topic library from a question, and inspect unread web-change alert badges on each card.
 
-![Knowledge base graph shortcut](docs/public/showcase/catalog.png)
+![Knowledge base catalog and web research entry](docs/public/showcase/catalog.png)
 
 </details>
 
@@ -30,11 +30,12 @@ Open the graph directly from a readable local knowledge base. Use the controls a
 
 k-graph-saas is built for teams that need control over their data, models, and permissions:
 
-- **Build knowledge-based Q&A**: Upload documents, parse and chunk them, build vector indexes, and let agents answer questions using retrieved content.
-- **Execute multi-step tasks**: Combine tools, MCP, Skills, sub-agents, and sandboxes to produce previewable, downloadable files.
-- **Connect knowledge graphs**: Extract entities and relationships from document chunks in Milvus knowledge bases, store them in Neo4j, and use them in retrieval.
-- **Manage team access**: Control access to knowledge bases, agents, Skills, and models by user, department, and sharing scope.
-- **Compare execution quality**: Evaluate knowledge base retrieval results. Complete agent evaluation can be built through the Public API; see [agent evaluation](docs/agents/agent-evaluation.md).
+- **Build knowledge-based Q&A**: Upload documents or collect public web topics, parse and chunk them, build Milvus vector indexes, and let agents answer questions with verifiable references.
+- **Explore knowledge graphs, communities, and dual-level retrieval**: Extract entities and relationships into Neo4j, run 1–8 hop shortest-path analysis with source verification, inspect GraphRAG-style semantic communities, PageRank hubs, cross-community bridges, and Cognee-style 0–100 graph health scores, and run LightRAG-style Local + Global RRF dual-level graph retrieval.
+- **Monitor web research, timelines, and fact conflicts**: Create topic libraries from research questions, subscribe to public web pages on fixed schedules, inspect immutable snapshot timelines and line-by-line diffs, remove failed sources without history, and track Graphiti-style temporal graph evolution and fact mutations/conflicts across snapshots.
+- **Produce cited team reports and 3D intelligence views**: Maintain shared research memory, run three independent researchers plus an editor to export version-cited Markdown or printable HTML reports, and compare 3D entity-graph snapshots over time.
+- **Embed inside DeepSeek Harness (`dsh`)**: Install [`@k-graph-saas/dsh-plugin`](packages/dsh-plugin/README.en.md) to expose 13 native Agent tools, an authenticated Host BFF proxy, and 2D/3D GraphRAG and intelligence UI panels directly inside [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web and Desktop apps.
+- **Manage team access and quality**: Control access by user, department, and sharing scope, and evaluate RAG retrieval and answer quality (complete agent evaluation is available via the Public API; see [agent evaluation](docs/agents/agent-evaluation.md)).
 
 ## Tech Stack
 
@@ -104,20 +105,22 @@ Once `status` is `ready`, open [http://localhost:5173](http://localhost:5173), i
 
 These screenshots use the **kris** demo account and sample data to show a workflow from document ingestion to report delivery.
 
-k-graph-saas connects knowledge ingestion, agent execution, and team governance into one workflow. The following six modules introduce its core capabilities:
+k-graph-saas connects knowledge ingestion, graph reasoning, live web research, agent execution, and team governance into one workflow. The following eight modules introduce its core capabilities:
 
 | Module | What It Solves | Key Capabilities |
 | --- | --- | --- |
-| Unified agent workspace | Ask questions, execute tasks, and receive deliverables in one interface | Multi-turn conversations, knowledge retrieval, task status, human approval |
-| Knowledge bases and RAG | Provide retrieved context for answers | Multi-format ingestion, Embedding/Rerank, retrieval testing, RAG evaluation |
-| Knowledge graphs and relationships | Explore entity relationships across documents | Graph construction, file filters, path analysis, source navigation and export |
+| Unified agent workspace | Ask questions, execute tasks, and receive deliverables in one interface | Multi-turn conversations, local & web-research KB retrieval, task status, human approval |
+| Knowledge bases and RAG | Provide structured and measurable context for answers | Multi-format ingestion, Embedding/Rerank, retrieval testing, web research entry, RAG evaluation |
+| Knowledge graphs and relationships | Explore entity relationships and verify source passages | Graph construction, file filters, 1–8 hop path analysis, community clustering, RRF dual-level retrieval, AI explanation |
+| Research, timelines and live intelligence | Track public web changes and synthesize team analysis | Topic creation, scheduled page monitoring, immutable timeline & line diffs, shared memory, cited team reports, 3D graph & temporal conflict radar |
+| DeepSeek Harness native plugin | Operate team knowledge graphs inside the `dsh` Web / Desktop shell | 13 native Agent tools, authenticated Host BFF proxy, left-sidebar main studio and dockable right-sidebar 2D/3D/GraphRAG tab |
 | Multi-agent execution and extensions | Delegate complex tasks to specialized roles and tools | SubAgents, Skills, MCP, Tools, agent configuration |
 | Sandbox workspace and artifacts | Turn conversations into reusable files | Isolated file systems, file generation, online preview, downloads |
 | Team governance and operations | Manage capabilities, permissions, and execution in multi-user environments | Multi-tenancy, user and department permissions, model configuration, API Keys, Dashboard |
 
 ### 01 · Unified Agent Workspace
 
-Reference knowledge base documents, personal files, or extension Skills in the same chat interface. View task execution status and receive answers or generated files directly in the conversation.
+Reference local knowledge bases, web-researched topic libraries, personal files, or extension Skills in the same chat interface. View live task execution status and receive answers or generated files directly in the conversation.
 
 - Use `@` to quickly reference knowledge bases, files, and specific Skills.
 - View task breakdowns, tool execution status, and context token usage.
@@ -144,9 +147,9 @@ The default approval mode requires confirmation for command execution and file w
 
 ### 02 · Knowledge Bases and RAG
 
-Manage team materials centrally and parse them into structured knowledge bases. Agents can retrieve relevant document chunks as context for answering questions.
+Manage team documents and web-researched sources together in structured knowledge bases. Each Milvus library provides five integrated tabs (**Files, Retrieval, Knowledge Graph, Research, Evaluation**), with file lists and counts syncing automatically after research ingestion.
 
-- Manage files and directories centrally, with live parsing progress, chunk details, and token statistics.
+- Manage files, directories, and creator metadata centrally, with live parsing progress, chunk details, and token statistics.
 - Configure Embedding and Rerank algorithms, and test and tune multiple retrieval paths directly in the management interface.
 - Use built-in RAG evaluation tools and real Q&A datasets to measure retrieval and answer quality.
 
@@ -228,11 +231,14 @@ This example connects suppliers, incoming inspections, production batches, and s
 
 </details>
 
-### Research and live intelligence
+### 04 · Research, Timelines and Live Intelligence
 
-Use **Knowledge bases → Web research** to turn a question into a new topic library, or open **Research** in an existing Milvus library. Schedule checks for selected pages, inspect change notifications, replay the timeline, and compare versions. Select sources and shared notes for three independent research roles and an editor. Download the resulting report with citations as Markdown or printable HTML.
+Use **Knowledge bases → Web research** to turn a question into a new topic library (with upfront provider validation), or open the **Research** tab inside any existing Milvus library.
 
-**Knowledge graph → 3D** supports rotation, zoom and entity selection. The **Intelligence dashboard** shows recent changes and lets you save, replay and compare graph snapshots. Graph extraction is started separately. See the [research guide](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏).
+- **Scheduled page monitoring**: Configure hourly, 6-hour, daily, or weekly checks, trigger manual rechecks, and remove failed or pending sources that have no revision history to free quota.
+- **Immutable timelines and version diffs**: Replay saved snapshots, compare line-by-line page differences, and acknowledge unread change alerts from the catalog.
+- **Shared memory and cited team reports**: Curate shared research notes and run three independent research roles plus an editor to export version-cited Markdown or printable HTML reports.
+- **3D graph and intelligence dashboard**: **Knowledge graph → 3D** supports rotation, zoom, and entity selection; **Research → Intelligence dashboard** highlights recent changes and compares saved graph snapshots over time. Graph extraction is started separately; see the [research guide](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏).
 
 ![k-graph-saas · Live intelligence dashboard](docs/public/showcase/research-screen.png)
 
@@ -255,7 +261,23 @@ This fictional cold-chain example uses local search, embedding and chat replays.
 
 </details>
 
-### 04 · Multi-Agent Execution and Extensions
+### 05 · DeepSeek Harness Native Plugin (`@k-graph-saas/dsh-plugin`)
+
+Use [`packages/dsh-plugin`](packages/dsh-plugin/README.en.md) to run `k-graph-saas` as a remote multi-tenant knowledge graph and research backend directly inside [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) Web and Electron Desktop apps:
+
+- **Host tools and authenticated proxy**: Registers 13 native `dsh` Agent tools (KB search, Neo4j subgraphs, 1–8 hop shortest-path evidence, GraphRAG communities & health diagnostics, LightRAG dual-level RRF retrieval, Graphiti temporal conflict radar, web research, revision diffs, cited reports, and 3D frames) and mounts an allowlisted `/api/kgraph` BFF proxy on `ctx.webServer`; credentials stay in `$DSH_HOME/k-graph-saas.json` (`0600`) and never reach the browser.
+- **Dual-surface browser UI**: Adds a full-canvas **Knowledge Graph** panel to the left navigation sidebar and a dockable session tab to the right sidebar, with one-click handoff of paths and entities into a new `dsh` conversation.
+
+```bash
+npx @deepseek-ai/dsh plugin --profile web add ./packages/dsh-plugin
+npx @deepseek-ai/dsh web
+```
+
+![k-graph-saas path analysis and AI explanation inside DeepSeek Harness](docs/public/showcase/dsh-plugin-path.png)
+
+![k-graph-saas 3D graph frame diff and intelligence dashboard inside DeepSeek Harness](docs/public/showcase/dsh-plugin-3d.png)
+
+### 06 · Multi-Agent Execution and Extensions
 
 Combine models, prompts, knowledge bases, external tools, and specialized sub-agents in a single agent. For complex tasks, the main agent plans and delegates work while multiple SubAgents execute asynchronously in parallel. Skills and MCP provide additional capabilities.
 
@@ -300,7 +322,7 @@ Built-in tool list.
 
 </details>
 
-### 05 · Sandbox Workspace and File Artifacts
+### 07 · Sandbox Workspace and File Artifacts
 
 Agents can read and write files through sandbox tools. Beyond answering questions in chat, agents can turn research and analysis into Markdown documents, spreadsheets, HTML pages, or executable code that users can view and download from the workspace.
 
@@ -333,7 +355,7 @@ When a task finishes, structured delivery cards appear in the conversation with 
 
 </details>
 
-### 06 · Team Governance and Operations
+### 08 · Team Governance and Operations
 
 Built for collaboration across teams and enterprises. Administrators centrally manage members and departments, configure model credentials and API Keys, and monitor platform operations and usage metrics through dashboards.
 
@@ -383,7 +405,9 @@ Thanks to all contributors for supporting this project!
 - **Upstream provenance and license**: The initial commit `31075bd` of `k-graph-saas` is derived from [xerrors/Yuxi](https://github.com/xerrors/Yuxi) at commit `2e8b436` (2026-11-06, MIT License). Both trees contain 2,292 files, with 2,260 identical files and the original [LICENSE](LICENSE) (`Copyright (c) 2025 Yuxi Project Contributors`) preserved verbatim. History was not imported via a GitHub fork and existing commits are not rewritten; the exact baseline commit is documented here for independent verification.
 - **Additions over upstream**:
   - **Knowledge graph evidence and path analysis** (`5dc15d6`, `2cff509`): visible-subgraph shortest path analysis, step-by-step highlighting, source document navigation, evidence-only Markdown export, optional AI narration, and UI navigation updates.
-  - **Research workbench** (current branch, knowledge schema v3): topic-scoped knowledge base creation, public web source deduplication and scheduled change monitoring, revision timeline and line-by-line diffs, removable failed sources without history, shared research notes, multi-role cited reports (Markdown/HTML export), and 3D entity-graph snapshots with frame comparison.
+  - **Research workbench** (knowledge schema v3): topic-scoped knowledge base creation, public web source deduplication and scheduled change monitoring, revision timeline and line-by-line diffs, removable failed sources without history, shared research notes, multi-role cited reports (Markdown/HTML export), and 3D entity-graph snapshots with frame comparison.
+  - **GraphRAG insights, dual-level retrieval, and temporal conflict radar** (`/api/graph/insights`, `/api/graph/dual-retrieve`, `/api/knowledge/research/{kb_id}/evolution`): deterministic Label Propagation communities, PageRank hubs and cross-community bridge entities, 0–100 graph health diagnostics, Local + Global RRF dual-level graph retrieval, and cross-frame fact mutation/drift detection.
+  - **DeepSeek Harness native plugin** (`packages/dsh-plugin`): provides `@k-graph-saas/dsh-plugin` (13 native Host tools, allowlisted `/api/kgraph` BFF proxy, and Web/Desktop main-panel + dockable right-sidebar UI) to embed `k-graph-saas` graph reasoning, GraphRAG insights, and live intelligence directly inside DeepSeek Harness.
   - **Unified package and CLI entrypoints** (`b00e464`, `3f433c4`): backend package renamed to `k_graph_saas`, CLI and documentation entrypoints aligned to `k-graph-saas`.
 - **Intentional compatibility retentions**: Environment variables (`YUXI_*`), Public API field prefixes (`yuxi.*`), and existing Cube/Sandbox template names remain unchanged to preserve deployment and protocol compatibility. If you prefer to track upstream releases directly, use [xerrors/Yuxi](https://github.com/xerrors/Yuxi).
 - **Verification boundary**: Changes are verified with engineering contract checks, backend unit and real PostgreSQL/HTTP integration tests, frontend unit/lint/build checks, and documentation builds. External web search, fetch, and LLM calls in automated tests use controlled fixtures and do not substitute for live provider validation.
