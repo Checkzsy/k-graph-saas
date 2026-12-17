@@ -23,8 +23,9 @@ def endpoint(provider_id: str, operation: str) -> str:
 def search_payload(provider_id: str, request: SearchInput) -> dict:
     """映射供应商参数并显式拒绝超限输入。"""
     days = {"OneDay": 1, "OneWeek": 7, "OneMonth": 30, "OneYear": 365}
-    if len(request.query) > _MAX_QUERY_LENGTH[provider_id]:
-        raise InvalidInputError("搜索词超过当前供应商的长度限制")
+    limit = _MAX_QUERY_LENGTH[provider_id]
+    if len(request.query) > limit:
+        raise InvalidInputError(f"{PROVIDERS_BY_ID[provider_id].name} 搜索词不能超过 {limit} 字符", code="web_query_limit")
     if provider_id == "tavily":
         if request.count > _MAX_RESULTS[provider_id]:
             raise InvalidInputError("Tavily 最多返回 20 条结果")
@@ -55,7 +56,7 @@ def search_payload(provider_id: str, request: SearchInput) -> dict:
             start, end = request.time_range.split("..")
             query += f" after:{start} before:{end}"
         if len(query) > 128:
-            raise InvalidInputError("包含站点与时间过滤后的 DeepSeek 搜索词不能超过 128 字符")
+            raise InvalidInputError("包含站点与时间过滤后的 DeepSeek 搜索词不能超过 128 字符", code="web_query_limit")
         if request.include_raw_content and request.content_format != "markdown":
             raise InvalidInputError("DeepSeek 正文仅支持 markdown，请设置 content_format=markdown")
         return {"query": query, "count": request.count, "need_content": request.include_raw_content}

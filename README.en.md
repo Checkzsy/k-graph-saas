@@ -1,6 +1,6 @@
 # k-graph-saas · Knowledge Graph SaaS
 
-Maintained by [kris](https://github.com/KrisWuli006) · [中文](README.md)
+Maintained by [kris](https://github.com/KrisWuli006) · [中文](README.md) · Upstream baseline: [xerrors/Yuxi](https://github.com/xerrors/Yuxi) (`2e8b436`, MIT License; see [Upstream Baseline and Additions](#upstream-baseline-and-additions))
 
 k-graph-saas is a self-hosted, multi-tenant knowledge graph SaaS. It turns documents into an entity/relation graph: upload files, let an LLM extract entities and relations, index them in Neo4j plus Milvus, and query the result through vector entry points with graph expansion — with per-tenant isolation for knowledge bases, graphs and permissions.
 
@@ -48,13 +48,15 @@ k-graph-saas is built for teams that need control over their data, models, and p
 
 ## Quick Start
 
+> Upgrading an existing instance? This branch requires business v2 and knowledge v3. Back up first and follow the [explicit migration steps](docs/advanced/deployment.md#专题研究表升级). Startup does not upgrade existing databases.
+
 k-graph-saas starts with Docker Compose and the Container sandbox by default. Each agent run uses a temporary container while workspace files persist. No separate KVM node is required.
 
 ### Prerequisites
 
 Install Git, [Docker Engine](https://docs.docker.com/get-docker/), and Docker Compose v2, and prepare a working LLM API. On macOS or Windows, use Docker Desktop in Linux container mode and allow access to the project directory.
 
-This guide describes the `v0.8.0.beta8` beta release. Version 0.8 requires a fresh deployment with separate data directories and provides no automatic upgrade of older databases, indexes, or file layouts. See the [0.8.0 release notes](docs/develop-guides/releases/0.8.0.md).
+This guide describes the current `k-graph-saas` main branch, evolved from the Yuxi 0.8 architecture. It requires a fresh deployment with separate data directories and provides no automatic upgrade of older databases, indexes, or file layouts. See the [upstream 0.8.0 baseline notes](docs/develop-guides/releases/0.8.0.md).
 
 Container shares the host kernel and suits local evaluation and trusted single-tenant workloads. For VM isolation or persistent user environments, select Cube in the [quick start](docs/intro/quick-start.md) and prepare a Linux/KVM execution node.
 
@@ -226,6 +228,33 @@ This example connects suppliers, incoming inspections, production batches, and s
 
 </details>
 
+### Research and live intelligence
+
+Use **Knowledge bases → Web research** to turn a question into a new topic library, or open **Research** in an existing Milvus library. Schedule checks for selected pages, inspect change notifications, replay the timeline, and compare versions. Select sources and shared notes for three independent research roles and an editor. Download the resulting report with citations as Markdown or printable HTML.
+
+**Knowledge graph → 3D** supports rotation, zoom and entity selection. The **Intelligence dashboard** shows recent changes and lets you save, replay and compare graph snapshots. Graph extraction is started separately. See the [research guide](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏).
+
+![k-graph-saas · Live intelligence dashboard](docs/public/showcase/research-screen.png)
+
+<details>
+<summary><strong>Topic creation, history, reports and 3D exploration</strong></summary>
+
+This fictional cold-chain example uses local search, embedding and chat replays. Configure providers before using these features.
+
+![k-graph-saas · Create a topic from a question](docs/public/showcase/research-create.png)
+
+![k-graph-saas · Collected sources and indexing status](docs/public/showcase/research-imported.png)
+
+![k-graph-saas · Source timeline and version comparison](docs/public/showcase/research-timeline.png)
+
+![k-graph-saas · Shared memory and research roles](docs/public/showcase/research-team.png)
+
+![k-graph-saas · A report with versioned citations](docs/public/showcase/research-report.png)
+
+![k-graph-saas · 3D view of the current subgraph](docs/public/showcase/research-space.png)
+
+</details>
+
 ### 04 · Multi-Agent Execution and Extensions
 
 Combine models, prompts, knowledge bases, external tools, and specialized sub-agents in a single agent. For complex tasks, the main agent plans and delegates work while multiple SubAgents execute asynchronously in parallel. Skills and MCP provide additional capabilities.
@@ -349,10 +378,21 @@ Thanks to all contributors for supporting this project!
   <img src="https://contrib.rocks/image?repo=KrisWuli006/k-graph-saas&max=100&columns=10" />
 </a>
 
+## Upstream Baseline and Additions
+
+- **Upstream provenance and license**: The initial commit `31075bd` of `k-graph-saas` is derived from [xerrors/Yuxi](https://github.com/xerrors/Yuxi) at commit `2e8b436` (2026-11-06, MIT License). Both trees contain 2,292 files, with 2,260 identical files and the original [LICENSE](LICENSE) (`Copyright (c) 2025 Yuxi Project Contributors`) preserved verbatim. History was not imported via a GitHub fork and existing commits are not rewritten; the exact baseline commit is documented here for independent verification.
+- **Additions over upstream**:
+  - **Knowledge graph evidence and path analysis** (`5dc15d6`, `2cff509`): visible-subgraph shortest path analysis, step-by-step highlighting, source document navigation, evidence-only Markdown export, optional AI narration, and UI navigation updates.
+  - **Research workbench** (current branch, knowledge schema v3): topic-scoped knowledge base creation, public web source deduplication and scheduled change monitoring, revision timeline and line-by-line diffs, removable failed sources without history, shared research notes, multi-role cited reports (Markdown/HTML export), and 3D entity-graph snapshots with frame comparison.
+  - **Unified package and CLI entrypoints** (`b00e464`, `3f433c4`): backend package renamed to `k_graph_saas`, CLI and documentation entrypoints aligned to `k-graph-saas`.
+- **Intentional compatibility retentions**: Environment variables (`YUXI_*`), Public API field prefixes (`yuxi.*`), and existing Cube/Sandbox template names remain unchanged to preserve deployment and protocol compatibility. If you prefer to track upstream releases directly, use [xerrors/Yuxi](https://github.com/xerrors/Yuxi).
+- **Verification boundary**: Changes are verified with engineering contract checks, backend unit and real PostgreSQL/HTTP integration tests, frontend unit/lint/build checks, and documentation builds. External web search, fetch, and LLM calls in automated tests use controlled fixtures and do not substitute for live provider validation.
+
 ---
 
-k-graph-saas's implementation and documentation draw on the following excellent open-source projects:
+k-graph-saas is built on and draws on the following open-source projects:
 
+- [Yuxi](https://github.com/xerrors/Yuxi): Upstream codebase baseline (commit `2e8b436`, MIT License).
 - [LightRAG](https://github.com/HKUDS/LightRAG): Early graph construction and retrieval ideas.
 - [DeepAgents](https://github.com/langchain-ai/deepagents): Deep agent framework.
 - [DeerFlow](https://github.com/bytedance/deer-flow): Sandbox agent architecture ideas.

@@ -166,6 +166,11 @@
         </div>
       </template>
 
+      <template #panel-research>
+        <div v-if="isMilvus && activeTab === 'research'" class="tab-panel">
+          <ResearchWorkspace :key="kbId" :kb-id="kbId" @synced="handleResearchSynced" />
+        </div>
+      </template>
       <template #panel-evaluation>
         <div v-if="isMilvus && activeTab === 'evaluation'" class="tab-panel evaluation-panel">
           <KnowledgeEvaluationWorkspace v-if="kbId" :kb-id="kbId" :can-manage="canManageKnowledgeBase" />
@@ -368,6 +373,7 @@ import {
   FolderPlus,
   FolderUp,
   Network,
+  Telescope,
   Pencil,
   Search,
   Upload,
@@ -395,6 +401,7 @@ import { createAsyncPanel } from '@/shared/lib/asyncPanel'
 const KnowledgeGraphSection = createAsyncPanel(
   () => import('@/modules/knowledge/ui/KnowledgeGraphSection.vue')
 )
+const ResearchWorkspace = createAsyncPanel(() => import('@/modules/knowledge/ui/ResearchWorkspace.vue'))
 const KnowledgeEvaluationWorkspace = createAsyncPanel(
   () => import('@/modules/knowledge/ui/KnowledgeEvaluationWorkspace.vue')
 )
@@ -437,6 +444,7 @@ const tabs = computed(() => {
       { key: 'filetable', label: '文件管理', icon: FileText },
       { key: 'query', label: '检索测试', icon: Search, forceRender: true },
       { key: 'graph', label: '知识图谱', icon: Network },
+      { key: 'research', label: '专题研究', icon: Telescope },
       { key: 'evaluation', label: '评估', icon: BarChart3 }
     ]
   }
@@ -447,7 +455,7 @@ const tabs = computed(() => {
 const visibleTabs = computed(() =>
   canManageKnowledgeBase.value
     ? tabs.value
-    : tabs.value.filter((tab) => ['filetable', 'query', 'graph'].includes(tab.key))
+    : tabs.value.filter((tab) => ['filetable', 'query', 'graph', 'research'].includes(tab.key))
 )
 const activeTab = ref('filetable')
 
@@ -474,6 +482,25 @@ const handleActiveTabChange = (tab) => {
     router.replace({ query: { ...route.query, section: tab } })
   }
 }
+
+/** 研究发布或索引终态变化后回读同库文件与统计，保持保活文件面板同步。 */
+const handleResearchSynced = async (targetKbId) => {
+  if (!isMilvus.value || !targetKbId || targetKbId !== store.kbId) return
+  try {
+    await Promise.all([
+      store.getKnowledgeBaseInfo(undefined, true),
+      store.loadDocumentFiles({ isBackground: true })
+    ])
+  } catch (error) {
+    console.warn('研究结果同步文件列表失败:', error)
+  }
+}
+
+watch(activeTab, (nextTab, previousTab) => {
+  if (previousTab === 'research' && nextTab === 'filetable') {
+    handleResearchSynced(kbId.value)
+  }
+})
 
 const graphFileId = computed(() =>
   typeof route.query.file_id === 'string' ? route.query.file_id : null

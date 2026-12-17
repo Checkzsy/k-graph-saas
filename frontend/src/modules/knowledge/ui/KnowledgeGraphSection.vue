@@ -64,6 +64,10 @@
                   <X :size="16" />
                 </a-button>
               </div>
+              <button type="button" class="graph-path-button graph-space-btn" aria-label="打开 3D 图谱"
+                title="打开当前子图的 3D 视图" :disabled="!canTrace || graph.fetching" @click="showSpace = true">
+                <Box :size="16" /><span>3D</span>
+              </button>
               <button
                 v-if="isGraphSupported"
                 :disabled="!canTrace || graph.fetching"
@@ -381,6 +385,9 @@
       />
     </div>
 
+    <a-modal v-if="showSpace" v-model:open="showSpace" title="3D 图谱 · 当前实体子图" width="88vw" :footer="null" centered>
+      <div style="height: 72vh"><GraphSpace :graph="spaceGraph" /></div>
+    </a-modal>
     <FileSearchModal v-model:open="showFileSearch" :kb-id="kbId" @select="selectFile" />
 
     <a-modal
@@ -488,6 +495,7 @@ import { useBackgroundJobsStore } from '@/modules/background-jobs'
 import { useConfigStore } from '@/modules/settings'
 import {
   RefreshCw,
+  Box,
   Route,
   Settings,
   Search,
@@ -508,6 +516,8 @@ import { Modal, message } from 'ant-design-vue'
 import ModelSelectorComponent from '@/modules/agents/ui/ModelSelectorComponent.vue'
 import { useGraph } from '@/modules/knowledge/model/useGraph'
 
+const GraphSpace = defineAsyncComponent(() => import('./GraphSpace.vue'))
+const showSpace = ref(false)
 const GraphPathPanel = defineAsyncComponent(() => import('./GraphPathPanel.vue'))
 const MILVUS_KB_TYPE = 'milvus'
 const GRAPH_SUPPORTED_KB_TYPES = new Set([MILVUS_KB_TYPE])
@@ -767,11 +777,16 @@ const graphLoaded = ref(false)
 // 文件、知识库或显示的数据发生切换后，旧路径与出处不再适用于当前视图。
 watch([kbId, () => props.fileId, () => props.active, () => graph.graphData.nodes], () => {
   closePath()
+  showSpace.value = false
   if (graph.showDetailDrawer) graph.handleCanvasClick()
 }, { flush: 'sync' })
 
 // 计算属性：是否支持知识图谱
 const isGraphSupported = computed(() => GRAPH_SUPPORTED_KB_TYPES.has(kbType.value?.toLowerCase()))
+const spaceGraph = computed(() => ({
+  nodes: graph.graphData.nodes.filter(node => node.properties?.entity_id),
+  edges: graph.graphData.edges
+}))
 const canTrace = computed(() => graph.graphData.nodes.some(node => node.properties?.entity_id))
 const hasGraphNodes = computed(() => graph.graphData.nodes.length > 0)
 const showGraphConfigEmpty = computed(

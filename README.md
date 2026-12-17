@@ -1,6 +1,6 @@
 # k-graph-saas · 知识图谱 SaaS 系统
 
-维护者：[kris](https://github.com/KrisWuli006) · [English](README.en.md)
+维护者：[kris](https://github.com/KrisWuli006) · [English](README.en.md) · 上游基线：[xerrors/Yuxi](https://github.com/xerrors/Yuxi)（`2e8b436`，MIT License，详见[上游基线与功能差异](#上游基线与功能差异)）
 
 **上传文档 → 自动抽取实体与关系 → 生成可查询、可视化的知识图谱。** 面向团队的多租户知识图谱 SaaS：每个租户拥有独立的知识库、图谱与权限边界，支持私有化部署。
 
@@ -53,13 +53,15 @@ k-graph-saas 把文档块送进 LLM 做实体与关系抽取，写入 Neo4j 形�
 
 ## 快速启动
 
+> 已有实例升级：当前主分支需要 business v2 / knowledge v3。使用旧知识库时，先备份，再按[维护窗口升级步骤](docs/advanced/deployment.md#专题研究表升级)检查并迁移。启动不会自动修改旧库。
+
 k-graph-saas 默认使用 Docker Compose 和 Container 沙盒启动。每段智能体执行使用独立临时容器，工作目录文件持久保留，无需额外准备 KVM 节点。
 
 ### 前置条件
 
 安装 Git、[Docker Engine](https://docs.docker.com/get-docker/) 和 Docker Compose v2，准备一个可用的大模型 API。macOS/Windows 使用 Docker Desktop 的 Linux 容器模式，并允许项目目录共享。
 
-本教程对应 `v0.8.0.beta8` 测试版本。0.8 仅面向全新部署，旧数据库、索引和文件布局不提供自动升级；请用独立数据目录试用，见[0.8.0 更新说明](docs/develop-guides/releases/0.8.0.md)。
+当前主分支基于 Yuxi 0.8 架构演进，默认面向全新部署，旧数据库、索引和文件布局不提供自动升级；请使用独立数据目录试用，0.8 架构基线见[上游 0.8.0 基线说明](docs/develop-guides/releases/0.8.0.md)。
 
 Container 适合本地试用和单租户可信代码，共享宿主内核。需要 VM 隔离或持久用户环境时，在[快速开始](docs/intro/quick-start.md)选择 Cube 并准备 Linux/KVM 执行节点。
 
@@ -229,6 +231,33 @@ curl --fail http://localhost:5050/api/system/ready
 
 </details>
 
+### 专题研究与情报大屏
+
+从 **知识库 → 全网研究** 输入问题，自动新建专题并收集公开来源。已有 Milvus 库也可直接进入 **专题研究**。在来源页设置网页检查频率，点目录里的变化提醒可回看旧版、对比差异。选定资料和长期记忆后，三名研究员独立研读，由主编汇总成带引用的 Markdown 或可打印 HTML 报告。
+
+**知识图谱 → 3D** 可旋转、缩放和定位实体；**专题研究 → 情报大屏** 可查看近期变化、保存图谱快照、回放和对比。图谱抽取需单独启动。详见[使用步骤与模型输入](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏)。
+
+![k-graph-saas · 大屏与实时变化](docs/public/showcase/research-screen.png)
+
+<details>
+<summary><strong>展开专题建库、时间轴、研究报告与 3D 图谱</strong></summary>
+
+以下为虚构的冷链追溯示例；搜索、嵌入和对话模型采用本地回放，实际使用需要配置相应的供应商。
+
+![k-graph-saas · 从问题新建专题](docs/public/showcase/research-create.png)
+
+![k-graph-saas · 来源追踪和向量入库状态](docs/public/showcase/research-imported.png)
+
+![k-graph-saas · 时间轴和网页版本差异](docs/public/showcase/research-timeline.png)
+
+![k-graph-saas · 团队研读与共享记忆](docs/public/showcase/research-team.png)
+
+![k-graph-saas · 带版本引用的研究报告](docs/public/showcase/research-report.png)
+
+![k-graph-saas · 从当前子图打开 3D 视图](docs/public/showcase/research-space.png)
+
+</details>
+
 ### 04 · 多智能体与扩展生态
 
 一个 Agent 可以灵活组合模型、提示词、知识库、外部工具与专用子智能体。面对复杂任务，主智能体负责规划拆解，多个 SubAgents 分头异步并行执行，Skills 与 MCP 协议提供能力扩展。
@@ -352,14 +381,25 @@ curl --fail http://localhost:5050/api/system/ready
   <img src="https://contrib.rocks/image?repo=KrisWuli006/k-graph-saas&max=100&columns=10" />
 </a>
 
+## 上游基线与功能差异
+
+- **上游来源与许可证**：k-graph-saas 的首个提交 `31075bd` 基于 [xerrors/Yuxi](https://github.com/xerrors/Yuxi) 的提交 `2e8b436`（2026-11-06，MIT License）进行二次开发。两棵树同含 2,292 个文件，其中 2,260 个完全一致；原 [LICENSE](LICENSE) 文件及 `Copyright (c) 2025 Yuxi Project Contributors` 版权声明完整保留。本仓库未以 Git Fork 形式导入历史，也不改写已有提交历史，特此公开对应基线提交以便独立核对。
+- **相对上游的新增与定制**：
+  - **知识图谱证据与路径分析**（`5dc15d6`、`2cff509`）：可见子图最短路径分析、逐步高亮、来源文档原文定位、纯证据 Markdown 导出与可选 AI 讲解，以及导航与画布交互改进。
+  - **专题研究工作台**（当前分支，knowledge schema v3）：按问题创建个人范围专题库、公开网页去重与定时变化监测、版本时间轴与逐行差异对比、失败来源移除与配额管理、团队研究记忆、三研究员加主编带编号引用报告（Markdown/HTML 导出）、3D 实体关系图谱与历史帧对比。
+  - **包名与入口统一**（`b00e464`、`3f433c4`）：后端 Python 包迁至 `k_graph_saas`，CLI 与用户文档入口统一为 `k-graph-saas`。
+- **兼容保留项**：为避免破坏既有部署配置、公开 API 与容器运行脚本，仓库保留了 `YUXI_*` 环境变量前缀、`yuxi.*` Public API 字段前缀及既有 Cube/Sandbox 模板命名；这些标识为刻意兼容保留。若需要跟随上游持续版本迭代，建议直接使用 [xerrors/Yuxi](https://github.com/xerrors/Yuxi)。
+- **验证边界**：代码交付执行工程契约检查、后端单测与真实 PostgreSQL/HTTP 集成测试、前端单测/构建及文档构建；外部搜索、抓取与模型能力测试在隔离环境中采用受控回放，不等同于生产供应商在线验证。
+
 ---
 
 ## 许可证
 
 k-graph-saas 本体采用 MIT License，详见 [LICENSE](LICENSE)。Docker Compose 引入的第三方组件遵循各自的许可证；再分发和商业部署前，请按实际镜像版本核对上游许可和源码义务，相关边界见[生产部署指南](docs/advanced/deployment.md)。
 
-k-graph-saas 的实现和文档参考了以下优秀的开源项目：
+k-graph-saas 基于并参考了以下开源项目：
 
+- [Yuxi](https://github.com/xerrors/Yuxi)：上游代码基线（提交 `2e8b436`，MIT License）；
 - [LightRAG](https://github.com/HKUDS/LightRAG)：早期图谱构建和检索思路；
 - [DeepAgents](https://github.com/langchain-ai/deepagents)：深度智能体框架；
 - [DeerFlow](https://github.com/bytedance/deer-flow)：沙盒智能体架构思路；

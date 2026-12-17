@@ -25,6 +25,9 @@
         </a-select>
       </template>
       <template #actions>
+        <a-button v-if="kbTypes.includes('milvus')" class="lucide-icon-btn" @click="topicOpen = true">
+          <Telescope :size="16" /> 全网研究
+        </a-button>
         <a-button
           type="primary"
           class="lucide-icon-btn"
@@ -36,6 +39,7 @@
       </template>
     </PageShoulder>
 
+    <ResearchTopicModal v-if="topicOpen" @close="topicOpen = false" />
     <KnowledgeBaseCreateFlowModal
       v-model:open="state.openNewKnowledgeBaseModel"
       :supported-kb-types="supportedKbTypes"
@@ -55,6 +59,9 @@
       :icon="getKbTypeIcon('milvus')"
     >
       <template #actions>
+        <a-button v-if="kbTypes.includes('milvus')" class="lucide-icon-btn" @click="topicOpen = true">
+          <Telescope :size="16" /> 全网研究
+        </a-button>
         <a-button
           type="primary"
           size="large"
@@ -109,6 +116,14 @@
           >
             <Network :size="14" aria-hidden="true" />查看图谱
           </RouterLink>
+          <RouterLink
+            v-if="alerts[knowledgeBase.kb_id]"
+            class="graph-shortcut research-alert"
+            :to="{ name: 'ExtensionKnowledgeBaseDetail', params: { kbId: knowledgeBase.kb_id }, query: { section: 'research', view: 'history' } }"
+            @click.stop
+          >
+            {{ alerts[knowledgeBase.kb_id] }} 条变化
+          </RouterLink>
         </template>
         <template #card-more-action-corner>
           <a-menu
@@ -142,12 +157,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, watch, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, reactive, watch, computed, defineAsyncComponent } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useKnowledgeBaseStore } from '@/modules/knowledge/model/knowledgeBase'
-import { Copy, Network, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
+import { Copy, Network, Pencil, Plus, Search, Telescope, Trash2 } from '@lucide/vue'
 import { message, Modal } from 'ant-design-vue'
+import { researchApi } from '@/apis/research_api'
+import { useUserStore } from '@/modules/identity'
 import { knowledgeBaseApi, typeApi } from '@/apis/knowledge_api'
 import PageHeader from '@/shared/ui/PageHeader.vue'
 import PageShoulder from '@/shared/ui/PageShoulder.vue'
@@ -161,6 +178,8 @@ import dayjs, { parseToShanghai } from '@/shared/lib/time'
 import { getKbTypeLabel, getKbTypeIcon, getKbTypeColor, kbUtils } from '@/modules/knowledge/model/kb_utils'
 import { getShareConfigLabel } from '@/modules/agents'
 
+const ResearchTopicModal = defineAsyncComponent(() => import('./ResearchTopicModal.vue'))
+const topicOpen = ref(false)
 const themeStore = useThemeStore()
 const route = useRoute()
 const router = useRouter()
@@ -350,7 +369,29 @@ watch(
   }
 )
 
+const alerts = ref({})
+const user = useUserStore()
+let notice
+
+/** 随目录加载读取提醒；账号切换和离开目录时不沿用旧结果。 */
+async function loadAlerts() {
+  notice?.abort()
+  alerts.value = {}
+  if (!user.isAdmin || !user.token) return
+  const request = new AbortController()
+  notice = request
+  try {
+    const data = await researchApi.alerts(request.signal)
+    if (!request.signal.aborted) alerts.value = data
+  } catch {
+    if (!request.signal.aborted) message.warning('暂时无法同步专题提醒')
+  }
+}
+
+watch([() => user.token, () => user.isAdmin], loadAlerts)
+onBeforeUnmount(() => notice?.abort())
 onMounted(() => {
+  loadAlerts()
   loadSupportedKbTypes()
   knowledgeBaseStore.loadKnowledgeBases()
 })

@@ -55,6 +55,13 @@ JOB_DEFINITIONS = {
     definition.job_type: definition
     for definition in (
         JobDefinition(
+            "knowledge_research",
+            "k_graph_saas.modules.knowledge.services.research_worker",
+            "run_research",
+            success_function="finish_research",
+            failure_function="fail_research",
+        ),
+        JobDefinition(
             "knowledge_ingest",
             "k_graph_saas.modules.knowledge.services.background_jobs",
             "run_knowledge_ingest",

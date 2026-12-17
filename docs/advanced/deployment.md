@@ -2,7 +2,7 @@
 
 本页说明如何用 Docker Compose 全新部署 k-graph-saas 并验证服务状态。重要数据上线前请先在备份环境演练恢复。
 
-0.8 的功能与不兼容范围见[0.8.0 更新说明](../develop-guides/releases/0.8.0.md)。试用环境使用独立 PostgreSQL、对象存储、向量索引和用户文件目录，保留旧部署及其成套备份。
+上游 0.8 架构基线的功能与不兼容范围见[上游 0.8.0 基线说明](../develop-guides/releases/0.8.0.md)。试用环境使用独立 PostgreSQL、对象存储、向量索引和用户文件目录，保留旧部署及其成套备份。
 
 ## 前置条件
 
@@ -19,7 +19,7 @@
 
 ## 1. 准备生产配置
 
-先按[下载代码](../intro/quick-start.md#_1-下载代码)获取 `v0.8.0.beta8` 测试版本源码，后续命令均在仓库根目录执行。该版本用于独立环境试用。
+先按[下载代码](../intro/quick-start.md#_1-下载代码)获取当前 k-graph-saas 主分支源码，后续命令均在仓库根目录执行。该分支面向独立环境全新部署；已有实例升级请参考下方专题研究表升级步骤。
 
 Linux/macOS 可以使用初始化脚本准备 `.env.prod`。默认使用 Container；先构建固定的沙盒镜像，再通过安全环境注入模型 Key。首次部署使用空状态目录和独立项目名：
 
@@ -117,7 +117,7 @@ API、Web 与 MinIO 的项目文件在构建时明确权限：源码和配置归
 docker compose --env-file .env.prod -f docker-compose.prod.yml --profile container --profile all up -d --build
 ```
 
-`app-init` 以 UID/GID 1000 运行，等待 PostgreSQL 健康与 `storage-init` 成功后，在数据库锁内完成 Schema 和共享内容初始化。它为确认空库建立 business 版本 1 与 knowledge 版本 2 基线，包含当前表、索引、约束和 LangGraph checkpoint 表；当前版本跳过建表，其他版本不匹配会明确失败。随后同步系统配置定义、内置模型供应商、Agent、MCP 和 Skill 来源文件，API 与 worker 等待全部步骤成功。应用启动不自动迁移历史数据。[版本 1 基线决定](../develop-guides/decisions/implemented/2026-10-19-schema-baseline-one.md)说明当前结构和历史升级路径的收敛；编号重置不代表旧库已完成结构变更，历史 `1/1` 标记也不能作为结构完整的证明。
+`app-init` 以 UID/GID 1000 运行，等待 PostgreSQL 健康与 `storage-init` 成功后，在数据库锁内完成 Schema 和共享内容初始化。它为确认空库建立 business 版本 2 与 knowledge 版本 3 基线，包含当前表、索引、约束和 LangGraph checkpoint 表；当前版本跳过建表，其他版本不匹配会明确失败。随后同步系统配置定义、内置模型供应商、Agent、MCP 和 Skill 来源文件，API 与 worker 等待全部步骤成功。应用启动不自动迁移历史数据。[版本 1 基线决定](../develop-guides/decisions/implemented/2026-10-19-schema-baseline-one.md)说明当前结构和历史升级路径的收敛；编号重置不代表旧库已完成结构变更，历史 `1/1` 标记也不能作为结构完整的证明。
 
 ### 可选关闭知识库
 
@@ -159,11 +159,24 @@ API 和 worker 在各自进程内继续校验密钥及 Schema，创建连接、�
 
 ## 3. 数据库与文件目录
 
-新部署使用空 PostgreSQL 数据库和独立的 k-graph-saas 文件目录。已有当前版本数据库可以直接重启同版本服务。其他版本和包含未版本化 k-graph-saas 表的数据库会被明确拒绝，初始化器不执行历史升级、回填或自动清库。除下述知识域 v1 显式转换入口外，其他历史结构由部署者独立备份和处理，不通过手改版本标记绕过结构校验。
+新部署使用空 PostgreSQL 数据库和独立的 k-graph-saas 文件目录。已有当前版本数据库可以直接重启同版本服务。其他版本和包含未版本化 k-graph-saas 表的数据库会被明确拒绝，初始化器不执行历史升级、回填或自动清库。除下述显式迁移入口外，其他历史结构由部署者独立备份和处理，不通过手改版本标记绕过结构校验。
 
 知识域 v1 的路径型目录需要在维护窗口显式转换。先备份 PostgreSQL 与对象存储，停止 API、worker 及其他知识库写入方，在同一部署环境运行 `uv run --no-sync python -m k_graph_saas.migrations.knowledge_directories` 进行只读审计。活动摄取任务、重复真实目录、真实/虚拟同名目录、普通文件占用目录前缀及无效父关系会阻止转换，必须先明确处理，不能通过手改版本跳过。
 
-审计无阻断后运行 `uv run --no-sync python -m k_graph_saas.migrations.knowledge_directories --apply`。转换逐条提交，可在中断后重跑；文件 ID、原件地址、Markdown 和索引身份保留，叶子重名按稳定顺序加后缀。只有全部数据收敛且约束建立成功，才发布 knowledge 版本 2。转换后重新执行审计、回读文件和对象，再运行 app-init 并启动 API/worker。跨版本回退需要恢复维护前整套备份，不能只回退代码。只读连接器不执行目录转换。设计与验证见[目录与导入决策](../develop-guides/decisions/implemented/2026-08-24-knowledge-folder-materialization.md)。
+审计无阻断后运行 `uv run --no-sync python -m k_graph_saas.migrations.knowledge_directories --apply`。转换逐条提交，可在中断后重跑；文件 ID、原件地址、Markdown 和索引身份保留，叶子重名按稳定顺序加后缀。只有全部数据收敛且约束建立成功，才发布 knowledge 版本 2。转换后重新执行审计、回读文件和对象，再完成下述 v2 → v3 升级。跨版本回退需要恢复维护前整套备份，不能只回退代码。只读连接器不执行目录转换。设计与验证见[目录与导入决策](../develop-guides/decisions/implemented/2026-08-24-knowledge-folder-materialization.md)。
+
+### 专题研究表升级
+
+空库由当前版本 app-init 直接建立结构。已有 **business v2 / knowledge v2** 实例先备份数据库和对象存储、停止 API 和 worker，确认没有其他知识写入方。使用本次代码构建的后端环境，确认连接指向要升级的实例。在后端工作目录执行：
+
+```bash
+uv run --no-sync python -m k_graph_saas.migrations.research
+# 确认输出 version=2 和准备创建的六张表后，在维护窗口执行：
+uv run --no-sync python -m k_graph_saas.migrations.research --apply
+uv run --no-sync python -m k_graph_saas.migrations.research
+```
+
+首次检查不写表；执行时持有初始化锁，表创建与 knowledge 版本更新在同一事务内提交。检查显示 version=3、created 为空后再运行 app-init 并启动服务。基线不符、版本未完成或有同名冲突表时会拒绝升级。不要手改版本标记。回退到 v2 代码前须恢复升级前的一致备份，单独还原源码不能回退已升级的数据库。
 
 应用不写入身份操作日志，初始 Schema 不创建 `operation_logs` 表。
 

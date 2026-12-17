@@ -21,6 +21,7 @@ from k_graph_saas.api.routers.knowledge.dashboard import knowledge_dashboard
 from k_graph_saas.api.routers.knowledge.evaluation import evaluation
 from k_graph_saas.api.routers.knowledge.graphs import graph
 from k_graph_saas.api.routers.knowledge.management import knowledge as knowledge_routes
+from k_graph_saas.api.routers.knowledge.research import research
 from k_graph_saas.api.routers.models import model_providers
 from k_graph_saas.api.routers.public_v1 import public_agents_router, public_knowledge_router
 from k_graph_saas.api.routers.schedules import scheduled_agents
@@ -67,5 +68,6 @@ if knowledge_enabled():
     router.include_router(knowledge_dashboard)  # /api/dashboard/stats/knowledge 知识域仪表盘
     router.include_router(knowledge_routes)  # /api/knowledge/* 知识库管理
     router.include_router(evaluation)  # /api/evaluation/* 知识库评估
+    router.include_router(research)
     router.include_router(graph)  # /api/graph/* 图谱查询与管理
     router.include_router(workspace_knowledge)  # /api/workspace/knowledge/* 工作区知识文件只读视图

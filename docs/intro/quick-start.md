@@ -11,7 +11,7 @@ const sandbox = ref('container')
 
 ## 1. 下载代码
 
-本文对应 `v0.8.0.beta8` 测试版本。
+本文对应当前 k-graph-saas 主分支（基于上游 [xerrors/Yuxi](https://github.com/xerrors/Yuxi) 0.8 架构基线演进）。
 
 ```bash
 git clone https://github.com/KrisWuli006/k-graph-saas.git
@@ -21,7 +21,7 @@ cd k-graph-saas
 后续命令都在这个目录执行。
 
 ::: warning 使用全新数据目录
-0.8 不会自动升级旧数据库与索引。首次部署请使用独立数据目录，保留旧环境；版本差异见[0.8.0 更新说明](../develop-guides/releases/0.8.0.md)。
+当前 0.8 架构基线不会自动升级旧数据库与索引。首次部署请使用独立数据目录，保留旧环境；上游 0.8 架构说明见[上游 0.8.0 基线说明](../develop-guides/releases/0.8.0.md)。
 :::
 
 ## 2. 选择沙盒并初始化

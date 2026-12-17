@@ -24,6 +24,7 @@ MODEL_MODULES = (
     "k_graph_saas.modules.background_jobs.models",
     "k_graph_saas.modules.schedules.models",
     "k_graph_saas.modules.knowledge.models",
+    "k_graph_saas.modules.knowledge.research_models",
 )
 
 

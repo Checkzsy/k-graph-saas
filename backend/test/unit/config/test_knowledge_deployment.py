@@ -134,5 +134,5 @@ asyncio.run(main())
     assert evidence["knowledge"] is False
     assert evidence["health"] == "ok"
     assert evidence["mcp_mounted"] is False
-    assert not any("knowledge_projections" in name for name in evidence["cron_names"])
+    assert not any("knowledge_projections" in name or "process_due_research" in name for name in evidence["cron_names"])
     assert not any(path.startswith(("/api/knowledge", "/api/graph", "/api/evaluation", "/api/v1/knowledge")) for path in evidence["paths"])

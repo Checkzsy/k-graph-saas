@@ -33,7 +33,9 @@ class WorkerSettings:
     ]
     if knowledge_enabled():
         from k_graph_saas.modules.knowledge.services.projection_cleanup import process_knowledge_projections
+        from k_graph_saas.modules.knowledge.services.research import process_due_research
 
+        cron_jobs.append(cron(process_due_research, second=30))
         cron_jobs.append(cron(process_knowledge_projections, second={15, 45}, run_at_startup=True))
     max_jobs = worker_max_jobs()
     # 交互请求避免继承 ARQ 默认的 500ms 空闲轮询等待。
