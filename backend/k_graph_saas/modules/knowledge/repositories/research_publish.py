@@ -28,11 +28,14 @@ async def publish(session, run, page, document) -> tuple[str, str | None]:
         source = ResearchSource(kb_id=kb.kb_id, url=page.url, url_hash=page.url_hash, title=page.title, owner=run.operator)
         session.add(source)
         await session.flush()
+    if source.fetch_kind == "feed" and run.kind == "search":
+        # 搜索结果即使来自相同 URL，也不能替代用户明确订阅的原始条目。
+        return "kept_feed", None
     if source.checked_at and source.checked_at > run.created_at:
         return "superseded", None
     if source.revision and page.kind == "snippet":
         prior = await current(session, source)
-        if prior.kind == "page":
+        if prior.kind != "snippet":
             return "kept_full_page", None
     source.checked_at = utc_now()
     source.last_error = None

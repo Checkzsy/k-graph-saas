@@ -45,7 +45,7 @@
             <section v-if="archived" class="rs-archive">
               <button class="rs-link" @click="archived = null">收起快照</button>
               <h4>{{ archived.title }} · v{{ archived.version }}</h4>
-              <small>{{ archived.kind === 'page' ? '网页正文' : '搜索摘要' }} · 采集于 {{ localTime(archived.captured_at) }}</small>
+              <small>{{ sourceKindLabel(archived.kind) }} · 采集于 {{ localTime(archived.captured_at) }}</small>
               <pre>{{ archived.content }}</pre>
             </section>
             <small>点击编号核对当时的来源。研究员可能误读材料，报告不会自动改写成新版本。</small>
@@ -58,17 +58,24 @@
         <h2><NotebookPen :size="17" />长期记忆 <span class="rs-count">{{ state.notes.length }}</span></h2>
         <p class="rs-copy">保存在当前知识库，团队可见。勾选后用于本次报告，最多 6 条。</p>
         <form v-if="state.can_manage" class="note-compose" @submit.prevent="save">
-          <textarea v-model.trim="draft" rows="3" aria-label="记忆内容" maxlength="1200" required placeholder="记录明确结论、待核实事项或团队约定…" />
+          <select v-model="draftCategory" aria-label="记忆分类">
+            <option v-for="cat in MEMORY_CATEGORIES" :key="cat.key" :value="cat.key">{{ cat.label }}</option>
+          </select>
+          <textarea v-model.trim="draft" rows="3" aria-label="记忆内容" :maxlength="draftCategory === 'general' ? 1200 : 1180" required placeholder="记录明确结论、待核实事项或团队约定…" />
           <div class="rs-options">
             <button class="rs-primary" type="submit" :disabled="!draft || busy">{{ editing ? '保存修改' : '保存记忆' }}</button>
             <button v-if="editing" type="button" @click="clear">取消</button>
           </div>
         </form>
         <article v-for="n in state.notes" :key="n.id" class="rs-run">
-          <small>{{ n.author }} · {{ localTime(n.updated_at) }} · v{{ n.version }}</small>
-          <p>{{ n.text }}</p>
+          <small>
+            <span v-if="noteMeta(n).category !== 'general'" class="rs-badge" :class="{ bad: noteMeta(n).category === 'rejected_inference' }">{{ noteMeta(n).label }}</span>
+            {{ n.author }} · {{ localTime(n.updated_at) }} · v{{ n.version }}
+          </small>
+          <p>{{ noteMeta(n).body }}</p>
           <div v-if="state.can_manage" class="rs-options">
-            <label><input v-model="notes" type="checkbox" :value="n.id" :disabled="notes.length >= 6 && !notes.includes(n.id)" />用于报告</label>
+            <span v-if="noteMeta(n).category === 'expired'">已过期，不参与报告</span>
+            <label v-else><input v-model="notes" type="checkbox" :value="n.id" :disabled="notes.length >= 6 && !notes.includes(n.id)" />用于报告</label>
             <button class="rs-link" @click="edit(n)">编辑</button>
             <button class="rs-link" :disabled="busy" @click="remove(n)">删除</button>
           </div>
@@ -82,8 +89,9 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { BookOpen, Download, NotebookPen, Sparkles, Users } from '@lucide/vue'
 import { Modal, message } from 'ant-design-vue'
+import { useRoute } from 'vue-router'
 import { researchApi } from '@/apis/research_api'
-import { localTime } from '../model/research'
+import { sourceKindLabel, localTime, MEMORY_CATEGORIES, parseMemoryText, formatMemoryText } from '../model/research'
 
 const props = defineProps({ state: { type: Object, required: true }, busy: Boolean })
 const emit = defineEmits(['submit', 'denied'])
@@ -91,7 +99,10 @@ const question = ref('')
 const sources = ref([])
 const notes = ref([])
 const draft = ref('')
+const draftCategory = ref('general')
+const noteMeta = note => parseMemoryText(note.text)
 const editing = shallowRef(null)
+const route = useRoute()
 const selectedId = ref(null)
 const report = shallowRef(null)
 const archived = shallowRef(null)
@@ -110,10 +121,15 @@ function generate() {
   const memory = notes.value.map(id => ({ id, version: props.state.notes.find(n => n.id === id)?.version }))
   emit('submit', 'team', [{ question: question.value, sources: selected, notes: memory }])
 }
-function edit(note) { editing.value = note; draft.value = note.text }
-function clear() { editing.value = null; draft.value = '' }
+function edit(note) {
+  const { category, body } = noteMeta(note)
+  editing.value = note
+  draftCategory.value = category
+  draft.value = body
+}
+function clear() { editing.value = null; draft.value = ''; draftCategory.value = 'general' }
 function save() {
-  emit('submit', 'memory', [{ id: editing.value?.id, version: editing.value?.version, text: draft.value }], clear)
+  emit('submit', 'memory', [{ id: editing.value?.id, version: editing.value?.version, text: formatMemoryText(draftCategory.value, draft.value) }], clear)
 }
 function remove(note) {
   confirm = Modal.confirm({
@@ -171,7 +187,9 @@ async function download(type) {
   finally { if (downloadTask === task) downloading.value = false }
 }
 watch(selectedId, loadReport)
-watch(() => props.state.reports[0]?.id, id => { selectedId.value = id || null }, { immediate: true })
+watch([() => route.query.report, () => props.state.reports[0]?.id], ([reportId, latestId]) => {
+  selectedId.value = props.state.reports.find(r => r.id === reportId)?.id || latestId || null
+}, { immediate: true })
 watch(() => props.state, (next, old) => {
   // 共享记忆或来源有更新时必须重新勾选，避免静默把他人修订发送给模型。
   notes.value = notes.value.filter(id => next.notes.some(n => n.id === id && old.notes.find(x => x.id === id)?.version === n.version))

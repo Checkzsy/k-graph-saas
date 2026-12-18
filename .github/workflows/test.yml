@@ -22,6 +22,8 @@ on:
       - 'scripts/pull_image.sh'
       - 'scripts/ci/test_docker_build_context.py'
       - 'scripts/ci/test_container_permissions.py'
+      - 'scripts/ci/test_reporting.py'
+      - 'scripts/ui_hillclimb_diff.py'
       - '.github/workflows/test.yml'
 
 permissions:
@@ -60,7 +62,7 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --group test
 
-      - name: Verify test reports and failure propagation
+      - name: Verify test reports, screenshot comparisons and failure propagation
         working-directory: .
         run: backend/.venv/bin/python -m unittest scripts.ci.test_reporting
 

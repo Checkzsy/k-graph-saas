@@ -7,7 +7,8 @@ from fastapi.responses import PlainTextResponse
 
 from k_graph_saas.api.dependencies.auth import get_admin_user
 from k_graph_saas.modules.identity.models import User
-from k_graph_saas.modules.knowledge.services import graph_intelligence, research_frames
+from k_graph_saas.modules.knowledge.research_types import MemoryCategory
+from k_graph_saas.modules.knowledge.services import graph_intelligence, research_frames, research_hub
 from k_graph_saas.modules.knowledge.services import research as service
 from k_graph_saas.modules.knowledge.services import research_inputs as inputs
 
@@ -24,6 +25,29 @@ research = APIRouter(prefix="/knowledge/research", tags=["research"], dependenci
 async def alerts(user: User = Depends(get_admin_user)):
     """知识库目录未读变化提醒。"""
     return await service.alerts(user)
+
+
+@research.get("/hub/overview")
+async def hub_overview(user: User = Depends(get_admin_user)):
+    """跨知识库全局情报中心总览（未读变化、来源渠道分层与专题卡片）。"""
+    return await research_hub.hub_overview(user)
+
+
+@research.get("/hub/graph")
+async def hub_graph(kb_ids: list[str] = Query(..., min_length=1, max_length=4), user: User = Depends(get_admin_user)):
+    """只合并当前账号可读的图谱，禁止按名称跨库连边。"""
+    return await research_hub.combined_graph(user.uid, kb_ids)
+
+
+@research.get("/hub/memories")
+async def hub_memories(
+    q: str | None = Query(None, max_length=200, pattern=r"^[^\x00]*$"),
+    category: MemoryCategory | None = None,
+    kb_id: str | None = Query(None, min_length=1, max_length=80),
+    user: User = Depends(get_admin_user),
+):
+    """跨知识库全局长期记忆检索中心。"""
+    return await research_hub.hub_memories(user, q=q, category=category, kb_id=kb_id)
 
 
 @research.post("/topics")
@@ -144,6 +168,12 @@ async def snapshot(kb_id: str, request: inputs.Snapshot, user: User = Depends(ge
     return await research_frames.capture(kb_id, user.uid, request.title)
 
 
+@research.get("/{kb_id}/frames/earlier")
+async def earlier_frames(kb_id: str, before: int = Query(..., ge=1, le=2**63 - 1), user: User = Depends(get_admin_user)):
+    """历史帧目录按游标向前翻页。"""
+    return await research_frames.earlier(kb_id, user.uid, before)
+
+
 @research.get("/{kb_id}/frames/{frame_id}")
 async def frame(kb_id: str, frame_id: int = Path(..., ge=1, le=2**63 - 1), user: User = Depends(get_admin_user)):
     """按当前读取权限打开历史图谱。"""
@@ -154,7 +184,21 @@ async def frame(kb_id: str, frame_id: int = Path(..., ge=1, le=2**63 - 1), user:
 async def evolution(
     kb_id: str,
     baseline_frame_id: int | None = Query(None, ge=1, le=2**63 - 1),
+    target_frame_id: int | None = Query(None, ge=1, le=2**63 - 1),
+    include_graph: bool = False,
     user: User = Depends(get_admin_user),
 ):
     """对比实时图谱与历史帧，输出新增/失效事实、时序指标与事实冲突雷达。"""
-    return await graph_intelligence.get_evolution(kb_id, user.uid, baseline_frame_id=baseline_frame_id)
+    return await graph_intelligence.get_evolution(
+        kb_id, user.uid, baseline_frame_id=baseline_frame_id, target_frame_id=target_frame_id, include_graph=include_graph
+    )
+
+
+@research.get("/{kb_id}/impact/{revision_id}")
+async def revision_impact(
+    kb_id: str,
+    revision_id: int = Path(..., ge=1, le=2**63 - 1),
+    user: User = Depends(get_admin_user),
+):
+    """分析单次网页版本更新影响到的图谱实体、关系与历史研究报告。"""
+    return await research_hub.revision_impact(kb_id, revision_id, user.uid)

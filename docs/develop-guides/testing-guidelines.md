@@ -289,3 +289,15 @@ docker compose exec api uv run --no-sync --group test pytest test/unit/performan
 - PR 如实记录命令、结果和未验证范围。
 
 相关规范：[参与贡献](./contributing.md)、[工程信任系统](./engineering-trust.md)、[Yuxi Spec Loop](./spec-loop.md)。
+
+## 界面截图回归
+
+用相同视口、设备缩放、主题和数据拍摄两张 PNG，暂停动画，待字体与布局稳定。在仓库根目录运行：
+
+```bash
+backend/.venv/bin/python scripts/ui_hillclimb_diff.py before.png after.png --out ui-review --threshold 0.01 --tolerance 3 --blind
+```
+
+输出目录必须尚不存在。`metrics.json` 包含变化像素的比例及包围盒；`diff.png` 标出变化区域；`index.html` 可离线盲评 A/B 并保存选择。单独保管 `reveal.json`，评审结束后按批次核对映射。退出码 0 表示未超阈值，1 表示超阈值，2 表示输入或输出错误。阈值不是质量评分。使用脱敏样本，不将本地评审目录提交到仓库。
+
+CI 的测试报告检查（`scripts.ci.test_reporting`）用预先确定的像素差异验证计数、阈值、热区和退出码。它不替代在实际浏览器中验证用户流程，也不会生成或覆盖产品基线。

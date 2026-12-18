@@ -1,6 +1,8 @@
 <template>
-  <div class="graph-section" v-if="isGraphSupported" @keydown.esc="dismissGraphPanel">
-    <div class="graph-container-compact">
+  <Teleport to="body" :disabled="!immersive">
+  <div class="graph-section" v-if="isGraphSupported" :class="{ immersive }" @keydown.esc="dismissGraphPanel">
+    <GraphHistory v-if="historyOpen" :kb-id="kbId" :readonly="readonly" @close="historyOpen = false" />
+    <div v-else class="graph-container-compact">
       <div v-if="!isGraphSupported" class="graph-disabled">
         <div class="disabled-content">
           <h4>知识图谱不可用</h4>
@@ -11,7 +13,9 @@
       <div v-else class="graph-wrapper">
         <GraphCanvas
           ref="graphRef"
-          :graph-data="graph.graphData"
+          :key="grouped ? 'groups' : 'live'"
+          :layout-options="grouped ? groupedGraphLayout : {}"
+          :graph-data="displayGraph"
           :trace="trace"
           :tracing="Boolean(pathInitial)"
           @node-click="handleGraphNodeClick"
@@ -64,6 +68,17 @@
                   <X :size="16" />
                 </a-button>
               </div>
+              <button type="button" class="graph-path-button" :aria-pressed="immersive"
+                :aria-label="immersive ? '退出沉浸模式' : '沉浸全屏'" :title="immersive ? '退出沉浸模式' : '沉浸全屏'" @click="immersive = !immersive">
+                <component :is="immersive ? Minimize : Maximize" :size="16" />
+              </button>
+              <button v-if="!fileId" class="graph-path-button" type="button" title="全库时间轴" aria-label="图谱时间轴" @click="openHistory">
+                <History :size="16" /><span>时间轴</span>
+              </button>
+              <button type="button" class="graph-path-button" :aria-pressed="grouped" :disabled="!canTrace || graph.fetching"
+                :title="grouped ? '退出聚合' : '按类型聚合'" aria-label="按类型聚合" @click="toggleGroups">
+                <Boxes :size="16" /><span>{{ grouped ? '展开全部' : '聚合' }}</span>
+              </button>
               <button type="button" class="graph-path-button graph-space-btn" aria-label="打开 3D 图谱"
                 title="打开当前子图的 3D 视图" :disabled="!canTrace || graph.fetching" @click="showSpace = true">
                 <Box :size="16" /><span>3D</span>
@@ -500,6 +515,7 @@
       </a-tabs>
     </a-modal>
   </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -510,6 +526,10 @@ import { useConfigStore } from '@/modules/settings'
 import {
   RefreshCw,
   Box,
+  Boxes,
+  History,
+  Maximize,
+  Minimize,
   Route,
   Sparkles,
   Settings,
@@ -531,6 +551,13 @@ import { Modal, message } from 'ant-design-vue'
 import ModelSelectorComponent from '@/modules/agents/ui/ModelSelectorComponent.vue'
 import { useGraph } from '@/modules/knowledge/model/useGraph'
 
+import { groupEntities, groupedGraphLayout } from '../model/graphEvolution'
+
+const GraphHistory = defineAsyncComponent(() => import('./GraphHistory.vue'))
+const historyOpen = ref(false)
+const immersive = ref(false)
+const grouped = ref(false)
+const expandedGroups = ref([])
 const GraphSpace = defineAsyncComponent(() => import('./GraphSpace.vue'))
 const GraphInsightsModal = defineAsyncComponent(() => import('./GraphInsightsModal.vue'))
 const showSpace = ref(false)
@@ -578,7 +605,22 @@ const pathKey = ref(0)
 const trace = ref(null)
 
 /** 从总览、实体或具体边进入，保留同一对实体之间不同关系的精确标识。 */
+function openHistory() {
+  closePath()
+  showBuildPanel.value = showSettings.value = false
+  graph.handleCanvasClick()
+  historyOpen.value = true
+}
+
+function toggleGroups() {
+  closePath()
+  graph.handleCanvasClick()
+  expandedGroups.value = []
+  grouped.value = !grouped.value
+}
+
 function openPath(record) {
+  grouped.value = false
   graph.handleCanvasClick()
   showSettings.value = false
   showBuildPanel.value = false
@@ -693,10 +735,13 @@ const graphIndexButtonTitle = computed(() => {
 /** Escape 只收起当前画布的非模态弹层，不触发重查或重建。 */
 function dismissGraphPanel(event) {
   if (event.defaultPrevented || event.target.closest('input, textarea, [role="dialog"], [role="combobox"]')) return
+  event.stopPropagation()
   if (showSettings.value) showSettings.value = false
   else if (showBuildPanel.value) showBuildPanel.value = false
+  else if (historyOpen.value) historyOpen.value = false
   else if (pathInitial.value) closePath()
   else if (graph.showDetailDrawer) graph.handleCanvasClick()
+  else immersive.value = false
 }
 
 const toggleBuildPanel = () => {
@@ -718,6 +763,12 @@ const toggleSettingsPanel = () => {
 }
 
 const handleGraphNodeClick = (nodeData) => {
+  const group = nodeData.data?.original?.cluster
+  if (grouped.value && group) {
+    expandedGroups.value = [...expandedGroups.value, group]
+    graph.handleCanvasClick()
+    return
+  }
   if (pathInitial.value) {
     pathPanel.value?.pickNode(String(nodeData.id))
     return
@@ -728,6 +779,10 @@ const handleGraphNodeClick = (nodeData) => {
 }
 
 const handleGraphEdgeClick = (edgeData) => {
+  if (grouped.value && edgeData.data?.original?.count) {
+    message.info('请先点击分组展开，再查看具体关系。')
+    return
+  }
   if (pathInitial.value) {
     const edge = edgeData.data.original
     if (!edge.properties?.triple_id || edge.source_id === edge.target_id) return
@@ -796,21 +851,38 @@ const graphConfigForm = reactive({
 
 const graph = reactive(useGraph(graphRef))
 const graphLoaded = ref(false)
+watch([kbId, () => props.fileId, () => props.active], () => { historyOpen.value = false }, { flush: 'sync' })
+const displayGraph = computed(() => grouped.value ? groupEntities(spaceGraph.value, expandedGroups.value) : graph.graphData)
+function escapeScene(event) {
+  if (!event.defaultPrevented && event.key === 'Escape' && !document.querySelector('.ant-modal-wrap:not([style*="display: none"])')) {
+    if (historyOpen.value) historyOpen.value = false
+    else immersive.value = false
+  }
+}
+watch(() => props.active, active => { if (!active) immersive.value = false })
+watch([immersive, historyOpen], ([full, history]) => {
+  if (full || history) document.addEventListener('keydown', escapeScene)
+  else document.removeEventListener('keydown', escapeScene)
+})
+
 
 // 文件、知识库或显示的数据发生切换后，旧路径与出处不再适用于当前视图。
 watch([kbId, () => props.fileId, () => props.active, () => graph.graphData.nodes], () => {
   closePath()
   showSpace.value = false
   showInsights.value = false
+  grouped.value = false
   if (graph.showDetailDrawer) graph.handleCanvasClick()
 }, { flush: 'sync' })
 
 // 计算属性：是否支持知识图谱
 const isGraphSupported = computed(() => GRAPH_SUPPORTED_KB_TYPES.has(kbType.value?.toLowerCase()))
-const spaceGraph = computed(() => ({
-  nodes: graph.graphData.nodes.filter(node => node.properties?.entity_id),
-  edges: graph.graphData.edges
-}))
+const spaceGraph = computed(() => {
+  const nodes = graph.graphData.nodes.filter(node => node.properties?.entity_id)
+  const ids = new Set(nodes.map(n => String(n.id)))
+  const edges = graph.graphData.edges.filter(e => ids.has(String(e.source_id)) && ids.has(String(e.target_id)))
+  return { nodes, edges }
+})
 const canTrace = computed(() => graph.graphData.nodes.some(node => node.properties?.entity_id))
 const hasGraphNodes = computed(() => graph.graphData.nodes.length > 0)
 const showGraphConfigEmpty = computed(
@@ -1226,6 +1298,7 @@ watch(isGraphSupported, (supported) => {
 })
 
 onUnmounted(() => {
+  if (typeof document !== 'undefined') document.removeEventListener('keydown', escapeScene)
   graphSectionDisposed = true
   graphStatusRequestSeq++
   awaitingBuildStatus.value = false
@@ -1250,6 +1323,10 @@ onUnmounted(() => {
   user-select: none;
 }
 
+.graph-section.immersive {
+  position: fixed; z-index: 980; inset: 0; width: 100vw; height: 100dvh; padding: 14px;
+  background: var(--gray-0);
+}
 .graph-container-compact {
   display: flex;
   container-type: inline-size;
@@ -1289,7 +1366,7 @@ onUnmounted(() => {
   &[aria-expanded='true'] { background: var(--main-700); color: var(--color-on-primary); }
 }
 
-@container (max-width: 940px) {
+@container (max-width: 1110px) {
   .graph-wrapper { --graph-search-input-width: 158px; }
   .graph-path-button { padding: 0 9px; }
   .graph-path-button span { display: none; }

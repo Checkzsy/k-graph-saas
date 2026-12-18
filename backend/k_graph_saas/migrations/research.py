@@ -1,4 +1,4 @@
-"""维护窗口使用的 knowledge v2 -> v3 显式升级。默认只读，--apply 才建表。"""
+"""维护窗口使用的 knowledge v2/v3 -> v4 显式升级。默认只读，--apply 才写入。"""
 
 import argparse
 import asyncio
@@ -27,24 +27,38 @@ async def upgrade_research(manager: PostgresManager, *, apply: bool = False) -> 
     load_models()
     async with schema_migration_lock(manager):
         versions = await get_schema_versions(manager)
-        if versions not in ({"business": 2, "knowledge": 2}, {"business": 2, "knowledge": 3}):
-            raise RuntimeError("研究模块要求已完成初始化的 business v2 和 knowledge v2/v3")
+        version = versions.get("knowledge")
+        if version not in (2, 3, 4) or versions != {"business": 2, "knowledge": version}:
+            raise RuntimeError("研究模块要求已完成初始化的 business v2 和 knowledge v2/v3/v4")
         async with manager.async_engine.begin() as conn:
             tables = await conn.run_sync(lambda db: set(inspect(db).get_table_names()))
             names = {t.name for t in TABLES}
             if not {"knowledge_bases", "knowledge_files", "knowledge_chunks", "background_jobs"} <= tables:
                 raise RuntimeError("缺少基线表，请检查当前部署连接与备份")
-            if versions["knowledge"] == 3:
+            if version == 2:
+                if names & tables:
+                    raise RuntimeError("研究表与既有数据冲突，未修改版本")
+                if not apply:
+                    return {"version": 2, "planned": sorted(names)}
+                await conn.run_sync(lambda db: KnowledgeBase.metadata.create_all(db, tables=TABLES, checkfirst=False))
+            else:
                 if not names <= tables:
-                    raise RuntimeError("knowledge v3 研究表不完整")
-                return {"version": 3, "created": []}
-            if names & tables:
-                raise RuntimeError("研究表与既有数据冲突，未修改版本")
-            if not apply:
-                return {"version": 2, "planned": sorted(names)}
-            await conn.run_sync(lambda db: KnowledgeBase.metadata.create_all(db, tables=TABLES, checkfirst=False))
-            await conn.execute(text("UPDATE yuxi_schema_migrations SET version=3, applied_at=now() WHERE domain='knowledge'"))
-            return {"version": 3, "created": sorted(names)}
+                    raise RuntimeError("研究表不完整")
+                columns = await conn.run_sync(lambda db: {c["name"] for c in inspect(db).get_columns("research_sources")})
+                if ("fetch_kind" in columns) != (version == 4):
+                    raise RuntimeError("订阅读取方式与实际版本不一致")
+                if version == 4:
+                    return {"version": 4, "created": []}
+                if not apply:
+                    return {"version": 3, "planned": ["research_sources.fetch_kind"]}
+                await conn.execute(
+                    text(
+                        "ALTER TABLE research_sources ADD COLUMN fetch_kind VARCHAR(8) NOT NULL DEFAULT 'web' "
+                        "CONSTRAINT ck_research_fetch_kind CHECK (fetch_kind IN ('web','feed'))"
+                    )
+                )
+            await conn.execute(text("UPDATE yuxi_schema_migrations SET version=4, applied_at=now() WHERE domain='knowledge'"))
+            return {"version": 4, "created": sorted(names) if version == 2 else ["research_sources.fetch_kind"]}
 
 
 async def main() -> None:

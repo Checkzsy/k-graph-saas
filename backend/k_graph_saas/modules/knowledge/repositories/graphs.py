@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy import and_, case, delete, exists, func, literal, or_, select, tuple_, union_all, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import aliased
 
 from k_graph_saas.infrastructure.postgres.manager import pg_manager
 from k_graph_saas.modules.knowledge.file_status import FileStatus
@@ -192,10 +193,21 @@ class KnowledgeGraphRepository:
         """用一次查询核对整条路径的关系、方向、精确来源和可见代次。"""
         query, identifier = self._evidence_query(kb_id, file_id, "triple")
         triple = KnowledgeGraphTriple
+        source, target = aliased(KnowledgeGraphEntity), aliased(KnowledgeGraphEntity)
         query = (
             query.join(triple, and_(triple.triple_id == identifier, triple.kb_id == KnowledgeChunk.kb_id))
             .where(tuple_(identifier, KnowledgeChunk.chunk_id).in_(pairs))
-            .add_columns(triple.triple_id, triple.source_entity_id, triple.target_entity_id, triple.content.label("fact"))
+            .join(source, and_(source.kb_id == triple.kb_id, source.entity_id == triple.source_entity_id))
+            .join(target, and_(target.kb_id == triple.kb_id, target.entity_id == triple.target_entity_id))
+            .add_columns(
+                triple.triple_id,
+                triple.source_entity_id,
+                triple.target_entity_id,
+                triple.content.label("fact"),
+                source.normalized_name.label("source_name"),
+                target.normalized_name.label("target_name"),
+                triple.relation_type.label("relation"),
+            )
         )
         async with pg_manager.get_async_session_context() as session:
             rows = (await session.execute(query)).mappings()

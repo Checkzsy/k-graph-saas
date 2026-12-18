@@ -138,6 +138,24 @@ async def download_graph_path(
     )
 
 
+@graph.post("/story-report", response_class=PlainTextResponse)
+async def download_graph_story(
+    path: graph_evidence.GraphPath,
+    kb_id: str = Query(..., min_length=1, max_length=80),
+    current_user: User = Depends(_graph_reader),
+):
+    """导出自包含、离线可交互的 Archify 风格路径证据故事 HTML 报告。"""
+    return PlainTextResponse(
+        await graph_evidence.story_report(kb_id, path),
+        media_type="text/html; charset=utf-8",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="graph-story.html"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @graph.get("/insights")
 async def get_graph_insights(
     response: Response,

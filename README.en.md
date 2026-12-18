@@ -49,7 +49,7 @@ k-graph-saas is built for teams that need control over their data, models, and p
 
 ## Quick Start
 
-> Upgrading an existing instance? This branch requires business v2 and knowledge v3. Back up first and follow the [explicit migration steps](docs/advanced/deployment.md#专题研究表升级). Startup does not upgrade existing databases.
+> Upgrading an existing instance? This branch requires business v2 and knowledge v4. Back up first and follow the [explicit migration steps](docs/advanced/deployment.md#专题研究表升级). Startup does not upgrade existing databases.
 
 k-graph-saas starts with Docker Compose and the Container sandbox by default. Each agent run uses a temporary container while workspace files persist. No separate KVM node is required.
 
@@ -240,12 +240,22 @@ Use **Knowledge bases → Web research** to turn a question into a new topic lib
 - **Shared memory and cited team reports**: Curate shared research notes and run three independent research roles plus an editor to export version-cited Markdown or printable HTML reports.
 - **3D graph and intelligence dashboard**: **Knowledge graph → 3D** supports rotation, zoom, and entity selection; **Research → Intelligence dashboard** highlights recent changes and compares saved graph snapshots over time. Graph extraction is started separately; see the [research guide](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏).
 
+**Four cross-library views.** Use Explore to select up to four readable libraries without merging same-name entities. Research opens topics and their sources; Intelligence links a change to its revision and cited reports; Memories filters shared notes by text, library and category. In a single 2D graph you can expand a type group, compare saved dates, or export a verified path as an offline HTML story and print all steps to PDF. RSS/Atom and GitHub Releases use an explicitly selected feed reader; existing web subscriptions keep their original reader.
+
 ![k-graph-saas · Live intelligence dashboard](docs/public/showcase/research-screen.png)
 
 <details>
 <summary><strong>Topic creation, history, reports and 3D exploration</strong></summary>
 
 This fictional cold-chain example uses local search, embedding and chat replays. Configure providers before using these features.
+
+![Explore two libraries](docs/public/showcase/hub-explore.png)
+
+![Filter shared memories](docs/public/showcase/hub-memories.png)
+
+![Compare saved 2D graph snapshots](docs/public/showcase/hub-history.png)
+
+![Offline three-hop evidence story](docs/public/showcase/hub-story.png)
 
 ![k-graph-saas · Create a topic from a question](docs/public/showcase/research-create.png)
 

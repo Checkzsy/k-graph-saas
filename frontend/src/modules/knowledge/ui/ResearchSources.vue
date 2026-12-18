@@ -21,17 +21,28 @@
               <select v-model.number="form.count" aria-label="最多来源数">
                 <option v-for="n in [3, 6, 10, 12]" :key="n" :value="n">最多 {{ n }} 条</option>
               </select>
-              <input v-model="form.sites" aria-label="限定站点" placeholder="可选域名，用逗号分隔" maxlength="512" />
+              <select v-model="platform" aria-label="检索平台" @change="form.sites = platform">
+                <option value="">全部平台 / 自定义</option>
+                <option value="x.com,twitter.com">X</option><option value="reddit.com">Reddit</option>
+                <option value="youtube.com,youtu.be">YouTube</option><option value="github.com">GitHub</option>
+              </select>
+              <input v-model="form.sites" @input="platform = ''" aria-label="限定站点" placeholder="可选域名，用逗号分隔" maxlength="512" />
             </div>
-            <small>调用已配置的搜索服务，使用可用的正文或标明来源的摘要。生成的资料会自动提交向量入库。</small>
+            <small>通过现有搜索供应商按域名检索公开网页，不读取平台私有内容。生成的资料会自动提交向量入库。</small>
           </form>
           <form v-else @submit.prevent="subscribe">
+            <div class="rs-options">
+              <select v-model="feedType" aria-label="订阅类型">
+                <option value="web">网页</option><option value="feed">RSS / Atom</option><option value="release">GitHub Releases</option>
+              </select>
+              <small v-if="feedType !== 'web'">使用原始订阅，域名须在实例的 URL 白名单内。</small>
+            </div>
             <div class="rs-entry">
-              <input v-model.trim="url" type="url" required maxlength="2048" aria-label="网页地址" placeholder="https://example.org/news" />
+              <input v-model.trim="url" type="url" required maxlength="2048" aria-label="网页地址"  :placeholder="feedType === 'release' ? 'https://github.com/组织/仓库' : feedType === 'feed' ? 'https://example.org/feed.xml' : 'https://example.org/news'" />
               <select v-model.number="hours" aria-label="检查频率"><option v-for="o in intervals" :key="o.value" :value="o.value">{{ o.label }}</option></select>
               <button class="rs-primary" :disabled="busy || !url"><Plus :size="15" />添加来源</button>
             </div>
-            <small>添加时检查一次。选择周期后会通过网页供应商定期读取，可能产生费用。资料和历史对有权限的团队成员可见。</small>
+            <small>添加时检查一次。选定周期后将自动检查，外部服务可能产生费用。资料和历史对有权限的团队成员可见。</small>
           </form>
         </section>
         <section class="rs-card">
@@ -44,7 +55,7 @@
               <a :href="s.url" rel="noreferrer noopener" target="_blank" :title="s.url">{{ s.title }} <ExternalLink :size="13" /></a>
               <span :class="['rs-badge', { bad: s.last_error || s.file_status === 'error_indexing' }]">{{ statusText(s.file_status) }}</span>
             </div>
-            <small>{{ host(s.url) }} · {{ s.revision ? 'v' + s.revision : '待采集' }} · 最近核对 {{ localTime(s.checked_at) }}</small>
+            <small><span class="rs-badge">{{ SOURCE_CHANNELS[s.channel]?.label }}</span> {{ host(s.url) }} · {{ s.revision ? 'v' + s.revision : '待采集' }} · 最近核对 {{ localTime(s.checked_at) }}</small>
             <p v-if="s.last_error" class="rs-warning">{{ s.last_error }}</p>
             <div class="rs-options">
               <select v-if="state.can_manage" :value="s.interval_hours" :disabled="busy" :aria-label="s.title + ' 检查频率'" @change="schedule($event, s)">
@@ -77,13 +88,15 @@
 import { reactive, ref } from 'vue'
 import { Activity, ArrowUpRight, ExternalLink, Plus, Search, Telescope } from '@lucide/vue'
 import { message } from 'ant-design-vue'
-import { activeRuns, intervals, localTime, researchQuery, statusText } from '../model/research'
+import { activeRuns, intervals, localTime, researchQuery, statusText, SOURCE_CHANNELS, subscriptionUrl } from '../model/research'
 
 defineProps({ state: { type: Object, required: true }, busy: Boolean })
 const emit = defineEmits(['submit', 'history'])
 const webpage = ref(false)
 const url = ref('')
 const hours = ref(0)
+const platform = ref('')
+const feedType = ref('web')
 const form = reactive({ query: '', count: 6, sites: '', timeRange: '' })
 const kinds = { team: '团队研读', check: '网页检查', search: '全网搜索' }
 const host = value => new URL(value).hostname
@@ -93,7 +106,10 @@ function search() {
   } catch (err) { message.error(err.message) }
 }
 function subscribe() {
-  emit('submit', 'subscribe', [{ url: url.value, interval_hours: hours.value }], () => { url.value = '' })
+  try {
+    const endpoint = subscriptionUrl(url.value, feedType.value)
+    emit('submit', 'subscribe', [{ url: endpoint, fetch_kind: feedType.value === 'web' ? 'web' : 'feed', interval_hours: hours.value }], () => { url.value = '' })
+  } catch (error) { message.error(error.message) }
 }
 function schedule(event, source) {
   const value = Number(event.target.value)

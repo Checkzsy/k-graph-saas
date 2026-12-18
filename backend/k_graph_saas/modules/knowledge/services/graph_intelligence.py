@@ -739,13 +739,24 @@ async def dual_retrieve(kb_id: str, request: DualRetrieveRequest) -> dict[str, A
     return compute_dual_retrieve(graph, request)
 
 
-async def get_evolution(kb_id: str, uid: str, *, baseline_frame_id: int | None = None) -> dict[str, Any]:
-    """校验研究读权限后，对比实时图谱与历史帧并识别时序事实冲突。"""
+async def get_evolution(
+    kb_id: str, uid: str, *, baseline_frame_id: int | None = None, target_frame_id: int | None = None, include_graph: bool = False
+) -> dict[str, Any]:
+    """目标与基线都在本库查找；时序视图可选取同次比较的图数据，避免重复取实时图。"""
     async with pg_manager.get_async_session_context() as session:
         await research_repo.access(session, kb_id, uid)
-        current_graph = await frames_repo.projection(session, kb_id)
-        frames = await frames_repo.list_recent(session, kb_id, limit=20)
+        target = await frames_repo.get(session, kb_id, target_frame_id) if target_frame_id else None
+        graph = target["graph"] if target else await frames_repo.projection(session, kb_id)
+        frames = await frames_repo.list_recent(session, kb_id, limit=20, through=target_frame_id)
         if baseline_frame_id is not None and not any(fr["id"] == baseline_frame_id for fr in frames):
             explicit = await frames_repo.get(session, kb_id, baseline_frame_id)
             frames = [explicit, *frames]
-    return compute_temporal_evolution(current_graph, frames, baseline_frame_id=baseline_frame_id)
+    if target is not None and baseline_frame_id is None:
+        frames = [fr for fr in frames if fr["id"] < target_frame_id]
+    result = compute_temporal_evolution(graph, frames, baseline_frame_id=baseline_frame_id)
+    if include_graph:
+        base_id = (result["baseline_frame"] or {}).get("id")
+        result["baseline_graph"] = next((fr["graph"] for fr in frames if fr["id"] == base_id), None)
+        result["target_graph"] = graph
+        result["target_frame_id"] = target_frame_id
+    return result

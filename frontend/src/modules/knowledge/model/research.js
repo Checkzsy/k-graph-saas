@@ -88,3 +88,50 @@ export function frameDiff(previous, current) {
   }
   return { nodes: compare('nodes'), edges: compare('edges') }
 }
+
+export const MEMORY_CATEGORIES = [
+  { key: 'general', prefix: '', label: '通用记忆', color: 'default' },
+  { key: 'confirmed_fact', prefix: '[已确认事实]', label: '已确认事实', color: 'green' },
+  { key: 'rejected_inference', prefix: '[被否定推断]', label: '被否定推断', color: 'red' },
+  { key: 'open_question', prefix: '[待验证问题]', label: '待验证问题', color: 'orange' },
+  { key: 'expired', prefix: '[已过期]', label: '已过期', color: 'default' }
+]
+
+export function parseMemoryText(text) {
+  const cleaned = String(text || '').trim()
+  for (const item of MEMORY_CATEGORIES) {
+    if (item.prefix && cleaned.startsWith(item.prefix)) {
+      return { category: item.key, label: item.label, color: item.color, body: cleaned.slice(item.prefix.length).trim() }
+    }
+  }
+  return { category: 'general', label: '通用记忆', color: 'default', body: cleaned }
+}
+
+export function formatMemoryText(category, body) {
+  const cleaned = String(body || '').trim()
+  const matched = MEMORY_CATEGORIES.find(item => item.key === category)
+  if (!matched?.prefix || !cleaned) return cleaned
+  return `${matched.prefix} ${cleaned}`
+}
+
+export const SOURCE_CHANNELS = {
+  official_release: { label: '公告与发布', color: 'blue' },
+  news_fact: { label: '新闻报道', color: 'cyan' },
+  unverified: { label: '待核实', color: 'default' },
+  community_opinion: { label: '社区观点', color: 'purple' }
+}
+
+/** GitHub 项目网址转公开发布订阅，后端仍独立校验白名单、重定向和响应格式。 */
+export function subscriptionUrl(value, kind) {
+  const url = new URL(value.trim())
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw Error('请填写公开的 HTTP(S) 地址。')
+  if (kind === 'release') {
+    const match = url.pathname.match(/^\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)(?:\/releases(?:\.atom)?)?\/?$/)
+    if (url.hostname !== 'github.com' || !match || url.port || url.search) throw Error('请填写 https://github.com/组织/仓库')
+    return 'https://github.com/' + match[1] + '/' + match[2].replace(/\.git$/, '') + '/releases.atom'
+  }
+  return url.href
+}
+
+/** 快照类型由服务端实际读取方式决定，不能把订阅摘要标作网页全文。 */
+export const sourceKindLabel = kind => ({ feed: '订阅条目', page: '网页正文', snippet: '搜索摘要' })[kind] || '资料'

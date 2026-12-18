@@ -11,6 +11,7 @@ from k_graph_saas.modules.extensions.web.services import available_web_tools
 from k_graph_saas.modules.knowledge.base import KBNameConflictError
 from k_graph_saas.modules.knowledge.repositories import research as repo
 from k_graph_saas.modules.knowledge.research_models import ResearchSource
+from k_graph_saas.modules.knowledge.research_types import classify_source_channel, parse_memory_category
 from k_graph_saas.modules.knowledge.services import research_inputs as inputs
 from k_graph_saas.modules.knowledge.services.research_reports import export_report
 from k_graph_saas.shared.datetime import utc_now
@@ -56,7 +57,7 @@ async def submit_search(kb_id: str, uid: str, request: inputs.Search, *, checked
 
 async def subscribe(kb_id: str, uid: str, request: inputs.Subscription) -> dict:
     """首次添加页面就检查；同一页面通过编辑原订阅改变频率。"""
-    await require_tool("web_fetch")
+    await require_fetch(request.url, request.fetch_kind)
     key = inputs.digest(request.url)
     async with pg_manager.get_async_session_context() as session:
         await repo.access(session, kb_id, uid, manage=True, lock=True)
@@ -68,6 +69,7 @@ async def subscribe(kb_id: str, uid: str, request: inputs.Subscription) -> dict:
             title=request.url[:400],
             url=request.url,
             url_hash=key,
+            fetch_kind=request.fetch_kind,
             owner=uid,
             interval_hours=request.interval_hours,
             next_check_at=next_check(request.interval_hours),
@@ -82,7 +84,7 @@ async def subscribe(kb_id: str, uid: str, request: inputs.Subscription) -> dict:
 async def schedule(kb_id: str, uid: str, source_id: str, request: inputs.Schedule) -> dict:
     """停订不依赖供应商可用。重设后旧任务不能发布结果。"""
     if request.interval_hours:
-        await require_tool("web_fetch")
+        await check_source_fetch(kb_id, uid, source_id)
     async with pg_manager.get_async_session_context() as session:
         await repo.access(session, kb_id, uid, manage=True, lock=True)
         source = await repo.get_source(session, kb_id, source_id, lock=True)
@@ -95,7 +97,7 @@ async def schedule(kb_id: str, uid: str, source_id: str, request: inputs.Schedul
 
 async def refresh(kb_id: str, uid: str, source_id: str) -> dict:
     """手动检查与定时检查共用幂等身份。"""
-    await require_tool("web_fetch")
+    await check_source_fetch(kb_id, uid, source_id)
     async with pg_manager.get_async_session_context() as session:
         await repo.access(session, kb_id, uid, manage=True, lock=True)
         source = await repo.get_source(session, kb_id, source_id, lock=True)
@@ -128,6 +130,8 @@ async def submit_team(kb_id: str, uid: str, request: inputs.Team) -> dict:
         source_ids = [s.id for s in request.sources]
         note_ids = [n.id for n in request.notes]
         packet = await repo.team_context(session, kb_id, source_ids, note_ids)
+        if any(parse_memory_category(n["text"])[0] == "expired" for n in packet["notes"]):
+            raise StateConflictError("请取消勾选已过期的记忆")
         for requested, actual in ((request.sources, packet["sources"]), (request.notes, packet["notes"])):
             if [item.version for item in requested] != [item["version"] for item in actual]:
                 raise StateConflictError("来源或记忆已变化，请重新勾选后再生成")
@@ -152,7 +156,10 @@ async def workspace(kb_id: str, uid: str) -> dict:
     """研究摘要只供当前角色；不包含供应商凭据。"""
     async with pg_manager.get_async_session_context() as session:
         kb, can_manage = await repo.access(session, kb_id, uid)
-        return await repo.state(session, kb, uid, can_manage)
+        state = await repo.state(session, kb, uid, can_manage)
+    for source in state["sources"]:
+        source["channel"] = classify_source_channel(source["url"])
+    return state
 
 
 async def history(kb_id: str, uid: str, source_id: str | None, before: int | None) -> dict:
@@ -233,11 +240,24 @@ async def validate_search(request: inputs.Search) -> None:
         raise InvalidInputError("请先在设置 → 网络搜索中配置对应供应商", code="research_web_unavailable")
     web_providers.search_payload(
         provider,
-        SearchInput(
-            query=request.query,
-            count=request.count,
-            time_range=request.time_range,
-            sites=request.sites,
-            include_raw_content=True,
-        ),
+        SearchInput(query=request.query, count=request.count, time_range=request.time_range, sites=request.sites, include_raw_content=True),
     )
+
+
+async def check_source_fetch(kb_id: str, uid: str, source_id: str):
+    """按真实来源选择读取能力，普通网页与原始订阅不共用内容类型。"""
+    async with pg_manager.get_async_session_context() as session:
+        await repo.access(session, kb_id, uid, manage=True)
+        source = await repo.get_source(session, kb_id, source_id)
+    await require_fetch(source.url, source.fetch_kind)
+
+
+async def require_fetch(url: str, fetch_kind: str):
+    """显式订阅使用既有域名白名单；不以网页摘要冒充原始订阅。"""
+    from k_graph_saas.modules.knowledge.utils.url_validator import validate_url
+
+    if fetch_kind == "feed":
+        if not validate_url(url)[0]:
+            raise InvalidInputError("请先由管理员将订阅域名加入 YUXI_URL_WHITELIST", code="feed_host_unavailable")
+        return
+    await require_tool("web_fetch")

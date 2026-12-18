@@ -55,7 +55,7 @@ k-graph-saas 把文档块送进 LLM 做实体与关系抽取，写入 Neo4j 形�
 
 ## 快速启动
 
-> 已有实例升级：当前主分支需要 business v2 / knowledge v3。使用旧知识库时，先备份，再按[维护窗口升级步骤](docs/advanced/deployment.md#专题研究表升级)检查并迁移。启动不会自动修改旧库。
+> 已有实例升级：当前主分支需要 business v2 / knowledge v4。使用旧知识库时，先备份，再按[维护窗口升级步骤](docs/advanced/deployment.md#专题研究表升级)检查并迁移。启动不会自动修改旧库。
 
 k-graph-saas 默认使用 Docker Compose 和 Container 沙盒启动。每段智能体执行使用独立临时容器，工作目录文件持久保留，无需额外准备 KVM 节点。
 
@@ -244,12 +244,22 @@ curl --fail http://localhost:5050/api/system/ready
 - **团队研究记忆与引用报告**：沉淀共享记忆后，由三名研究员独立研读并交主编汇总为带版本编号引用的 Markdown 或可打印 HTML 报告。
 - **3D 图谱与情报大屏**：**知识图谱 → 3D** 支持 360° 旋转、缩放与实体定位；**专题研究 → 情报大屏** 实时展示近期变化，支持保存图谱历史帧快照并回放对比增删差异。图谱抽取需单独启动，详见[使用步骤与模型输入](docs/advanced/knowledge-base-graph.md#全网研究与情报大屏)。
 
+**四个跨库入口。** 在「探索图谱」选择最多四个可读库，同名实体不自动合并；「深度研究」打开专题；「情报中心」从变化跳到版本和引用报告；「记忆中心」按库、文字及类别检索。在单库 2D 图可展开分组、对照两个快照，或把核验过的路径导出为离线交互报告并打印 PDF。订阅可明确选择 RSS / Atom 或 GitHub Releases，旧网页来源不改变读取方式。
+
 ![k-graph-saas · 大屏与实时变化](docs/public/showcase/research-screen.png)
 
 <details>
 <summary><strong>展开专题建库、时间轴、研究报告与 3D 图谱</strong></summary>
 
 以下为虚构的冷链追溯示例；搜索、嵌入和对话模型采用本地回放，实际使用需要配置相应的供应商。
+
+![并排探索两个知识库](docs/public/showcase/hub-explore.png)
+
+![按类别筛选长期记忆](docs/public/showcase/hub-memories.png)
+
+![对照 2D 历史图谱快照](docs/public/showcase/hub-history.png)
+
+![三跳路径的离线证据故事](docs/public/showcase/hub-story.png)
 
 ![k-graph-saas · 从问题新建专题](docs/public/showcase/research-create.png)
 

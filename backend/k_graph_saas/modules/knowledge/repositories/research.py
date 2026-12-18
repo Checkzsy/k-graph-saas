@@ -24,6 +24,15 @@ from k_graph_saas.shared.datetime import utc_now
 from k_graph_saas.shared.errors import PermissionDeniedError, ResourceNotFoundError, StateConflictError
 
 
+async def research_user(session, uid: str, *, lock: bool = False) -> User:
+    """在研究查询所在事务检查当前用户和锁定状态。"""
+    query = select(User).where(User.uid == uid, User.is_deleted == 0)
+    user = await session.scalar(query.with_for_update(read=True) if lock else query)
+    if not user or not user.department_id or user.role not in {"admin", "superadmin"} or user.is_login_locked():
+        raise PermissionDeniedError("当前账号没有研究权限")
+    return user
+
+
 async def access(session, kb_id: str, uid: str, *, manage: bool = False, lock: bool = False) -> tuple[KnowledgeBase, bool]:
     """每次执行从 PG 重查用户和共享范围。写入使用与文件操作一致的目录锁。"""
     if lock:
@@ -32,10 +41,7 @@ async def access(session, kb_id: str, uid: str, *, manage: bool = False, lock: b
         kb = await session.scalar(select(KnowledgeBase).where(KnowledgeBase.kb_id == kb_id, KnowledgeBase.deleted_at.is_(None)))
     if not kb or kb.kb_type != "milvus":
         raise ResourceNotFoundError("未找到本地专题知识库")
-    query = select(User).where(User.uid == uid, User.is_deleted == 0)
-    user = await session.scalar(query.with_for_update(read=True) if lock else query)
-    if not user or not user.department_id or user.role not in {"admin", "superadmin"} or user.is_login_locked():
-        raise PermissionDeniedError("当前账号没有研究权限")
+    user = await research_user(session, uid, lock=lock)
     permission = resolve_knowledge_base_permission(user, kb)
     can_manage = permission == ResourcePermission.MANAGE
     if permission == ResourcePermission.NONE or (manage and not can_manage):

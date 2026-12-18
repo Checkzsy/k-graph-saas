@@ -8,6 +8,20 @@ const options = signal => ({ signal, cache: 'no-store' })
 /** 研究结果不在客户端跨知识库缓存。写操作只在页面明确触发。 */
 export const researchApi = {
   alerts: signal => apiGet(base + '/alerts', options(signal)),
+  hubOverview: signal => apiGet(base + '/hub/overview', options(signal)),
+  hubGraph: (ids, signal) => {
+    const query = new URLSearchParams()
+    ids.forEach(id => query.append('kb_ids', id))
+    return apiGet(base + '/hub/graph?' + query, options(signal))
+  },
+  compareFrames: (kb, baseline, target, signal) => apiGet(url(kb) + '/evolution?' + buildQuery({
+    baseline_frame_id: baseline, target_frame_id: target, include_graph: true
+  }), options(signal)),
+  hubMemories: (params, signal) => {
+    const query = buildQuery(params || {})
+    return apiGet(base + '/hub/memories' + (query ? '?' + query : ''), options(signal))
+  },
+  impact: (kb, revisionId, signal) => apiGet(url(kb) + '/impact/' + segment(revisionId), options(signal)),
   create: (data, signal) => apiPost(base + '/topics', data, options(signal)),
   state: (kb, signal) => apiGet(url(kb), options(signal)),
   search: (kb, data, signal) => apiPost(url(kb) + '/search', data, options(signal)),
@@ -29,6 +43,7 @@ export const researchApi = {
     return response.blob()
   },
   capture: (kb, title, signal) => apiPost(url(kb) + '/frames', { title }, options(signal)),
+  earlierFrames: (kb, before, signal) => apiGet(url(kb) + '/frames/earlier?' + buildQuery({ before }), options(signal)),
   frame: (kb, id, signal) => apiGet(url(kb) + '/frames' + (id ? '/' + segment(id) : ''), options(signal)),
   evolution: (kb, baselineFrameId, signal) =>
     apiGet(

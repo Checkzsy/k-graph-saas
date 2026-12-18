@@ -69,6 +69,7 @@ class Schedule(ResearchInput):
 class Subscription(Schedule):
     """新增来源时检查一次，用户另选频率才继续监测。"""
 
+    fetch_kind: Literal["web", "feed"] = "web"
     url: str = Field(max_length=2048)
 
     @field_validator("url")
@@ -115,7 +116,7 @@ class Snapshot(ResearchInput):
 
 
 def public_url(value: str) -> str:
-    """不保存登录链接、签名查询或本地地址。只交给已有网页供应商，不由应用直连。"""
+    """不保存登录链接、签名查询或本地地址。普通网页交给供应商；原始订阅另需通过域名白名单。"""
     url = urlsplit(FetchInput.validate_url(value.strip()))
     host = url.hostname.encode("idna").decode("ascii").rstrip(".").lower()
     if not host or len(value) > 2048 or "\\" in value or url.port not in (None, 80, 443):

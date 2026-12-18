@@ -16,6 +16,7 @@ from k_graph_saas.modules.extensions.web.schemas import FetchInput, SearchInput,
 from k_graph_saas.modules.knowledge.names import normalize_name
 from k_graph_saas.modules.knowledge.repositories import research as repo
 from k_graph_saas.modules.knowledge.repositories.research_publish import publish
+from k_graph_saas.modules.knowledge.services.research_feeds import read_feed
 from k_graph_saas.modules.knowledge.services.research_inputs import digest, public_url
 from k_graph_saas.modules.knowledge.services.research_reports import write_report
 from k_graph_saas.shared.datetime import utc_now
@@ -133,6 +134,9 @@ async def fetch_subscription(run):
         if repo.check_options(source) != run.options:
             raise StateConflictError("订阅已变化")
     url = public_url(source.url)
+    if source.fetch_kind == "feed":
+        title, body = await read_feed(url)
+        return page_from(url, title or source.title, body, "feed", "feed")
     result = await web.fetch_web(FetchInput(url=url))
     return page_from(url, result.get("title") or source.title, result["content"], "page", result["provider"])
 
@@ -183,12 +187,12 @@ async def search_page(result, url, provider, fetch):
 
 
 def page_from(url, title, content, kind, provider):
-    """保留段落与语义空格，拒绝空白正文或超大快照。"""
-    text = content.replace("\x00", "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    """保留段落与语义空格，拒绝空白或超大快照。"""
+    text = (content or "").replace("\x00", "").replace("\r\n", "\n").replace("\r", "\n").strip()
     if not text or len(text) > 160000:
         raise UpstreamError("资料为空或超过 16 万字符")
-    title = " ".join((title or "").replace("\x00", "").split())[:400] or urlsplit(url).hostname
-    return Page(url, title, text, kind, provider)
+    clean_title = " ".join((title or "").replace("\x00", "").split())[:400] or urlsplit(url).hostname
+    return Page(url, clean_title, text, kind, provider)
 
 
 def summarize(results, failed):
@@ -255,7 +259,7 @@ async def store_document(kb_id, page):
     file_id = "file_" + uuid4().hex
     title = "".join("-" if c in "/\\" or unicodedata.category(c) == "Cc" else c for c in page.title[:95])
     name = normalize_name(f"{title} · {page.url_hash[:8]}.md".strip())
-    category = "网页正文" if page.kind == "page" else "搜索摘要"
+    category = {"page": "网页正文", "snippet": "搜索摘要", "feed": "订阅条目"}[page.kind]
     header = f"# {escape_text(page.title)}\n\n{category} · {utc_now().date().isoformat()}"
     content = f"{header}\n\n来源：{escape_text(page.url)}\n\n{escape_text(page.body)}\n"
     data = content.encode()

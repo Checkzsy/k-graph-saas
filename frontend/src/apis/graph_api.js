@@ -21,6 +21,13 @@ export const graphApi = {
     return response.blob()
   },
 
+  /** 导出独立离线可交互的图谱路径故事 HTML 报告（含分步图解、证据卡片与打印 PDF 样式）。 */
+  async downloadStory(kbId, steps, fileId, signal) {
+    const query = new URLSearchParams({ kb_id: kbId })
+    const response = await apiPost('/api/graph/story-report?' + query, { steps, file_id: fileId || null }, { signal }, true, 'blob')
+    return response.blob()
+  },
+
   getInsights(kbId, signal) {
     const query = new URLSearchParams({ kb_id: kbId })
     return apiGet('/api/graph/insights?' + query, { signal, cache: 'no-store' })

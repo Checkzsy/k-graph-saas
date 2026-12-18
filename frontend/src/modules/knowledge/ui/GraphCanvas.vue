@@ -122,8 +122,7 @@ let resizeObserver = null
 let renderTimeout = null
 let retryCount = 0
 let resizeTimer = null
-let layoutTimeout = null
-let highlightTimeout = null
+let rendering = null
 let isMounted = false
 const MAX_RETRIES = 5
 
@@ -328,12 +327,12 @@ function initGraph() {
     container: container.value,
     width,
     height,
-    autoFit: props.autoFit,
+    autoFit: props.autoFit ? { type: 'view', options: { when: 'overflow' }, animation: false } : undefined,
     // 让顶部工具与底部缩放控件留在可点击节点之外。
     padding: [58, 20, 60, 20],
     animation: motion.value === 'reduce' ? false : { duration: 280 },
     autoResize: props.autoResize,
-    layout: { ...defaultLayout, ...props.layoutOptions },
+    layout: props.layoutOptions.type === 'circular' ? props.layoutOptions : { ...defaultLayout, ...props.layoutOptions },
     node: {
       type: 'circle',
       style: {
@@ -346,13 +345,14 @@ function initGraph() {
         labelWordWrap: true, // enable label ellipsis
         labelMaxWidth: '430%',
         size: (d) => {
+          if (d.data.original?.cluster) return Math.min(40 + 4 * Math.sqrt(d.data.original.size), 72)
           if (!props.sizeByDegree) return 24
           const deg = d.data.degree || 0
           return Math.min(15 + deg * 5, 50)
         },
-        fill: (d) => d.data.color,
+        fill: (d) => d.data.original?.change === 'added' ? '#14ae83' : d.data.original?.change === 'removed' ? '#cb8596' : d.data.color,
         opacity: 0.9,
-        stroke: getCSSVariable('--color-bg-container'),
+        stroke: d => d.data.original?.cluster ? getCSSVariable('--main-200') : getCSSVariable('--color-bg-container'),
         lineWidth: 1.5,
         shadowColor: getCSSVariable('--gray-400'),
         shadowBlur: 3,
@@ -376,16 +376,18 @@ function initGraph() {
         labelFontSize: 11,
         labelBackground: true,
         labelBackgroundFill: getCSSVariable('--gray-0'),
-        stroke: (d) => d.data.color,
+        stroke: (d) => ({ added: '#0bac88', removed: '#dc6875', changed: '#8a4dff' })[d.data.original?.change] || d.data.color,
+        lineDash: (d) => d.data.original?.change === 'removed' ? [7, 5] : [],
+        curveOffset: (d) => d.data.original?.change === 'removed' ? -32 : 24,
         opacity: 0.77,
-        lineWidth: 1.15,
+        lineWidth: (d) => d.data.original?.change ? 3 : d.data.original?.count ? Math.min(1.5 + Math.log2(d.data.original.count), 5) : 1.15,
         endArrow: true,
         ...(props.edgeStyleOptions.style || {})
       },
       state: {
         pathDim: { opacity: 0.1, labelOpacity: 0.12 },
         pathEdge: { stroke: getCSSVariable('--main-500'), opacity: 1, lineWidth: 2.6 },
-        pathCurrent: { stroke: getCSSVariable('--main-700'), opacity: 1, lineWidth: 4, labelFontSize: 13 }
+        pathCurrent: { stroke: getCSSVariable('--main-700'), opacity: 1, lineWidth: 4, labelFontSize: 13, shadowBlur: 9, shadowColor: getCSSVariable('--main-400') }
       },
       palette: props.edgeStyleOptions.palette
     },
@@ -419,7 +421,16 @@ function initGraph() {
   }
   instance.on(GraphEvent.AFTER_RENDER, () => {
     syncZoom()
-    if (instance === graphInstance && props.trace) paintPath(props.trace)
+    if (instance !== graphInstance || !isMounted) return
+    if (props.trace) paintPath(props.trace)
+    if (motion.value !== 'reduce') {
+      for (const { id, data } of instance.getData().nodes) {
+        if (data.original?.change === 'added' || data.original?.cluster || data.original?.expanded) {
+          instance.context.element?.getElement(id)?.getShape('key')?.animate(
+            [{ opacity: 0.1 }, { opacity: 1 }], { duration: 520 })
+        }
+      }
+    }
   })
   instance.on(GraphEvent.AFTER_TRANSFORM, syncZoom)
 
@@ -449,41 +460,32 @@ function initGraph() {
   emit('ready', graphInstance)
 }
 
-function setGraphData() {
-  if (!graphInstance || !isMounted) initGraph()
-  if (!graphInstance || !isMounted) return
-  const data = formatData()
-
-  console.log('开始设置图谱数据:', {
-    nodes: data.nodes.length,
-    edges: data.edges.length
-  })
-
-  graphInstance.setData(data)
-  graphInstance.render()
-
-  // 手动触发布局重新计算，确保节点分布
-  clearTimeout(layoutTimeout)
-  layoutTimeout = setTimeout(() => {
-    if (!isMounted || !graphInstance) return
-    try {
-      if (graphInstance && graphInstance.layout) {
-        graphInstance.layout()
-        console.log('触发布局重新计算')
-      }
-    } catch (error) {
-      console.warn('布局重新计算失败:', error)
-    }
-
-    // 等待力导向布局稳定后再应用高亮
-    clearTimeout(highlightTimeout)
-    highlightTimeout = setTimeout(() => {
-      if (!isMounted || !graphInstance) return
-      applyHighlightKeywords()
-      emit('data-rendered')
-      console.log('图谱渲染完成，布局已稳定')
-    }, 1500)
-  }, 10) // 等待 10ms 确保布局完成
+// 每个实例只运行一次布局；展开分组时若有新数据，当前渲染完成后只绘制最新版本。
+async function setGraphData() {
+  if (!isMounted) return
+  if (!graphInstance) initGraph()
+  const instance = graphInstance
+  if (!instance) return
+  if (rendering?.instance === instance) {
+    rendering.pending = true
+    return
+  }
+  const job = { instance, pending: false }
+  rendering = job
+  try {
+    do {
+      job.pending = false
+      instance.setData(formatData())
+      await instance.render()
+      if (instance !== graphInstance || !isMounted) return
+    } while (job.pending)
+    applyHighlightKeywords()
+    emit('data-rendered')
+  } catch (error) {
+    if (instance === graphInstance && isMounted) console.error('图谱渲染失败:', error)
+  } finally {
+    if (rendering === job) rendering = null
+  }
 }
 
 // 关键词高亮功能
@@ -533,6 +535,7 @@ function renderGraph() {
 }
 
 function refreshGraph() {
+  stopFlow()
   if (!isMounted) return
   zoomPercent.value = null
   if (graphInstance) {
@@ -573,7 +576,15 @@ function getInstance() {
 }
 
 /** 高亮整条路径及当前一步；退出时恢复图形，不修改业务数据和节点布局。 */
+let flow, paintVersion = 0
+function stopFlow() {
+  paintVersion++
+  flow?.cancel()
+  flow = null
+}
 function paintPath(trace) {
+  stopFlow()
+  const version = paintVersion
   const instance = graphInstance
   if (!instance?.rendered || !isMounted) return
   const { nodes, edges } = instance.getData()
@@ -592,12 +603,26 @@ function paintPath(trace) {
     else if (relations.has(id)) states[id] = ['pathEdge']
     else states[id] = step ? ['pathDim'] : []
   }
-  instance.setElementState(states, false).catch(() => {
+  instance.setElementState(states, false).then(() => {
+    if (version !== paintVersion || !step || motion.value === 'reduce' || document.hidden ||
+      !isMounted || graphInstance !== instance) return
+    const shape = instance.context.element?.getElement(String(step.edge.id))?.getShape('key')
+    if (!shape) return
+    flow = shape.animate([
+      { lineDash: [14, 5], lineDashOffset: 0 },
+      { lineDash: [14, 5], lineDashOffset: step.reverse ? 38 : -38 }
+    ], { duration: 1100, iterations: Infinity })
+  }).catch(() => {
     if (isMounted && graphInstance === instance) console.warn('路径高亮暂不可用')
   })
 }
 
 watch(() => props.trace, paintPath)
+function updateFlow() {
+  if (document.hidden || motion.value === 'reduce') stopFlow()
+  else if (props.trace) paintPath(props.trace)
+}
+watch(motion, updateFlow)
 
 async function focusNode(id) {
   if (!graphInstance || !props.enableFocusNeighbor) return
@@ -675,6 +700,7 @@ watch(
 
 onMounted(() => {
   isMounted = true
+  document.addEventListener('visibilitychange', updateFlow)
   document.addEventListener('click', handleStatsOutsideClick)
   // ResizeObserver 监听容器尺寸，自动重渲染
   if (window.ResizeObserver) {
@@ -686,7 +712,7 @@ onMounted(() => {
       graphInstance.setSize(width, height)
       clearTimeout(resizeTimer)
       resizeTimer = setTimeout(() => {
-        if (graphInstance && isMounted) {
+        if (graphInstance?.rendered && isMounted) {
           fitView()
         }
       }, 150)
@@ -705,13 +731,13 @@ onMounted(() => {
 
 onUnmounted(() => {
   isMounted = false
+  stopFlow()
+  document.removeEventListener('visibilitychange', updateFlow)
   document.removeEventListener('click', handleStatsOutsideClick)
   window.removeEventListener('resize', refreshGraph)
   resizeObserver?.disconnect()
   clearTimeout(renderTimeout)
   clearTimeout(resizeTimer)
-  clearTimeout(layoutTimeout)
-  clearTimeout(highlightTimeout)
   try {
     graphInstance?.destroy()
   } catch {

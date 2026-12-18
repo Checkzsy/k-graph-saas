@@ -1,4 +1,4 @@
-"""验证测试入口的报告参数和失败传播。"""
+"""验证测试报告、截图对比产物与失败传播。"""
 
 import json
 import os
@@ -9,9 +9,53 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from PIL import Image
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class TestScreenshotReport(unittest.TestCase):
+    """用已知像素验证 CI 收到的报告、盲评映射和失败状态。"""
+
+    def test_visual_report_and_exit_codes(self):
+        """差异恰在阈值时通过；能捕获透明度变化，并拒绝错尺寸或覆盖旧证据。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before, after = root / "before.png", root / "after.png"
+            image = Image.new("RGBA", (4, 2), (12, 24, 36, 255))
+            image.save(before)
+            image.putpixel((2, 1), (12, 24, 36, 245))
+            image.save(after)
+
+            def run(name, *args):
+                """从 CLI 的真实进程读取退出码，而不是模拟比较结果。"""
+                return subprocess.run(
+                    [sys.executable, str(ROOT / "scripts/ui_hillclimb_diff.py"), str(before), str(after),
+                     "--out", str(root / name), *args],
+                    capture_output=True, text=True, check=False,
+                )
+
+            self.assertEqual(run("blind", "--blind", "--threshold", "0").returncode, 1)
+            out = root / "blind"
+            stats = json.loads((out / "metrics.json").read_text())
+            self.assertEqual((stats["changed_pixels"], stats["total_pixels"], stats["bbox"]), (1, 8, [2, 1, 3, 2]))
+            self.assertFalse(stats["passed"])
+            reveal = json.loads((out / "reveal.json").read_text())
+            self.assertEqual(reveal["review_id"], stats["review_id"])
+            self.assertEqual({reveal["A"], reveal["B"]}, {"before", "after"})
+            html = (out / "index.html").read_text()
+            self.assertEqual(html.count("data:image/png;base64,"), 2)
+            for filename in (before.name, after.name, "reveal.json"):
+                self.assertNotIn(filename, html)
+            with Image.open(out / "diff.png") as mask:
+                self.assertNotEqual(mask.getpixel((2, 1)), mask.getpixel((1, 1)))
+            self.assertEqual(run("boundary", "--threshold", "0.125").returncode, 0)
+            self.assertEqual(run("tolerant", "--threshold", "0", "--tolerance", "10").returncode, 0)
+            self.assertEqual(run("blind").returncode, 2)
+            Image.new("RGB", (5, 2)).save(after)
+            self.assertEqual(run("wrong-size").returncode, 2)
+            self.assertFalse((root / "wrong-size").exists())
 
 
 class TestCIReporting(unittest.TestCase):

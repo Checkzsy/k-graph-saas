@@ -7,6 +7,16 @@
         type="button"
         class="download"
         :disabled="Boolean(busy)"
+        aria-label="交互报告" title="导出离线可交互的 HTML 故事报告（含分步图解、分块摘录与打印 PDF）"
+        @click="run('story')"
+      >
+        <FileCode2 :size="14" />{{ busy === 'story' ? '生成中…' : '交互报告' }}
+      </button>
+      <button
+        v-if="steps && !stale"
+        type="button"
+        class="download"
+        :disabled="Boolean(busy)"
         title="重新核验并下载 Markdown 证据，不含 AI 讲解"
         @click="run('download')"
       >
@@ -98,7 +108,7 @@
             <small>AI 解读仅供辅助，请核对来源文档。</small>
           </div>
           <template v-else-if="steps">
-            <a-button type="primary" block :loading="busy === 'explain'" :disabled="busy === 'download'" @click="run('explain')">
+            <a-button type="primary" block :loading="busy === 'explain'" :disabled="busy === 'download' || busy === 'story'" @click="run('explain')">
               <template #icon><Sparkles v-if="busy !== 'explain'" :size="15" /></template>
               {{ busy === 'explain' ? '正在讲解…' : 'AI 讲解路径' }}
             </a-button>
@@ -122,7 +132,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Download, Pause, Play, Route, Sparkles, Waypoints, X } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Download, FileCode2, Pause, Play, Route, Sparkles, Waypoints, X } from '@lucide/vue'
 import { graphApi } from '@/apis/graph_api'
 import { useUserStore } from '@/modules/identity'
 import { graphEntities, matchesExplanation, pathReferences, shortestPath } from '../model/graphPath'
@@ -277,12 +287,13 @@ async function run(action) {
   busy.value = action
   error.value = ''
   try {
-    if (action === 'download') {
-      const blob = await graphApi.downloadPath(props.kbId, current, props.fileId, request.signal)
+    if (action === 'download' || action === 'story') {
+      const download = action === 'story' ? graphApi.downloadStory : graphApi.downloadPath
+      const blob = await download(props.kbId, current, props.fileId, request.signal)
       if (request.signal.aborted) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
-      link.download = '图谱路径证据.md'
+      link.download = action === 'story' ? '图谱证据故事.html' : '图谱路径证据.md'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 1000)
       return
@@ -300,7 +311,7 @@ async function run(action) {
       return
     }
     if (cause.status === 422) error.value = '路径无效，请重新选择起点和终点。'
-    else if (action === 'download') error.value = '证据导出失败，请稍后重试。'
+    else if (action !== 'explain') error.value = '证据导出失败，请稍后重试。'
     else error.value = cause.status === 504 ? '讲解超时，可重试或直接查看原文。' : '讲解暂不可用，请检查默认模型配置。仍可逐步查看原文。'
   } finally {
     if (pending === request) {
@@ -364,7 +375,7 @@ button:focus-visible { outline: 2px solid var(--main-500); outline-offset: 1px; 
 .icon-btn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; }
 button.icon-btn:hover, button.swap, button.download:hover { color: var(--main-700); background: var(--main-50); }
 button.reset, button.download, .pager button { font-size: 12px; color: var(--main-700); }
-button.download { border-radius: 7px; padding: 5px 7px; gap: 5px; }
+button.download { white-space: nowrap; border-radius: 7px; padding: 5px 4px; gap: 5px; }
 .path-scroll { overflow: auto; min-height: 0; flex: 1; padding: 12px 14px 14px; }
 .path-empty { padding: 36px 8px; text-align: center; color: var(--gray-600); }
 .path-empty :deep(svg) { display: block; margin: 0 auto 12px; color: var(--main-500); }
@@ -397,6 +408,11 @@ button.path-step {
 .answer p { margin: 5px 0 0; }
 .note { border-top: 1px solid var(--main-100); padding-top: 6px; }
 @media (max-width: 1050px) { .path-panel { width: 290px; } }
+@container (max-width: 330px) {
+  header { gap: 4px; padding-inline: 8px; }
+  header > span { font-size: 13px; }
+  button.download :deep(svg) { display: none; }
+}
 @container (min-width: 430px) {
   .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .swap :deep(svg) { transform: rotate(90deg); }

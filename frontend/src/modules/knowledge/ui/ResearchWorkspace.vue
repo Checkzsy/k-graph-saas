@@ -22,7 +22,7 @@
       </div>
       <ResearchSources v-if="view === 'sources'" :state="state" :busy="busy" @submit="submit" @history="openHistory" />
       <ResearchTimeline v-else-if="view === 'history'" :state="state" :source-id="selected" :busy="busy"
-        @submit="submit" @source="selected = $event" @denied="deny" />
+        @submit="submit" @source="selected = $event" @denied="deny" @report="view = 'team'" />
       <ResearchTeam v-else-if="view === 'team'" :state="state" :busy="busy" @submit="submit" @denied="deny" />
       <ResearchBoard v-else :state="state" :offline="Boolean(issue)" :busy="busy" @submit="submit" @denied="deny" />
     </template>
@@ -55,7 +55,7 @@ const view = ref(tabs.some(t => t.id === route.query.view) ? route.query.view : 
 const user = useUserStore()
 const state = shallowRef(null)
 const issue = ref('')
-const selected = ref(null)
+const selected = ref(typeof route.query.source === 'string' && /^[a-z0-9]{32}$/.test(route.query.source) ? route.query.source : null)
 const loading = ref(false)
 const busy = ref(false)
 const interval = computed(() => activeRuns(state.value) ? 3000 : view.value === 'board' ? 10000 : 30000)

@@ -29,7 +29,7 @@ from k_graph_saas.modules.identity.models import Department, User
 from k_graph_saas.modules.identity.security import AuthUtils
 from k_graph_saas.modules.knowledge.models import KnowledgeBase, KnowledgeChunk, KnowledgeFile, KnowledgeProjectionOutbox
 from k_graph_saas.modules.knowledge.repositories.graphs import KnowledgeGraphRepository
-from k_graph_saas.modules.knowledge.research_models import ResearchRevision, ResearchSource
+from k_graph_saas.modules.knowledge.research_models import ResearchFrame, ResearchRevision, ResearchSource
 from k_graph_saas.modules.knowledge.services import research as service
 from k_graph_saas.modules.knowledge.services import research_reports, research_worker
 from k_graph_saas.shared.datetime import utc_now
@@ -240,6 +240,20 @@ async def test_team_memory_version_references_and_download(lab, monkeypatch):
     assert "&lt;b&gt;" in html.text and "<i>核实" not in html.text and "attachment" in html.headers["content-disposition"]
     assert (await lab.client.get(ROOT + "/b/reports/" + job)).status_code == 404
     assert (await lab.client.get(report_url, headers=lab.headers["other"])).status_code == 403
+    lab.io.return_value = {"results": [{"title": "补签", "raw_content": "更正签收时间"}]}
+    check = (await lab.client.post(f"{URL}/sources/{sid}/check")).json()
+    await execute(lab, check["job_id"])
+    new, old = (await lab.client.get(URL)).json()["feed"]
+    impact = URL + "/impact/" + str(new["id"])
+    data = (await lab.client.get(impact, headers=lab.headers["reader"])).json()
+    assert data["filename"] and data["impacted_entities"] == []
+    assert data["impacted_reports"] == [
+        {"id": job, "version": 1, "needs_review": True, "question": team["question"], "roles": [s["role"] for s in report["sections"]]}
+    ]
+    previous = (await lab.client.get(URL + "/impact/" + str(old["id"]))).json()
+    assert not previous["impacted_reports"][0]["needs_review"] and previous["filename"] is None
+    assert (await lab.client.get(impact, headers=lab.headers["other"])).status_code == 403
+    assert (await lab.client.get(ROOT + "/b/impact/" + str(new["id"]))).status_code == 404
     assert (await lab.client.delete(URL + "/memory/" + note, params={"version": 2})).status_code == 200
 
 
@@ -277,6 +291,25 @@ async def test_frames_visible_generation_and_replay(lab):
     assert (await lab.client.get(url)).json()["graph"]["nodes"] == []
     assert (await lab.client.get(url + "/" + str(first["id"]))).json()["graph"] == before.json()["graph"]
     assert (await lab.client.get(ROOT + "/b/frames/" + str(first["id"]))).status_code == 404
+    second = (await lab.client.post(url, json={"title": "清空后"})).json()
+    params = {"target_frame_id": second["id"], "baseline_frame_id": first["id"], "include_graph": True}
+    comparison = (await lab.client.get(URL + "/evolution", params=params)).json()
+    assert comparison["target_graph"]["nodes"] == [] and comparison["baseline_graph"] == before.json()["graph"]
+    assert [r["frame_id"] for r in comparison["timeline"]] == [first["id"], second["id"]]
+    assert comparison["invalidated_relations"][0]["relation"] == "提供"
+    first_only = (await lab.client.get(URL + "/evolution", params={"target_frame_id": first["id"], "include_graph": True})).json()
+    assert first_only["target_graph"] == before.json()["graph"] and first_only["baseline_graph"] is None
+    assert (await lab.client.get(ROOT + "/b/evolution", params=params)).status_code == 404
+    assert (await lab.client.get(URL + "/evolution", params=params, headers=lab.headers["other"])).status_code == 403
+    async with lab.db() as db:
+        await db.execute(update(KnowledgeFile).values(active_generation=1))
+    graph_url = ROOT + "/hub/graph"
+    selected = {"kb_ids": ["a", "b"]}
+    combined = (await lab.client.get(graph_url, params=selected, headers=lab.headers["reader"])).json()
+    assert {n["id"] for n in combined["nodes"]} == {"a:one", "a:two"}
+    assert combined["edges"] == [{"id": "a:t", "source_id": "a:one", "target_id": "a:two", "type": "提供", "kb_id": "a"}]
+    assert (await lab.client.get(graph_url, params={"kb_ids": ["a", "a"]})).status_code == 422
+    assert (await lab.client.get(graph_url, params=selected, headers=lab.headers["other"])).status_code == 403
 
 
 async def test_team_stops_before_editor_on_cancel_revoke_or_memory_change(lab, monkeypatch):
@@ -417,6 +450,178 @@ async def test_upgrade_research_is_explicit_atomic_and_repeatable():
         assert (await upgrade_research(manager, apply=True))["created"] == []
         async with engine.connect() as conn:
             assert await conn.scalar(text("SELECT name FROM knowledge_bases WHERE kb_id='old'")) == "旧库"
-        assert (await get_schema_versions(manager)) == {"business": 2, "knowledge": 3}
+        assert (await get_schema_versions(manager)) == {"business": 2, "knowledge": 4}
+        # 重建真实 v3 列布局，保留一条已有 XML 网页；演练审计、执行和重入。
+        async with engine.begin() as conn:
+            await conn.execute(text("ALTER TABLE research_sources DROP COLUMN fetch_kind"))
+            await conn.execute(text("UPDATE yuxi_schema_migrations SET version=3 WHERE domain='knowledge'"))
+            await conn.execute(
+                text(
+                    "INSERT INTO research_sources (id,kb_id,url,url_hash,title,owner,revision,interval_hours,schedule_version,created_at) "
+                    "VALUES ('old-source','old','https://example.org/legacy.xml','a','旧来源','reader',0,0,1,now())"
+                )
+            )
+        assert (await upgrade_research(manager))["version"] == 3
+        assert (await get_schema_versions(manager))["knowledge"] == 3
+        assert (await upgrade_research(manager, apply=True))["created"] == ["research_sources.fetch_kind"]
+        assert (await upgrade_research(manager, apply=True)) == {"version": 4, "created": []}
+        async with engine.connect() as conn:
+            assert await conn.scalar(text("SELECT fetch_kind FROM research_sources WHERE id='old-source'")) == "web"
     finally:
         await drop_isolated_schema(schema, admin, engine)
+
+
+async def test_hub_filters_permissions_versions_and_unread_cursors(lab):
+    """先按当前权限确定范围，再过滤分类、正文和库名，查询不改变已读游标。"""
+    sid = await add_source(lab)
+    lab.io.return_value = {"results": [{"title": "新版", "raw_content": "签收 09:45"}]}
+    job_id = (await lab.client.post(f"{URL}/sources/{sid}/check")).json()["job_id"]
+    await execute(lab, job_id)
+    notes = []
+    for key, body in [("a", "[已确认事实] 抽检 100%"), ("b", "[待验证问题] 抽检 _"), ("a", "[已过期] 旧版"), ("b", "通用")]:
+        note = await lab.client.post(f"{ROOT}/{key}/memory", json={"text": body})
+        notes.append({"id": note.json()["id"], "version": 1})
+    team = {"question": "何时签收？", "sources": [{"id": sid, "version": 2}], "notes": [notes[2]]}
+    assert (await lab.client.post(URL + "/team", json=team)).status_code == 409
+    overview = ROOT + "/hub/overview"
+    memories = ROOT + "/hub/memories"
+    summary = (await lab.client.get(overview)).json()
+    assert summary["summary"] == {"kb_count": 2, "total_unread": 1, "total_sources": 1, "total_memories": 4, "total_frames": 0}
+    assert summary["channel_counts"]["unverified"] == 1
+    assert [r["unread"] for r in summary["recent_changes"]] == [True, False]
+    assert all(row["can_manage"] for row in summary["kb_cards"])
+    assert (await lab.client.get(ROOT + "/alerts")).json() == {"a": 1}
+    assert (await lab.client.get(overview, headers=lab.headers["other"])).json()["recent_changes"] == []
+    all_notes = (await lab.client.get(memories, headers=lab.headers["reader"])).json()
+    assert len(all_notes["items"]) == 4 and not any(r["can_manage"] for r in all_notes["items"])
+    assert all_notes["counts"] == {"confirmed_fact": 1, "open_question": 1, "expired": 1, "general": 1}
+    filtered = (await lab.client.get(memories, params={"q": "抽检", "category": "confirmed_fact"})).json()
+    assert [x["body"] for x in filtered["items"]] == ["抽检 100%"]
+    assert filtered["counts"] == {"confirmed_fact": 1, "open_question": 1}
+    for query in ("%", "_"):
+        assert len((await lab.client.get(memories, params={"q": query})).json()["items"]) == 1
+    assert (await lab.client.get(memories, params={"q": "A"})).json()["counts"] == {"confirmed_fact": 1, "expired": 1}
+    assert (await lab.client.get(memories, params={"kb_id": "no-such-kb"})).json()["items"] == []
+    assert (await lab.client.get(memories, headers=lab.headers["other"])).json()["items"] == []
+    assert (await lab.client.get(memories, params={"category": "unknown"})).status_code == 422
+    assert (await lab.client.get(memories, params={"q": "\x00"})).status_code == 422
+    async with lab.db() as db:
+        await db.execute(update(KnowledgeBase).where(KnowledgeBase.kb_id == "b").values(share_config=None))
+    denied = (await lab.client.get(memories, params={"kb_id": "b"}, headers=lab.headers["reader"])).json()
+    assert not denied["items"] and not denied["counts"] and [k["kb_id"] for k in denied["kbs"]] == ["a"]
+
+
+async def test_raw_subscription_uses_whitelist_and_normalizes_before_versioning(lab, monkeypatch):
+    """未放行的订阅不入队；正文规范化后再判重，网页供应商不处理原始 XML。"""
+    from k_graph_saas.modules.knowledge.utils import url_fetcher
+
+    url = "https://github.com/org/sample/releases.atom"
+    payload = {"url": url, "interval_hours": 1, "fetch_kind": "feed"}
+    monkeypatch.delenv("YUXI_URL_WHITELIST", raising=False)
+    assert (await lab.client.post(URL + "/sources", json=payload)).status_code == 422 and not lab.queue
+    monkeypatch.setenv("YUXI_URL_WHITELIST", "github.com")
+    atom = b"<feed><title>Versions</title><entry><title>Release 1</title><content>Notes</content></entry></feed>"
+    fetch = AsyncMock(return_value=(atom, url))
+    monkeypatch.setattr(url_fetcher, "fetch_url_content", fetch)
+    sub = (await lab.client.post(URL + "/sources", json=payload)).json()
+    await execute(lab, sub["job_id"])
+    fetch.assert_awaited_once_with(url, max_size=2_000_000, subscription=True)
+    feed = (await lab.client.get(URL)).json()["feed"]
+    data = (await lab.client.get(URL + "/history/" + str(feed[0]["id"]))).json()
+    assert data["kind"] == data["provider"] == "feed" and "## Release 1" in data["content"] and "<feed>" not in data["content"]
+    fetch.return_value = (atom.replace(b"<entry>", b"  <entry>"), url)
+    check = f"{URL}/sources/{sub['source_id']}/check"
+    await execute(lab, (await lab.client.post(check)).json()["job_id"])
+    fetch.return_value = (b"<html>Not a feed</html>", url)
+    await execute(lab, (await lab.client.post(check)).json()["job_id"], "failed")
+    assert len((await lab.client.get(URL)).json()["feed"]) == 1
+    lab.io.assert_not_awaited()
+
+
+async def test_older_frame_directory_and_adjacent_baseline(lab):
+    """较早目标只和自己的前驱比较，较早目录不加载图正文、不包含另一库。"""
+    async with lab.db() as db:
+        frames = [
+            ResearchFrame(
+                kb_id="a",
+                title=str(i),
+                digest=str(i),
+                node_count=1,
+                edge_count=0,
+                graph={"nodes": [{"id": "n", "name": "节点", "type": "实体"}], "edges": [], "limited": False},
+            )
+            for i in range(26)
+        ]
+        db.add_all(frames)
+        await db.flush()
+        ids = [f.id for f in frames]
+    result = (await lab.client.get(URL + "/evolution", params={"target_frame_id": ids[1], "include_graph": True})).json()
+    assert result["baseline_frame"]["id"] == ids[0]
+    assert result["target_graph"] == result["baseline_graph"]
+    page = (await lab.client.get(URL + "/frames/earlier", params={"before": ids[-1]})).json()
+    assert page["has_more"] and [f["id"] for f in page["items"]] == ids[5:25]
+    assert all("graph" not in f for f in page["items"])
+    end = (await lab.client.get(URL + "/frames/earlier", params={"before": ids[5]})).json()
+    assert not end["has_more"] and [f["id"] for f in end["items"]] == ids[:5]
+    assert (await lab.client.get(ROOT + "/b/frames/earlier", params={"before": ids[-1]})).json()["items"] == []
+
+
+async def test_hub_rechecks_locked_user_in_research_transaction(lab):
+    """三个读取入口都重新检查账号状态，不依赖 HTTP 身份类型是否检查锁定。"""
+    from k_graph_saas.modules.knowledge.repositories import research_hub, research
+    from k_graph_saas.shared.errors import PermissionDeniedError
+
+    async with lab.db() as db:
+        stale = await db.scalar(select(User).where(User.uid == "reader"))
+    async with lab.db() as db:
+        await db.execute(update(User).where(User.uid == "reader").values(login_locked_until=utc_now() + timedelta(hours=1)))
+    for op in (research_hub.hub_overview, research_hub.hub_memories):
+        with pytest.raises(PermissionDeniedError):
+            await op(stale)
+    async with lab.db() as db:
+        with pytest.raises(PermissionDeniedError):
+            await research.access(db, "a", stale.uid)
+
+
+async def test_impact_distinguishes_mentions_from_version_changes(lab):
+    """当前代的提及可以比较；旧文件不可见时不能据此报告实体已移出。"""
+    sid = await add_source(lab)
+
+    async def mentions(file_id, names):
+        """为指定版本写真实分块和图谱提及。"""
+        cid = "chunk-" + file_id
+        async with lab.db() as db:
+            db.add(
+                KnowledgeChunk(
+                    kb_id="a", file_id=file_id, chunk_id=cid, chunk_index=0, content=" ".join(names), graph_structure_indexed=True
+                )
+            )
+        await KnowledgeGraphRepository().upsert_chunk_graph(
+            kb_id="a",
+            file_id=file_id,
+            chunk_id=cid,
+            entities=[{"entity_id": n, "kb_id": "a", "normalized_name": n, "name": n, "label": "实体"} for n in names],
+            triples=[],
+        )
+
+    async with lab.db() as db:
+        old = await db.scalar(select(ResearchRevision).where(ResearchRevision.source_id == sid))
+        file = await db.scalar(select(KnowledgeFile).where(KnowledgeFile.file_id == old.file_id))
+        file.filename = "retain-user-copy.md"
+    await mentions(old.file_id, ["保留", "旧仓"])
+    lab.io.return_value = {"results": [{"title": "更新", "raw_content": "改由新仓签收，保留原批次"}]}
+    await execute(lab, (await lab.client.post(f"{URL}/sources/{sid}/check")).json()["job_id"])
+    async with lab.db() as db:
+        new = await db.scalar(select(ResearchRevision).where(ResearchRevision.source_id == sid, ResearchRevision.version == 2))
+    await mentions(new.file_id, ["新仓", "保留"])
+    path = f"{URL}/impact/{new.id}"
+    data = (await lab.client.get(path)).json()
+    assert {n["name"] for n in data["impacted_entities"]} == {"新仓", "保留"}
+    diff = data["entity_changes"]
+    assert diff["status"] == "compared" and [n["name"] for n in diff["added"]] == ["新仓"]
+    assert [n["name"] for n in diff["removed"]] == ["旧仓"]
+    async with lab.db() as db:
+        await db.execute(update(KnowledgeFile).where(KnowledgeFile.file_id == old.file_id).values(active_generation=2))
+    diff = (await lab.client.get(path)).json()["entity_changes"]
+    assert diff["status"] == "incomplete" and not diff["removed"] and not diff["added"]
+    assert "新仓" in [n["name"] for n in diff["new_text_mentions"]]

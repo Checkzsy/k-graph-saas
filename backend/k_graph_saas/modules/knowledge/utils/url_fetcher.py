@@ -37,7 +37,7 @@ class _URLFetchValidationError(ValueError):
     """标识抓取边界自身定义、允许向调用方公开的校验拒绝。"""
 
 
-async def fetch_url_content(url: str, max_size: int = MAX_DOWNLOAD_SIZE) -> tuple[bytes, str]:
+async def fetch_url_content(url: str, max_size: int = MAX_DOWNLOAD_SIZE, *, subscription: bool = False) -> tuple[bytes, str]:
     """抓取 URL 内容，校验白名单、Content-Type 和大小上限，返回 (内容, 最终 URL)。"""
     if not is_url_parsing_enabled():
         raise _URLFetchValidationError("URL parsing feature is disabled")
@@ -60,7 +60,7 @@ async def fetch_url_content(url: str, max_size: int = MAX_DOWNLOAD_SIZE) -> tupl
     try:
         async with httpx.AsyncClient(timeout=30.0, follow_redirects=False, transport=SSRFGuardTransport()) as client:
             while True:
-                logger.info(f"Fetching URL: {current_url}")
+                logger.info("Fetching subscription" if subscription else f"Fetching URL: {current_url}")
 
                 # 先流式读取响应头，再决定重定向、拒绝或下载。
                 async with client.stream("GET", current_url, headers=headers) as response:
@@ -82,7 +82,18 @@ async def fetch_url_content(url: str, max_size: int = MAX_DOWNLOAD_SIZE) -> tupl
                     response.raise_for_status()
 
                     content_type = response.headers.get("Content-Type", "").lower()
-                    if not any(allowed in content_type for allowed in ALLOWED_CONTENT_TYPES):
+                    if subscription:
+                        media = content_type.partition(";")[0].strip()
+                        if media not in {
+                            "application/rss+xml",
+                            "application/atom+xml",
+                            "application/xml",
+                            "text/xml",
+                            "application/json",
+                            "text/plain",
+                        }:
+                            raise _URLFetchValidationError("Unsupported feed Content-Type")
+                    elif not any(allowed in content_type for allowed in ALLOWED_CONTENT_TYPES):
                         raise _URLFetchValidationError("Unsupported Content-Type. Only HTML is supported.")
 
                     content = bytearray()
@@ -96,10 +107,10 @@ async def fetch_url_content(url: str, max_size: int = MAX_DOWNLOAD_SIZE) -> tupl
     except _URLFetchValidationError:
         raise
     except httpx.HTTPError as e:
-        logger.error(f"HTTP error fetching {url}: {e}")
+        logger.error("Feed unavailable" if subscription else f"HTTP error fetching {url}: {e}")
         raise ValueError("Failed to fetch URL") from e
     except Exception as e:
-        logger.error(f"Error fetching {url}: {e}")
+        logger.error("Feed unavailable" if subscription else f"Error fetching {url}: {e}")
         raise ValueError("Error fetching URL") from e
 
 

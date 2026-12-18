@@ -33,6 +33,7 @@ class ResearchSource(Base):
     __table_args__ = (
         UniqueConstraint("kb_id", "url_hash", name="uq_research_source_url"),
         UniqueConstraint("kb_id", "id", name="uq_research_source_identity"),
+        CheckConstraint("fetch_kind IN ('web','feed')", name="ck_research_fetch_kind"),
         CheckConstraint("interval_hours IN (0,1,6,24,168)", name="ck_research_cadence"),
         Index("ix_research_due", "next_check_at", "id"),
     )
@@ -41,6 +42,7 @@ class ResearchSource(Base):
     kb_id = Column(String(80), ForeignKey("knowledge_bases.kb_id", ondelete="CASCADE"), nullable=False)
     url = Column(Text, nullable=False)
     url_hash = Column(String(64), nullable=False)
+    fetch_kind = Column(String(8), nullable=False, server_default="web")
     title = Column(String(400), nullable=False)
     owner = Column(String(128), nullable=False)
     revision = Column(Integer, nullable=False, default=0)

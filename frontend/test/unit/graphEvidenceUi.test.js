@@ -166,3 +166,19 @@ test('用户切换清理讲解；来源变更后不继续导出', async t => {
   await state.run('download')
   assert.equal(requests.length, 2)
 })
+
+test('交互故事走 HTML 下载接口，保留路径和文件范围，不触发 AI 讲解', async t => {
+  const { requests, state } = mount(t, panel)
+  const run = state.run('story')
+  await state.run('explain')
+  assert.equal(requests.length, 1)
+  const [url, data, options, auth, type] = requests[0].args
+  assert.equal(new URL(url, 'https://example.test').pathname, '/api/graph/story-report')
+  assert.deepEqual(data, { file_id: 'file & 2', steps: [{ triple_id: 'ab', chunk_id: 'cab', reverse: false }] })
+  assert.ok(auth && !options.signal.aborted)
+  assert.equal(type, 'blob')
+  requests[0].reject({ status: 409 })
+  await run
+  assert.equal(state.stale.value, true)
+  assert.equal(state.answer.value, null)
+})

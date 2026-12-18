@@ -83,6 +83,17 @@ const router = createRouter({
         }
       ]
     },
+    ...['explore', 'research', 'intelligence', 'memories'].map(section => ({
+      path: '/' + section,
+      component: AppLayout,
+      children: [{
+        path: '',
+        name: 'hub-' + section,
+        component: () => import('../../pages/KnowledgeHubView.vue'),
+        props: { section },
+        meta: { keepAlive: false, requiresAuth: true, requiresAdmin: true }
+      }]
+    })),
     {
       path: '/dashboard',
       name: 'dashboard',

@@ -25,3 +25,10 @@ async def read(kb_id: str, uid: str, frame_id: int | None = None) -> dict:
         if frame_id is not None:
             return await frames.get(session, kb_id, frame_id)
         return {"id": None, "title": "当前图谱", "captured_at": utc_now(), "graph": await frames.projection(session, kb_id)}
+
+
+async def earlier(kb_id: str, uid: str, before: int) -> dict:
+    """只返回当前用户可读库内的一页历史帧目录。"""
+    async with pg_manager.get_async_session_context() as session:
+        await repo.access(session, kb_id, uid)
+        return await frames.earlier_metadata(session, kb_id, before)

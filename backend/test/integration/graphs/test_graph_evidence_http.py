@@ -10,8 +10,6 @@ from fastapi import FastAPI
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from test.integration.support.module_audit import serve_http
-from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema
 from k_graph_saas.api.errors import domain_error_handler
 from k_graph_saas.api.routers.knowledge.graphs import graph
 from k_graph_saas.infrastructure.postgres.manager import pg_manager
@@ -25,6 +23,8 @@ from k_graph_saas.modules.knowledge.repositories.graphs import KnowledgeGraphRep
 from k_graph_saas.modules.knowledge.services import graph_evidence
 from k_graph_saas.shared.datetime import utc_now
 from k_graph_saas.shared.errors import DomainError
+from test.integration.support.module_audit import serve_http
+from test.integration.support.postgres_schema import create_isolated_manager, drop_isolated_schema
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.self_managed_resources]
 
@@ -150,7 +150,12 @@ async def test_report_and_explanation_bind_each_selected_edge(lab):
     assert report.text.index("甲交给乙。") < report.text.index("丙交给乙。")
     assert "\n    # 文档内容" in report.text and "\n# 文档内容" not in report.text
     assert "文文文" not in report.text and "两步讲解" not in report.text
-    for route in ("explain", "path-report"):
+    story = await lab.client.post("/api/graph/story-report?kb_id=one", json=PATH)
+    assert story.status_code == 200 and story.headers["content-type"].startswith("text/html")
+    assert story.headers["cache-control"] == "no-store" and "attachment" in story.headers["content-disposition"]
+    assert "采购单.md" in story.text and "丙交给乙" in story.text and '"reverse": true' in story.text
+    assert "文文文" not in story.text and '"generation": 2' in story.text and "打印 / 导出 PDF" in story.text
+    for route in ("explain", "path-report", "story-report"):
         url = f"/api/graph/{route}?kb_id=one"
         for body in ({**PATH, "file_id": "a"}, {"steps": [{"triple_id": "ab", "chunk_id": "old"}]}):
             assert (await lab.client.post(url, json=body)).status_code == 409
@@ -174,6 +179,7 @@ async def test_read_permission_and_kb_kind_protect_all_three_routes(lab):
     for method, suffix, kwargs in (
         ("GET", "evidence", {"params": {"kind": "entity", "record_id": "a"}}),
         ("POST", "path-report", {"json": PATH}),
+        ("POST", "story-report", {"json": PATH}),
         ("POST", "explain", {"json": PATH}),
     ):
         for actor, kb, expected in (

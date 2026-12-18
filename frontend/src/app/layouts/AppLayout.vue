@@ -4,6 +4,10 @@ import { useMediaQuery } from '@vueuse/core'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import {
   BarChart3,
+  Network,
+  Telescope,
+  Radar,
+  NotebookTabs,
   ClipboardList,
   LibraryBig,
   Box,
@@ -46,6 +50,7 @@ const { threadCreationInFlight } = storeToRefs(chatThreadsStore)
 
 // Add state for settings modal
 const showSettingsModal = ref(false)
+const knowledgeAvailable = ref(false)
 const settingsInitialTab = ref('')
 
 const route = useRoute()
@@ -120,7 +125,8 @@ onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown)
   // 可选能力未明确开启或发现失败时，跳过知识库请求；普通导航独立加载。
   void healthApi.getDiscovery().then((data) => {
-    if (data?.capabilities?.features?.knowledge === true) void getRemoteKnowledgeBase()
+    knowledgeAvailable.value = data?.capabilities?.features?.knowledge === true
+    if (knowledgeAvailable.value) void getRemoteKnowledgeBase()
   }).catch((error) => {
     console.warn('加载系统能力失败，跳过知识库列表:', error)
   })
@@ -201,6 +207,15 @@ const mainList = computed(() => {
     icon: LibraryBig,
     activeIcon: LibraryBig
   })
+
+  if (userStore.isAdmin && knowledgeAvailable.value) {
+    items.push(
+      { name: '探索图谱', path: '/explore', icon: Network, activeIcon: Network },
+      { name: '深度研究', path: '/research', icon: Telescope, activeIcon: Telescope },
+      { name: '情报中心', path: '/intelligence', icon: Radar, activeIcon: Radar },
+      { name: '记忆中心', path: '/memories', icon: NotebookTabs, activeIcon: NotebookTabs }
+    )
+  }
 
   if (userStore.isSuperAdmin) {
     items.push({
@@ -356,8 +371,8 @@ provide('settingsModal', {
         </div>
 
         <RouterLink
-          v-for="(item, index) in secondaryNavItems"
-          :key="index"
+          v-for="item in secondaryNavItems"
+          :key="item.path"
           :to="item.path"
           v-show="!item.hidden"
           class="nav-item"
@@ -514,6 +529,8 @@ div.header,
   .nav {
     display: flex;
     flex: 0 0 auto;
+    max-height: min(58vh, 420px);
+    overflow-y: auto;
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch;

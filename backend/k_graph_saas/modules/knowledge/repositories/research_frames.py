@@ -90,12 +90,13 @@ async def get(session, kb_id, frame_id):
     return {"id": frame.id, "captured_at": frame.captured_at, "title": frame.title, "graph": frame.graph}
 
 
-async def list_recent(session, kb_id: str, limit: int = 20) -> list[dict]:
+async def list_recent(session, kb_id: str, limit: int = 20, *, through: int | None = None) -> list[dict]:
     """按时间正序返回最近若干历史帧（含图拓扑），用于时序演化与冲突分析。"""
     bounded = max(1, min(limit, 30))
-    rows = (
-        await session.scalars(select(ResearchFrame).where(ResearchFrame.kb_id == kb_id).order_by(ResearchFrame.id.desc()).limit(bounded))
-    ).all()
+    query = select(ResearchFrame).where(ResearchFrame.kb_id == kb_id)
+    if through is not None:
+        query = query.where(ResearchFrame.id <= through)
+    rows = (await session.scalars(query.order_by(ResearchFrame.id.desc()).limit(bounded))).all()
     rows.reverse()
     return [
         {
@@ -108,3 +109,20 @@ async def list_recent(session, kb_id: str, limit: int = 20) -> list[dict]:
         }
         for row in rows
     ]
+
+
+async def earlier_metadata(session, kb_id: str, before: int) -> dict:
+    """分页读取更早的帧目录，不取图谱正文。"""
+    rows = (
+        (
+            await session.execute(
+                select(ResearchFrame.id, ResearchFrame.title, ResearchFrame.captured_at)
+                .where(ResearchFrame.kb_id == kb_id, ResearchFrame.id < before)
+                .order_by(ResearchFrame.id.desc())
+                .limit(21)
+            )
+        )
+        .mappings()
+        .all()
+    )
+    return {"items": [dict(r) for r in reversed(rows[:20])], "has_more": len(rows) > 20}
