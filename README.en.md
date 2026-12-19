@@ -4,6 +4,8 @@ Maintained by [kris](https://github.com/KrisWuli006) · [中文](README.md) · U
 
 k-graph-saas is a self-hosted, multi-tenant knowledge graph SaaS. It turns documents into an entity/relation graph: upload files, let an LLM extract entities and relations, index them in Neo4j plus Milvus, and query the result through vector entry points with graph expansion — with per-tenant isolation for knowledge bases, graphs and permissions.
 
+**Try the evidence trail in ten minutes:** [run the three-question comparison](examples/evidence-walk/README.md) or [inspect the two answers and their source lines](examples/evidence-walk/results.md). No API key required; the sample records are in Chinese.
+
 [![License](https://img.shields.io/github/license/KrisWuli006/k-graph-saas.svg?logo=github)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=ffffff)](docker-compose.yml)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
