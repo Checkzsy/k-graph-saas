@@ -35,7 +35,10 @@ k-graph-saas is built for teams that need control over their data, models, and p
 - **Monitor web research, timelines, and fact conflicts**: Create topic libraries from research questions, subscribe to public web pages on fixed schedules, inspect immutable snapshot timelines and line-by-line diffs, remove failed sources without history, and track Graphiti-style temporal graph evolution and fact mutations/conflicts across snapshots.
 - **Produce cited team reports and 3D intelligence views**: Maintain shared research memory, run three independent researchers plus an editor to export version-cited Markdown or printable HTML reports, and compare 3D entity-graph snapshots over time.
 - **Embed inside DeepSeek Harness (`dsh`)**: Install [`@k-graph-saas/dsh-plugin`](packages/dsh-plugin/README.en.md) to expose 13 native Agent tools, an authenticated Host BFF proxy, and 2D/3D GraphRAG and intelligence UI panels directly inside [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web and Desktop apps.
+- **Work with agents and files**: Reference a knowledge base, file, or Skill with `@` in chat, review tool calls, approve writes, and preview or download the resulting files from the sandbox workspace.
 - **Manage team access and quality**: Control access by user, department, and sharing scope, and evaluate RAG retrieval and answer quality (complete agent evaluation is available via the Public API; see [agent evaluation](docs/agents/agent-evaluation.md)).
+
+[See screenshots of all eight modules](#feature-showcase).
 
 ## Tech Stack
 
@@ -104,19 +107,6 @@ Once `status` is `ready`, open [http://localhost:5173](http://localhost:5173), i
 ## Feature Showcase
 
 These screenshots use the **kris** demo account and sample data to show a workflow from document ingestion to report delivery.
-
-k-graph-saas connects knowledge ingestion, graph reasoning, live web research, agent execution, and team governance into one workflow. The following eight modules introduce its core capabilities:
-
-| Module | What It Solves | Key Capabilities |
-| --- | --- | --- |
-| Unified agent workspace | Ask questions, execute tasks, and receive deliverables in one interface | Multi-turn conversations, local & web-research KB retrieval, task status, human approval |
-| Knowledge bases and RAG | Provide structured and measurable context for answers | Multi-format ingestion, Embedding/Rerank, retrieval testing, web research entry, RAG evaluation |
-| Knowledge graphs and relationships | Explore entity relationships and verify source passages | Graph construction, file filters, 1–8 hop path analysis, community clustering, RRF dual-level retrieval, AI explanation |
-| Research, timelines and live intelligence | Track public web changes and synthesize team analysis | Topic creation, scheduled page monitoring, immutable timeline & line diffs, shared memory, cited team reports, 3D graph & temporal conflict radar |
-| DeepSeek Harness native plugin | Operate team knowledge graphs inside the `dsh` Web / Desktop shell | 13 native Agent tools, authenticated Host BFF proxy, left-sidebar main studio and dockable right-sidebar 2D/3D/GraphRAG tab |
-| Multi-agent execution and extensions | Delegate complex tasks to specialized roles and tools | SubAgents, Skills, MCP, Tools, agent configuration |
-| Sandbox workspace and artifacts | Turn conversations into reusable files | Isolated file systems, file generation, online preview, downloads |
-| Team governance and operations | Manage capabilities, permissions, and execution in multi-user environments | Multi-tenancy, user and department permissions, model configuration, API Keys, Dashboard |
 
 ### 01 · Unified Agent Workspace
 
