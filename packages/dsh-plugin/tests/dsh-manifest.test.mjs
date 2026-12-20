@@ -16,7 +16,9 @@ test('package.json declares valid dsh.bundle + dsh.client manifests and exports'
   assert.ok(Array.isArray(pkg.dsh?.client?.inject));
   assert.equal(pkg.exports['.'], './lib/index.js');
   assert.equal(pkg.exports['./client'], './lib/client.js');
+  assert.equal(pkg.exports['./mcp'], './lib/mcp.js');
   assert.equal(pkg.exports['./package.json'], './package.json');
+  assert.equal(pkg.bin['k-graph-saas-mcp'], './lib/mcp.js');
   assert.ok(existsSync(join(pkgRoot, 'cordis.patch.yml')));
 });
 

@@ -18,15 +18,20 @@
     "directory": "packages/dsh-plugin"
   },
   "main": "./lib/index.js",
+  "bin": {
+    "k-graph-saas-mcp": "./lib/mcp.js"
+  },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./mcp": "./lib/mcp.js",
     "./package.json": "./package.json"
   },
   "files": [
     "cordis.patch.yml",
     "lib/index.js",
     "lib/client.js",
+    "lib/mcp.js",
     "README.md",
     "README.en.md"
   ],

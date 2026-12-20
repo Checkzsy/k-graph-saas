@@ -24,6 +24,25 @@ export KGRAPH_API_KEY="yxkey_your_full_access_api_key"
 npx @deepseek-ai/dsh web
 ```
 
+## Standard MCP Server (Agno / OpenClaw / Hermes-Agent / Pi / Claude Code / Cursor)
+
+The same package builds a zero-dependency MCP (JSON-RPC 2.0 over stdio) server at `lib/mcp.js` (bin: `k-graph-saas-mcp`), reusing the exact 13 knowledge graph and research tools plus credential store without duplicating tool definitions:
+
+```json
+{
+  "mcpServers": {
+    "k-graph-saas": {
+      "command": "node",
+      "args": ["./packages/dsh-plugin/lib/mcp.js"],
+      "env": {
+        "KGRAPH_API_URL": "http://127.0.0.1:5050",
+        "KGRAPH_API_KEY": "yxkey_your_api_key"
+      }
+    }
+  }
+}
+```
+
 ## Build & Test
 
 ```bash

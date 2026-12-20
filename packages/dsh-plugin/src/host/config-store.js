@@ -57,6 +57,7 @@ export class KGraphConfigStore {
     this.pluginConfig = pluginConfig && typeof pluginConfig === 'object' ? pluginConfig : {};
     this.configFile = resolveConfigFilePath(options.configFile);
     this.env = options.env || process.env;
+    this.envOverridesPersisted = Boolean(options.envOverridesPersisted);
     this.persisted = this._readDisk();
   }
 
@@ -82,7 +83,10 @@ export class KGraphConfigStore {
   }
 
   getResolved() {
-    const rawUrl = this.persisted.baseUrl || this.env.KGRAPH_API_URL || this.pluginConfig.baseUrl || DEFAULT_BASE_URL;
+    const envUrl = String(this.env.KGRAPH_API_URL || '').trim();
+    const rawUrl = this.envOverridesPersisted
+      ? (envUrl || this.persisted.baseUrl || this.pluginConfig.baseUrl || DEFAULT_BASE_URL)
+      : (this.persisted.baseUrl || envUrl || this.pluginConfig.baseUrl || DEFAULT_BASE_URL);
     let baseUrl = DEFAULT_BASE_URL;
     try {
       baseUrl = normalizeBaseUrl(rawUrl);
@@ -90,14 +94,23 @@ export class KGraphConfigStore {
       baseUrl = DEFAULT_BASE_URL;
     }
 
+    const envApiKey = String(this.env.KGRAPH_API_KEY || '').trim();
+    const envToken = String(this.env.KGRAPH_TOKEN || '').trim();
+    const hasEnvAuth = Boolean(envApiKey || envToken);
     const hasPersistedAuth = Boolean(this.persisted.apiKey || this.persisted.token);
-    const apiKey = hasPersistedAuth
-      ? String(this.persisted.apiKey || '').trim()
-      : String(this.env.KGRAPH_API_KEY ?? this.pluginConfig.apiKey ?? '').trim();
 
-    const token = hasPersistedAuth
-      ? String(this.persisted.token || '').trim()
-      : String(this.env.KGRAPH_TOKEN ?? this.pluginConfig.token ?? '').trim();
+    let apiKey = '';
+    let token = '';
+    if (this.envOverridesPersisted && hasEnvAuth) {
+      apiKey = envApiKey;
+      token = envApiKey ? '' : envToken;
+    } else if (hasPersistedAuth) {
+      apiKey = String(this.persisted.apiKey || '').trim();
+      token = String(this.persisted.token || '').trim();
+    } else {
+      apiKey = String(envApiKey || this.pluginConfig.apiKey || '').trim();
+      token = String(envToken || this.pluginConfig.token || '').trim();
+    }
 
     const rawTimeout = Number(this.persisted.timeoutMs ?? this.pluginConfig.timeoutMs ?? DEFAULT_TIMEOUT_MS);
     const timeoutMs = Number.isFinite(rawTimeout) && rawTimeout >= 1000 && rawTimeout <= 120_000

@@ -4,7 +4,7 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from . import analysis, load, matrix, report
+from . import analysis, graph_bench, load, matrix, report
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -13,6 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     matrix.add_arguments(commands.add_parser("matrix", help="不同用户、固定 Thread 的闭环并发矩阵"))
     load.add_arguments(commands.add_parser("load", help="通用 Agent 对话与沙盒容量压测"))
+    graph_bench.add_arguments(commands.add_parser("graph", help="多租户图谱洞察、双层检索与时序演化并发压测"))
     report_parser = commands.add_parser("report", help="从已有样本一次生成阶段统计和 Markdown 报告")
     report_parser.add_argument("path", type=Path, help="已有 matrix.json 路径")
     report_parser.add_argument("--refresh", action="store_true", help="显式从仍在运行的实验容器补齐探针")
@@ -24,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "load":
         return load.main(args)
+    if args.command == "graph":
+        return graph_bench.main(args)
     if args.command == "matrix":
         asyncio.run(matrix.main(args))
         return 0

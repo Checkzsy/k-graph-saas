@@ -32,7 +32,7 @@ def test_module_help_from_repository_and_backend_roots():
     if (backend.parent / "docker-compose.yml").is_file():
         locations.append((backend.parent, "backend.test.performance"))
     for directory, module in locations:
-        for arguments in (["--help"], ["matrix", "--help"], ["load", "--help"], ["report", "--help"]):
+        for arguments in (["--help"], ["matrix", "--help"], ["load", "--help"], ["graph", "--help"], ["report", "--help"]):
             result = subprocess.run(
                 [sys.executable, "-m", module, *arguments],
                 cwd=directory,

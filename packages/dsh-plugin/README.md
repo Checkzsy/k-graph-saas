@@ -66,6 +66,40 @@ npx @deepseek-ai/dsh web
 | `kgraph_dual_retrieve` | LightRAG 风格 Local 实体邻域 + Global 社区主题 RRF 双层融合检索 |
 | `kgraph_evolution` | Graphiti 风格跨历史帧时序演化与事实冲突/目标漂移雷达 |
 
+## 标准 MCP Server（接入 Agno / OpenClaw / Hermes-Agent / Pi / Claude Code / Cursor）
+
+本包同时构建并导出零外部运行时依赖的标准 MCP（JSON-RPC 2.0 over stdio）服务端 `lib/mcp.js`（bin：`k-graph-saas-mcp`），直接复用上述全部 **13 个**图谱与研究工具及凭据存储规则，不产生重复工具定义：
+
+- **通用 MCP 配置（OpenClaw / Hermes-Agent / Pi / Claude Code / Cursor）**：
+
+```json
+{
+  "mcpServers": {
+    "k-graph-saas": {
+      "command": "node",
+      "args": ["./packages/dsh-plugin/lib/mcp.js"],
+      "env": {
+        "KGRAPH_API_URL": "http://127.0.0.1:5050",
+        "KGRAPH_API_KEY": "yxkey_your_api_key"
+      }
+    }
+  }
+}
+```
+
+- **Agno Python Agent（`MCPTools`）**：
+
+```python
+from agno.agent import Agent
+from agno.tools.mcp import MCPTools
+
+async with MCPTools(
+    "node ./packages/dsh-plugin/lib/mcp.js",
+    env={"KGRAPH_API_URL": "http://127.0.0.1:5050", "KGRAPH_API_KEY": "yxkey_your_api_key"},
+) as kgraph_mcp:
+    agent = Agent(tools=[kgraph_mcp])
+```
+
 ## 本地开发与构建
 
 ```bash

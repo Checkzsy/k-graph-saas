@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
@@ -70,4 +70,19 @@ const wrappedClient = [
 
 writeFileSync(join(libDir, 'client.js'), wrappedClient, 'utf8');
 
-console.log(`Built ${pkg.name}: lib/index.js + lib/client.js (${Buffer.byteLength(wrappedClient)} bytes)`);
+// 3. Build standalone MCP stdio server reusing the exact same 13 k-graph-saas tools
+await esbuild.build({
+  entryPoints: [join(pkgRoot, 'src/mcp/stdio-server.js')],
+  outfile: join(libDir, 'mcp.js'),
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'node22',
+  external: ['node:*'],
+  banner: {
+    js: '#!/usr/bin/env node\n// Built from packages/dsh-plugin/src/mcp/stdio-server.js — do not edit directly.',
+  },
+});
+chmodSync(join(libDir, 'mcp.js'), 0o755);
+
+console.log(`Built ${pkg.name}: lib/index.js + lib/client.js (${Buffer.byteLength(wrappedClient)} bytes) + lib/mcp.js`);
